@@ -27,6 +27,7 @@ O site lê `dados/catalogo.json` ao abrir e carrega as fotos só quando aparecem
 - **Modo editor:** `?editor=CHAVE`. A chave **não** está no código; ela só é conferida pela planilha ao enviar pesos (`CHAVE_EDITOR` no Apps Script). Os botões de edição aparecem para qualquer valor, mas **gravar** exige um token do GitHub guardado no navegador (seção 8).
 - Abas (nesta ordem): Catálogo, Votação, Votados da vez, Lista de desejos, Sorteador, Roleta, Bombônus.
 - Link direto: `?aba=catalogo|votacao|votados|desejos|sorteador|roleta|bombonus` (ou `#hash`). Combina com o editor.
+- **Modo escuro:** botão 🌙/☀️ no canto superior esquerdo (lembrado no navegador; padrão claro). As cores ficam nas variáveis CSS de `:root` e são trocadas em `html[data-theme="dark"]`; ao criar estilos novos, use as variáveis (`--paper`, `--ink`, `--field`, `rgba(var(--shade),…)`) em vez de cores fixas.
 - **Sons** (8-bit, gerados pelo navegador com Web Audio, sem arquivos): tique e fanfarra na Roleta, rufar de tambor no Sorteador (atrasa o resultado em 1,4 s), "plim" ao marcar/desmarcar e som de confirmação/erro ao enviar voto, fanfarra ao abrir Votados da vez. Botão flutuante 🔊/🔇 (lembrado no navegador; padrão ligado). Funções `SFX`/`playSfx()` no `index.html`.
 
 ## 2. Modelo de dados (`dados/catalogo.json`)
