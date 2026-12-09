@@ -101,6 +101,9 @@
   .export-row .hint.dirty{color:var(--crimson); font-weight:600;}
   .export-row .hint.ok{color:var(--forest); font-weight:600;}
 
+  .sound-toggle{position:fixed; right:16px; bottom:16px; z-index:40; width:46px; height:46px; border-radius:50%; border:1.5px solid var(--ink); background:var(--paper); font-size:20px; line-height:1; cursor:pointer; box-shadow:3px 3px 0 rgba(34,27,20,0.2); padding:0;}
+  .sound-toggle.off{opacity:.65;}
+
   [data-editor-only]{display:none;}
   body.is-editor .export-row[data-editor-only]{display:block;}
   body.is-editor button[data-editor-only]{display:inline-block;}
@@ -767,7 +770,7 @@ Sávia</textarea>
           <div class="help">O sorteio divide as pessoas nesse número de grupos, cada um com pelo menos 2 pessoas, distribuindo quem sobrar de forma equilibrada e aleatória.</div>
         </div>
 
-        <button class="btn" onclick="sortTeams()">🎲 Sortear times</button>
+        <button class="btn" id="sortTeamsBtn" onclick="sortTeams()">🎲 Sortear times</button>
       </div>
 
       <div class="sorteio-results" id="sorteioResults"></div>
@@ -788,6 +791,8 @@ Sávia</textarea>
   </div>
 
   <div class="roleta-popup" id="roletaPopup" onclick="hideRoletaPopup()"></div>
+
+  <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊</button>
 
   <footer>Acesse pelo computador (ou modo desktop) para uma visualização mais detalhada dos jogos.</footer>
 </div>
@@ -1217,7 +1222,7 @@ Texto do parágrafo aqui.
     document.getElementById("tabRoleta").classList.toggle("active", tab === "roleta");
     if(typeof hideRoletaPopup === "function") hideRoletaPopup();
     if(tab === "roleta") renderRoleta();
-    if(tab === "voted") renderVoted();
+    if(tab === "voted"){ renderVoted(); if(VOTED.length) playSfx("trophy"); }
     if(tab === "vote") renderVote();
     if(tab === "bonus") renderBonus();
   }
@@ -1744,6 +1749,93 @@ Texto do parágrafo aqui.
     }
   }
 
+  // ---------- EFEITOS SONOROS (gerados pelo navegador, estilo 8-bit; sem arquivos) ----------
+  const SOUND_KEY = "catalogo-som";
+  let soundOn = true;
+  try{ soundOn = localStorage.getItem(SOUND_KEY) !== "off"; }catch(e){}
+  let audioCtx = null;
+
+  function audio(){
+    if(!soundOn) return null;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }catch(e){ return null; }
+  }
+  // Uma nota: frequência (Hz), início e duração (s) relativos a agora.
+  function tone(freq, start, dur, opts = {}){
+    const c = audio(); if(!c) return;
+    const { type = "square", vol = 0.06, slide = 0 } = opts;
+    const t = c.currentTime + start;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if(slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+  // Ruído (caixa/prato da bateria).
+  function noise(start, dur, vol = 0.05, cutoff = 1000){
+    const c = audio(); if(!c) return;
+    const t = c.currentTime + start;
+    const len = Math.max(1, Math.floor(c.sampleRate * dur));
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = "highpass"; f.frequency.value = cutoff;
+    const g = c.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(g).connect(c.destination);
+    src.start(t); src.stop(t + dur + 0.02);
+  }
+
+  const SFX = {
+    tick(){ tone(1400, 0, 0.035, { vol: 0.04 }); },
+    win(){
+      [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.11));
+      tone(1047, 0.27, 0.5, { vol: 0.07 });
+      tone(784, 0.27, 0.5, { type: "triangle", vol: 0.06 });
+      tone(523, 0.27, 0.5, { type: "triangle", vol: 0.05 });
+    },
+    pick(){ tone(880, 0, 0.06); tone(1320, 0.05, 0.09); },
+    unpick(){ tone(660, 0, 0.06); tone(440, 0.05, 0.09); },
+    sent(){ [659, 784, 988, 1319].forEach((f, i) => tone(f, i * 0.07, i === 3 ? 0.35 : 0.12, { type: "triangle", vol: 0.09 })); },
+    error(){ tone(196, 0, 0.18, { type: "sawtooth", vol: 0.05 }); tone(147, 0.16, 0.3, { type: "sawtooth", vol: 0.05 }); },
+    drumroll(ms){
+      for(let t = 0; t < ms; t += 45) noise(t / 1000, 0.04, 0.02 + 0.05 * (t / ms), 900);
+      noise(ms / 1000, 0.9, 0.12, 3500);                       // prato
+      tone(110, ms / 1000, 0.35, { type: "triangle", vol: 0.12, slide: 0.5 }); // bumbo
+      [523, 784].forEach((f, i) => tone(f, ms / 1000 + i * 0.08, 0.25, { vol: 0.05 }));
+    },
+    trophy(){
+      tone(392, 0, 0.09); tone(392, 0.11, 0.09); tone(392, 0.22, 0.09);
+      tone(523, 0.34, 0.5, { vol: 0.07 });
+      tone(659, 0.34, 0.5, { type: "triangle", vol: 0.05 });
+      tone(784, 0.34, 0.5, { type: "triangle", vol: 0.05 });
+    }
+  };
+  function playSfx(name, ...args){ try{ if(soundOn && SFX[name]) SFX[name](...args); }catch(e){} }
+
+  function updateSoundToggle(){
+    const b = document.getElementById("soundToggle");
+    b.textContent = soundOn ? "🔊" : "🔇";
+    b.title = b.ariaLabel = soundOn ? "Desligar sons" : "Ligar sons";
+    b.classList.toggle("off", !soundOn);
+  }
+  function toggleSound(){
+    soundOn = !soundOn;
+    try{ localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); }catch(e){}
+    updateSoundToggle();
+    playSfx("pick");
+  }
+  updateSoundToggle();
+
   // ---------- VOTAÇÃO COM PESO ----------
   const VOTE_BUDGET = 8; // pontos que cada votante pode distribuir (1 ponto ≈ 30 min de jogo, contando a explicação)
   const VOTE_STORAGE_KEY = "votacao-pesos-v1";
@@ -1770,11 +1862,13 @@ Texto do parágrafo aqui.
     const i = myVotes.indexOf(id);
     if(i >= 0){
       myVotes.splice(i, 1);
+      playSfx("unpick");
     } else {
       const g = GAMES.find(x => x.id === id);
       if(!g) return;
       if(votePointsUsed() + gameWeight(g) > VOTE_BUDGET) return;
       myVotes.push(id);
+      playSfx("pick");
     }
     persistVotes();
     renderVote();
@@ -1813,7 +1907,9 @@ Texto do parágrafo aqui.
     try{
       const r = await voteApi({ nome: nameInput.value.trim().replace(/\s+/g, " "), jogos: validMyVotes() });
       hint.textContent = r.ok ? "Voto confirmado" : "Não foi possível enviar: " + r.erro;
+      playSfx(r.ok ? "sent" : "error");
     }catch(e){
+      playSfx("error");
       hint.textContent = "Não foi possível enviar agora. Tente de novo em instantes. (" + e.message + ")";
     }
     btn.disabled = false;
@@ -2108,14 +2204,20 @@ Texto do parágrafo aqui.
     document.querySelectorAll(".roleta-chip").forEach(b => b.disabled = true);
     const t0 = performance.now();
     const ease = x => 1 - Math.pow(1 - x, 4); // começa rápido e vai parando devagar
+    const sliceAtPointer = rot => Math.floor((((-rot) % TAU) + TAU) % TAU / a);
+    let lastSlice = sliceAtPointer(from), lastTick = 0;
     function frame(now){
       const x = Math.min(1, (now - t0) / duration);
       roletaState.rotation = from + (to - from) * ease(x);
       drawRoleta(roletaState.rotation);
+      const s = sliceAtPointer(roletaState.rotation);
+      if(s !== lastSlice && now - lastTick > 45){ playSfx("tick"); lastTick = now; } // limite p/ não virar chiado com muitos jogos
+      lastSlice = s;
       if(x < 1){ requestAnimationFrame(frame); return; }
       roletaState.spinning = false;
       showRoletaResult(pool[winner]);
       showRoletaPopup(pool[winner]);
+      playSfx("win");
       renderRoleta();
     }
     requestAnimationFrame(frame);
@@ -2215,12 +2317,19 @@ Texto do parágrafo aqui.
       cursor += size;
     });
 
-    resultsBox.innerHTML = teams.map((team, i) => `
+    const html = teams.map((team, i) => `
       <div class="team-card">
         <h4>Time ${i + 1} <span class="team-count">(${team.length})</span></h4>
         <ul>${team.map(p => `<li>${p}</li>`).join("")}</ul>
       </div>
     `).join("");
+    if(!soundOn){ resultsBox.innerHTML = html; return; }
+    const ROLL_MS = 1400;
+    const btn = document.getElementById("sortTeamsBtn");
+    btn.disabled = true;
+    resultsBox.innerHTML = '<p class="empty-wish">🥁 Sorteando...</p>';
+    playSfx("drumroll", ROLL_MS);
+    setTimeout(() => { resultsBox.innerHTML = html; btn.disabled = false; }, ROLL_MS);
   }
 
   // ---------- INDICADOR DE ROLAGEM DAS ABAS ----------
