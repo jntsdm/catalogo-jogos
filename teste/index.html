@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coleção de Jogos — Catálogo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#efe7d6;
+    --paper-2:#e6dcc6;
+    --ink:#221b14;
+    --ink-soft:#5a5040;
+    --crimson:#b23a2e;
+    --forest:#35603d;
+    --ochre:#c08a1f;
+    --indigo:#2b4570;
+    --rosa:#c1487c;
+    --laranja:#cf6a1f;
+    --preto:#232019;
+    --branco:#9c9584;
+    --marrom:#6b4226;
+    --bege:#a4834f;
+    --roxo:#6a3f9e;
+    --cinza:#6d6a5e;
+    --rule:#c9bd9e;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:radial-gradient(circle at 1px 1px, rgba(34,27,20,0.06) 1px, transparent 0);
+    background-size:22px 22px;
+    color:var(--ink);
+    font-family:"IBM Plex Sans", sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  button{font-family:inherit;}
+  .wrap{max-width:920px; margin:0 auto; padding:0 20px 100px;}
+
+  header{padding:56px 20px 40px; text-align:center;}
+  header .eyebrow{font-family:"IBM Plex Mono", monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft);}
+  header h1{font-family:"Fraunces", serif; font-weight:700; font-size:clamp(38px, 7vw, 64px); margin:8px 0 6px; letter-spacing:-0.01em;}
+  header p.sub{color:var(--ink-soft); font-size:15px; max-width:480px; margin:0 auto;}
+  .suit-row{display:flex; justify-content:center; gap:10px; margin-top:22px;}
+  .pip{width:9px;height:9px;border-radius:50%; opacity:.9;}
+
+  .toolbar{
+    max-width:640px;
+    margin:32px auto 0;
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+  .search-bar{position:relative; flex:1;}
+  .search-bar input{
+    width:100%; padding:13px 16px 13px 40px;
+    border:1.5px solid var(--ink); border-radius:999px;
+    background:var(--paper); font-size:14px; color:var(--ink); outline:none;
+  }
+  .search-bar input:focus{box-shadow:0 0 0 3px rgba(34,27,20,0.12);}
+  .search-bar::before{content:"⌕"; position:absolute; left:16px; top:50%; transform:translateY(-50%); font-size:16px; color:var(--ink-soft);}
+
+  .btn{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:13px;
+    border:1.5px solid var(--ink);
+    border-radius:999px;
+    padding:11px 18px;
+    background:var(--ink);
+    color:var(--paper);
+    cursor:pointer;
+    white-space:nowrap;
+    transition:opacity .15s ease;
+  }
+  .btn:hover{opacity:.85;}
+  .btn.ghost{background:transparent; color:var(--ink);}
+  .btn.small{padding:6px 12px; font-size:12px;}
+  .btn.danger{background:var(--crimson); border-color:var(--crimson); color:#fff;}
+
+  .export-row{
+    max-width:640px;
+    margin:14px auto 0;
+    text-align:center;
+  }
+  .export-row .hint{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:8px;
+    line-height:1.5;
+  }
+
+  .gh-token-box{display:none; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;}
+  .gh-token-box.open{display:flex;}
+  .gh-token-box input{flex:1 1 240px; padding:8px 12px; border:1.5px solid var(--ink); border-radius:999px; background:var(--paper); font-size:13px; color:var(--ink);}
+  .export-row .hint.dirty{color:var(--crimson); font-weight:600;}
+  .export-row .hint.ok{color:var(--forest); font-weight:600;}
+
+  [data-editor-only]{display:none;}
+  body.is-editor .export-row[data-editor-only]{display:block;}
+  body.is-editor button[data-editor-only]{display:inline-block;}
+
+  .tabs-wrap{
+    position:relative;
+    max-width:780px;
+    margin:28px auto 0;
+  }
+  .tabs{
+    margin:0;
+    display:flex;
+    gap:6px;
+    background:var(--paper-2);
+    border:1.5px solid var(--ink);
+    border-radius:999px;
+    padding:4px;
+  }
+  .tab-btn{
+    flex:1;
+    border:none;
+    background:transparent;
+    border-radius:999px;
+    padding:10px 14px;
+    font-family:"IBM Plex Mono", monospace;
+    font-size:12.5px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .tab-btn.active{background:var(--ink); color:var(--paper);}
+
+  .tabs-fade{
+    display:none;
+  }
+
+  .section{display:none;}
+  .section.active{display:block;}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:16px; margin-top:36px;}
+
+  .wish-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:14px; margin-top:32px;}
+
+  .voted-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(130px, 1fr));
+    gap:24px;
+    margin-top:32px;
+    text-align:center;
+  }
+  .voted-card{
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+  }
+  .voted-ring{
+    width:120px; height:120px;
+    border-radius:50%;
+    padding:5px;
+    background:conic-gradient(var(--card-color, var(--ochre)), var(--card-color, var(--ochre)));
+    box-shadow:3px 3px 0 rgba(34,27,20,0.18);
+    position:relative;
+    transition:transform .15s ease;
+  }
+  .voted-card:hover .voted-ring{transform:translateY(-3px);}
+  .voted-ring img{
+    width:100%; height:100%;
+    object-fit:cover;
+    border-radius:50%;
+    border:3px solid var(--paper);
+    display:block;
+    background:var(--paper-2);
+  }
+  .voted-ring .voted-fallback{
+    width:100%; height:100%;
+    border-radius:50%;
+    border:3px solid var(--paper);
+    background:var(--paper-2);
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px;
+    font-family:"IBM Plex Mono", monospace;
+    color:var(--ink-soft);
+    text-align:center;
+    padding:8px;
+  }
+  .voted-crown{
+    position:absolute;
+    top:-6px; right:-2px;
+    font-size:22px;
+    filter:drop-shadow(1px 1px 0 rgba(0,0,0,0.15));
+  }
+  .voted-name{
+    font-family:"Fraunces", serif;
+    font-weight:600;
+    font-size:14.5px;
+    line-height:1.3;
+    max-width:140px;
+  }
+  .voted-check-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 4px;
+    border-bottom:1px solid var(--rule);
+    font-size:14px;
+  }
+  .voted-check-row:last-child{border-bottom:none;}
+  .voted-check-row img{width:32px; height:32px; border-radius:6px; object-fit:cover; flex-shrink:0;}
+  .voted-check-row .voted-check-fallback{width:32px; height:32px; border-radius:6px; background:var(--paper); flex-shrink:0;}
+
+  /* ---------- ROLETA ---------- */
+  .roleta-wrap{max-width:540px; margin:36px auto 0; text-align:center;}
+  .roleta-sources{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:22px;}
+  .roleta-chip{
+    font-family:"IBM Plex Mono", monospace; font-size:12.5px;
+    border:1.5px solid var(--ink); border-radius:999px; padding:9px 14px;
+    background:transparent; color:var(--ink); cursor:pointer;
+  }
+  .roleta-chip.active{background:var(--ink); color:var(--paper);}
+  .roleta-chip:disabled{opacity:.5; cursor:not-allowed;}
+  .roleta-stage{position:relative; width:100%; max-width:380px; aspect-ratio:1; margin:0 auto;}
+  .roleta-stage canvas{width:100%; height:100%; display:block; border-radius:50%; box-shadow:4px 4px 0 rgba(34,27,20,0.18);}
+  .roleta-pointer{
+    position:absolute; top:-12px; left:50%; transform:translateX(-50%);
+    width:0; height:0; z-index:2;
+    border-left:13px solid transparent; border-right:13px solid transparent;
+    border-top:26px solid var(--ink);
+    filter:drop-shadow(0 2px 0 rgba(0,0,0,0.2));
+  }
+  .roleta-note{font-size:12.5px; color:var(--ink-soft); margin:14px 0 0;}
+  .roleta-wrap .btn{margin-top:22px; font-size:15px; padding:13px 26px;}
+  .roleta-wrap .btn:disabled{opacity:.5; cursor:not-allowed;}
+  .roleta-popup{
+    position:fixed; inset:0; z-index:300;
+    display:none; align-items:center; justify-content:center;
+    background:rgba(34,27,20,0.45);
+  }
+  .roleta-popup.show{display:flex;}
+  .roleta-popup-card{
+    background:var(--paper); border:2px solid var(--ink); border-radius:18px;
+    box-shadow:5px 5px 0 rgba(34,27,20,0.3);
+    padding:22px 26px; max-width:min(86vw, 340px); text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    animation:roletaPop .35s cubic-bezier(.2,1.4,.4,1);
+  }
+  .roleta-popup-card .eyebrow{font-family:"IBM Plex Mono", monospace; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-soft);}
+  .roleta-popup-card img{width:150px; height:150px; object-fit:cover; border-radius:12px; border:2px solid var(--ink);}
+  .roleta-popup-card h3{font-family:"Fraunces", serif; font-size:24px; margin:0; line-height:1.25;}
+  @keyframes roletaPop{from{transform:scale(.6); opacity:0;} to{transform:scale(1); opacity:1;}}
+  .roleta-result{
+    margin:26px auto 0; padding:16px 18px; max-width:340px;
+    background:var(--paper-2); border:1.5px solid var(--ink); border-radius:14px;
+    box-shadow:3px 3px 0 rgba(34,27,20,0.18);
+    display:none; flex-direction:column; align-items:center; gap:10px;
+  }
+  .roleta-result.show{display:flex;}
+  .roleta-result .eyebrow{font-family:"IBM Plex Mono", monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-soft);}
+  .roleta-result img{width:140px; height:140px; object-fit:cover; border-radius:12px; border:2px solid var(--ink);}
+  .roleta-result h3{font-family:"Fraunces", serif; font-size:22px; margin:0; line-height:1.25;}
+  .roleta-result .btn{margin-top:2px; font-size:12px; padding:6px 12px;}
+  .roleta-bonus{
+    width:100%; text-align:left; margin-top:4px; padding:10px 12px;
+    background:var(--paper); border:1.5px dashed var(--ink); border-radius:10px;
+    font-size:13px; line-height:1.45; white-space:pre-wrap;
+  }
+  .roleta-bonus .bonus-label{display:block; font-family:"IBM Plex Mono", monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:4px;}
+  .roleta-result .origin{font-size:12.5px; color:var(--ink-soft);}
+
+  .sorteio-layout{
+    display:grid;
+    grid-template-columns:minmax(240px, 340px) 1fr;
+    gap:32px;
+    margin-top:36px;
+    align-items:start;
+  }
+  .sorteio-config #sorteioPeople{
+    min-height:220px;
+    font-family:"IBM Plex Sans", sans-serif;
+    font-size:14px;
+  }
+  .team-size-btn{
+    width:48px; height:48px;
+    border-radius:50%;
+    border:1.5px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    font-family:"IBM Plex Mono", monospace;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .team-size-btn.active{background:var(--ink); color:var(--paper);}
+
+  .sorteio-results{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(210px, 1fr));
+    gap:16px;
+  }
+  .team-card{
+    background:var(--paper-2);
+    border:1.5px solid var(--ink);
+    border-radius:14px;
+    padding:16px 18px;
+    box-shadow:3px 3px 0 rgba(34,27,20,0.18);
+  }
+  .team-card h4{
+    font-family:"Fraunces", serif;
+    font-size:17px;
+    margin:0 0 10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .team-card .team-count{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    font-weight:400;
+  }
+  .team-card ul{margin:0; padding-left:18px;}
+  .team-card li{font-size:14.5px; margin-bottom:4px;}
+
+  @media (max-width:720px){
+    .sorteio-layout{grid-template-columns:1fr;}
+  }
+  .wish-card{
+    position:relative;
+    background:var(--paper-2);
+    border:1.5px solid var(--ink);
+    border-radius:14px;
+    overflow:hidden;
+    cursor:pointer;
+    box-shadow:3px 3px 0 rgba(34,27,20,0.18);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .wish-card:hover{transform:translate(-2px,-2px); box-shadow:5px 5px 0 rgba(34,27,20,0.22);}
+  .wish-card .wish-thumb{width:100%; height:140px; object-fit:contain; display:block; background:var(--paper);}
+  .wish-card .wish-thumb-fallback{
+    width:100%; height:140px; display:flex; align-items:center; justify-content:center;
+    color:var(--ink-soft); font-size:12px; font-family:"IBM Plex Mono", monospace; text-align:center; padding:10px;
+  }
+  .wish-card .wish-name{padding:10px 12px 12px; font-family:"Fraunces", serif; font-weight:600; font-size:15px; line-height:1.3;}
+  .wish-card .wish-actions{
+    position:absolute; top:8px; right:8px; display:flex; gap:6px;
+  }
+  .wish-card .wish-actions button{
+    width:26px; height:26px; border-radius:50%; border:1px solid var(--ink);
+    background:var(--paper); font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .wish-card .wish-actions button:hover{background:var(--ink); color:var(--paper);}
+  .wish-tag{
+    position:absolute; top:8px; left:8px;
+    font-family:"IBM Plex Mono", monospace; font-size:10px;
+    background:var(--ochre); color:#2a1f04; padding:3px 8px; border-radius:999px;
+  }
+  .empty-wish{text-align:center; padding:40px 20px; color:var(--ink-soft); font-size:14px;}
+
+  .card{
+    position:relative; background:var(--paper-2); border:1.5px solid var(--ink);
+    border-radius:14px; padding:18px 16px 16px; cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:3px 3px 0 rgba(34,27,20,0.18);
+  }
+  .card:hover{transform:translate(-2px,-2px); box-shadow:5px 5px 0 rgba(34,27,20,0.22);}
+  .card:focus-visible{outline:3px solid var(--indigo); outline-offset:2px;}
+
+  .corner{position:absolute; top:10px; left:12px; font-family:"IBM Plex Mono", monospace; font-size:12px; font-weight:600; line-height:1; display:flex; flex-direction:column; align-items:center; gap:2px;}
+  .corner .num{color:var(--card-color, var(--crimson));}
+  .corner .suit{font-size:11px; color:var(--card-color, var(--crimson));}
+
+  .card img.thumb{display:block; width:100%; height:120px; object-fit:contain; background:var(--paper); border-radius:8px; margin:26px 0 12px; border:1px solid rgba(34,27,20,0.15);}
+  .card .thumb-fallback{display:flex; align-items:center; justify-content:center; width:100%; height:120px; border-radius:8px; margin:26px 0 12px; border:1px dashed rgba(34,27,20,0.3); color:var(--ink-soft); font-size:12px; font-family:"IBM Plex Mono", monospace;}
+
+  .thumb-wrap{position:relative; margin:26px 0 12px;}
+  .thumb-wrap img.thumb,
+  .thumb-wrap .thumb-fallback{margin:0;}
+  .expansion-badge{
+    position:absolute;
+    bottom:-8px; right:-8px;
+    width:38%;
+    max-width:56px;
+    aspect-ratio:1/1;
+    border-radius:8px;
+    border:2px solid var(--paper);
+    box-shadow:1px 1px 3px rgba(34,27,20,0.35);
+    overflow:hidden;
+    background:var(--paper-2);
+  }
+  .expansion-badge img{width:100%; height:100%; object-fit:contain; display:block; background:var(--paper);}
+  .rules .thumb-wrap{max-width:260px;}
+  .rules .expansion-badge{max-width:80px;}
+
+  .card h3{font-family:"Fraunces", serif; font-weight:600; font-size:19px; margin:0 0 8px;}
+
+  .category-tag{
+    display:inline-block;
+    font-family:"IBM Plex Mono", monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    padding:3px 9px;
+    border-radius:999px;
+    background:var(--card-color, var(--crimson));
+    color:var(--tag-text, #fff);
+    margin-bottom:8px;
+  }
+
+  .filter-wrap{
+    margin-top:18px;
+  }
+  .sort-row{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+    margin-top:22px;
+  }
+  .sort-label{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-right:2px;
+  }
+  .filter-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+  }
+  .filter-toggle{
+    padding:6px 16px;
+    background:transparent;
+    border:1.5px dashed var(--rule);
+    border-radius:999px;
+    color:var(--ink-soft);
+    font-family:"IBM Plex Mono", monospace;
+    font-size:11.5px;
+    cursor:pointer;
+  }
+  .filter-toggle:hover{
+    border-color:var(--ink);
+    color:var(--ink);
+  }
+  .filter-chip{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:12px;
+    padding:6px 13px;
+    border-radius:999px;
+    border:1.5px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .filter-chip.active{background:var(--ink); color:var(--paper);}
+  .chips{display:flex; flex-wrap:wrap; gap:6px;}
+  .chip{font-family:"IBM Plex Mono", monospace; font-size:11px; padding:3px 8px; border-radius:999px; background:var(--paper); border:1px solid var(--rule); color:var(--ink-soft);}
+
+  .empty-state{text-align:center; padding:20px; color:var(--ink-soft); font-size:14px; display:none;}
+
+  .detail{margin-top:56px; border-top:2px solid var(--ink); padding-top:8px;}
+  .rules{display:none; background:var(--paper-2); border:1.5px solid var(--ink); border-radius:16px; padding:30px 26px 34px; margin-top:20px; box-shadow:4px 4px 0 rgba(34,27,20,0.18); animation:reveal .25s ease;}
+  .rules.open{display:block;}
+  @keyframes reveal{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+  .rules-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; border-bottom:1px dashed var(--rule); padding-bottom:16px; margin-bottom:18px;}
+  .rules-head h2{font-family:"Fraunces", serif; font-size:28px; margin:0 0 6px;}
+  .rules-head-actions{display:flex; gap:8px; flex-shrink:0;}
+
+  .rules-body h4{font-family:"IBM Plex Mono", monospace; text-transform:uppercase; font-size:12px; letter-spacing:.08em; color:var(--card-color, var(--crimson)); margin:24px 0 8px;}
+  .rules-body h4:first-child{margin-top:0;}
+  .rules-body h5{font-family:"IBM Plex Mono", monospace; font-size:13px; font-weight:600; color:var(--ink); margin:18px 0 6px;}
+  .rules-body p{margin:0 0 10px; font-size:15px;}
+  .rules-body ul{margin:0 0 10px; padding-left:20px;}
+  .rules-body li{margin-bottom:6px; font-size:15px;}
+  .rules-body .callout{background:var(--paper); border-left:3px solid var(--card-color, var(--crimson)); padding:10px 14px; border-radius:4px; font-size:14px; margin:12px 0;}
+  .rules-body ol{padding-left:20px; margin:0 0 10px;}
+  .rules-body ol li{margin-bottom:8px;}
+
+  footer{text-align:center; color:var(--ink-soft); font-size:12px; font-family:"IBM Plex Mono", monospace; margin-top:70px;}
+
+  /* Modal */
+  .overlay{
+    display:none; position:fixed; inset:0; background:rgba(34,27,20,0.5);
+    align-items:flex-start; justify-content:center; padding:32px 16px; overflow-y:auto; z-index:50;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    background:var(--paper); border:1.5px solid var(--ink); border-radius:16px;
+    max-width:560px; width:100%; padding:28px; box-shadow:6px 6px 0 rgba(34,27,20,0.25);
+  }
+  .modal h3{font-family:"Fraunces", serif; font-size:24px; margin:0 0 18px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-family:"IBM Plex Mono", monospace; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); margin-bottom:6px;}
+  .field input[type="text"], .field textarea, .field select{
+    width:100%; padding:10px 12px; border:1.5px solid var(--rule); border-radius:8px;
+    background:#fff; font-family:"IBM Plex Sans", sans-serif; font-size:14px; color:var(--ink); outline:none;
+  }
+  .field input[type="text"]:focus, .field textarea:focus, .field select:focus{border-color:var(--ink);}
+  .field textarea{min-height:220px; font-family:"IBM Plex Mono", monospace; font-size:12.5px; line-height:1.6; resize:vertical;}
+  .field .help{font-size:11.5px; color:var(--ink-soft); margin-top:5px; line-height:1.5;}
+  .color-options{display:flex; flex-wrap:wrap; gap:10px;}
+  .color-dot{width:28px; height:28px; border-radius:50%; cursor:pointer; border:2px solid transparent;}
+  .color-dot.selected{border-color:var(--ink); transform:scale(1.1);}
+  .modal-actions{display:flex; justify-content:space-between; align-items:center; margin-top:22px; gap:10px;}
+  .modal-actions .left{display:flex; gap:8px;}
+  .thumb-preview{width:80px; height:80px; object-fit:contain; background:var(--paper); border-radius:8px; border:1px solid var(--rule); margin-top:8px; display:none;}
+
+  @media (max-width:520px){
+    header{padding:44px 16px 28px;}
+    .grid{grid-template-columns:repeat(auto-fill, minmax(150px,1fr));}
+    .rules{padding:22px 18px 26px;}
+    .toolbar{flex-direction:column; align-items:stretch;}
+
+    .tabs{
+      overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+      justify-content:flex-start;
+    }
+    .tabs::-webkit-scrollbar{display:none;}
+    .tab-btn{
+      flex:0 0 auto;
+      white-space:nowrap;
+      padding:10px 16px;
+      font-size:11.5px;
+    }
+
+    .tabs-fade{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      position:absolute;
+      top:1.5px; right:1.5px; bottom:1.5px;
+      width:44px;
+      border-radius:0 999px 999px 0;
+      background:linear-gradient(to right, transparent, var(--paper-2) 55%);
+      color:var(--ink);
+      font-size:16px;
+      padding-right:8px;
+      pointer-events:none;
+      transition:opacity .2s ease;
+      animation:tabsFadeHint 1.6s ease-in-out infinite;
+    }
+    .tabs-fade.hidden{opacity:0;}
+    @keyframes tabsFadeHint{
+      0%, 100%{ transform:translateX(0); }
+      50%{ transform:translateX(3px); }
+    }
+
+    /* card compacto: só foto + nome; o resto some até o toque abrir as regras */
+    .card{padding:8px 8px 10px; text-align:center;}
+    .card .corner,
+    .card .card-meta,
+    .card .chips{display:none;}
+    .card img.thumb,
+    .card .thumb-fallback{height:96px; margin:0 0 8px;}
+    .card h3{font-size:14px; margin:0; line-height:1.25;}
+  }
+
+  /* ---------- VOTAÇÃO COM PESO ---------- */
+  .vote-intro{color:var(--ink-soft); font-size:14px; margin:0 0 14px; max-width:620px;}
+  .vote-status{position:sticky; top:0; z-index:5; background:var(--paper); border:1.5px solid var(--ink); border-radius:14px; padding:12px 16px; margin-bottom:14px; box-shadow:3px 3px 0 rgba(34,27,20,0.15);}
+  .vote-status-top{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; font-family:"IBM Plex Mono", monospace; font-size:13px;}
+  .vote-status-top strong{font-size:20px;}
+  .vote-bar{height:8px; border-radius:999px; background:var(--paper-2); border:1px solid var(--ink); margin-top:8px; overflow:hidden;}
+  .vote-bar > span{display:block; height:100%; background:var(--forest, #2f5d3a); width:0; transition:width .2s;}
+  .vote-bar.full > span{background:var(--crimson);}
+  .vote-name-row{display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;}
+  .vote-name-row input.vote-error{border-color:var(--crimson); box-shadow:0 0 0 3px rgba(180,40,40,0.18);}
+  .vote-name-row input{flex:1; min-width:180px; padding:10px 14px; border:1.5px solid var(--ink); border-radius:999px; background:var(--paper); font-size:14px; color:var(--ink); outline:none;}
+  .vote-name-row .search-bar{min-width:180px;}
+  .vote-name-row .search-bar input{min-width:0; padding:10px 16px 10px 40px;}
+  .vote-list{background:var(--paper-2); border:1.5px solid var(--ink); border-radius:14px; padding:4px 14px; margin-bottom:18px;}
+  .vote-row{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--rule); font-size:14px;}
+  .vote-row:last-child{border-bottom:none;}
+  .vote-row img{width:40px; height:40px; border-radius:8px; object-fit:contain; background:var(--paper); flex-shrink:0;}
+  .vote-row .vote-fallback{width:40px; height:40px; border-radius:8px; background:var(--paper); flex-shrink:0;}
+  .vote-row .vote-name{flex:1; min-width:0; line-height:1.25;}
+  .vote-row .vote-weight{font-family:"IBM Plex Mono", monospace; font-size:11px; padding:3px 8px; border-radius:999px; background:var(--paper); border:1px solid var(--rule); color:var(--ink-soft); white-space:nowrap;}
+  .vote-row.picked{background:rgba(34,27,20,0.05); margin:0 -14px; padding-left:14px; padding-right:14px;}
+  .vote-row .btn:disabled{opacity:.35; cursor:not-allowed;}
+  .vote-output textarea{width:100%; min-height:130px; padding:12px 14px; border:1.5px solid var(--ink); border-radius:12px; background:var(--paper); font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--ink); resize:vertical;}
+  .vote-output .vote-actions{display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap;}
+  .vote-output .vote-hint{font-size:12px; color:var(--ink-soft);}
+  .vote-tally{display:none; margin-top:30px; padding-top:18px; border-top:2px solid var(--ink);}
+  body.is-editor .vote-tally{display:block;}
+  .vote-tally textarea{width:100%; min-height:120px; padding:12px 14px; border:1.5px solid var(--ink); border-radius:12px; background:var(--paper); font-size:13px; color:var(--ink); resize:vertical; margin-bottom:10px;}
+  .tally-table{width:100%; border-collapse:collapse; font-size:13px; margin-top:12px;}
+  .tally-table th, .tally-table td{text-align:left; padding:6px 8px; border-bottom:1px solid var(--rule);}
+  .tally-table th{font-family:"IBM Plex Mono", monospace; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft);}
+  .tally-table tr.fits td{font-weight:600;}
+  .tally-table tr.out td{color:var(--ink-soft);}
+  .bonus-rule{font-size:13px; color:var(--ink-soft); margin-top:2px; white-space:pre-wrap;}
+  .bonus-rule.empty{opacity:.6;}
+  .vote-row .vote-name strong{font-weight:600;}
+</style>
+</head>
+<body class="">
+
+<div class="wrap">
+
+  <header>
+    <h1>Coleção de Jogos</h1>
+    <p class="sub">Catálogo dos jogos de tabuleiro e cartas que circulam por aqui. Toque num jogo pra ver as regras completas.</p>
+    <div class="suit-row">
+      <span class="pip" style="background:var(--crimson)"></span>
+      <span class="pip" style="background:var(--forest)"></span>
+      <span class="pip" style="background:var(--ochre)"></span>
+      <span class="pip" style="background:var(--indigo)"></span>
+    </div>
+  </header>
+
+  <div class="tabs-wrap" id="tabsWrap">
+    <div class="tabs" id="tabsScroll">
+      <button class="tab-btn active" id="tabCatalog" onclick="switchTab('catalog')">Catálogo</button>
+      <button class="tab-btn" id="tabVote" onclick="switchTab('vote')">Votação</button>
+      <button class="tab-btn" id="tabVoted" onclick="switchTab('voted')">Votados da vez</button>
+      <button class="tab-btn" id="tabWish" onclick="switchTab('wish')">Lista de desejos</button>
+      <button class="tab-btn" id="tabSorteio" onclick="switchTab('sorteio')">Sorteador</button>
+      <button class="tab-btn" id="tabRoleta" onclick="switchTab('roleta')">Roleta</button>
+      <button class="tab-btn" id="tabBonus" onclick="switchTab('bonus')">Bombônus</button>
+    </div>
+    <div class="tabs-fade" id="tabsFade">›</div>
+  </div>
+
+  <!-- CATÁLOGO -->
+  <div class="section active" id="catalogSection">
+    <div class="toolbar">
+      <div class="search-bar">
+        <input type="text" id="search" placeholder="Buscar jogo pelo nome..." autocomplete="off">
+      </div>
+      <button class="btn" onclick="openModal()" data-editor-only="">+ Novo jogo</button>
+    </div>
+
+    <div class="export-row" data-editor-only="">
+      <button class="btn" id="ghSaveBtn" onclick="saveToGithub()">💾 Salvar no GitHub</button>
+      <button class="btn ghost small" id="ghTokenBtn" onclick="toggleTokenBox()">token</button>
+      <div class="gh-token-box" id="ghTokenBox">
+        <input type="password" id="ghTokenInput" placeholder="Cole o token do GitHub (github_pat_...)" autocomplete="off">
+        <button class="btn small" onclick="saveToken()">Guardar neste navegador</button>
+        <button class="btn ghost small" onclick="forgetToken()">Esquecer</button>
+      </div>
+      <div class="hint" id="ghStatus">Depois de adicionar, editar ou promover jogos, clique em Salvar no GitHub. O site do grupo atualiza sozinho em cerca de 1 minuto.</div>
+    </div>
+
+    <div class="sort-row" id="sortRow">
+      <span class="sort-label">Ordenar por:</span>
+      <button class="filter-chip active" id="sortRecent" onclick="setSortMode('recent')">Recentemente adicionado</button>
+      <button class="filter-chip" id="sortAlpha" onclick="setSortMode('alpha')">Ordem alfabética</button>
+    </div>
+
+    <div class="filter-wrap" id="filterWrap">
+      <div class="filter-row" id="filterRow"><button class="filter-chip active" onclick="setCategoryFilter('all')">Todos</button><button class="filter-toggle" id="filterToggle" onclick="toggleFilterExpand()">▾ Ver todas categorias</button></div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <p class="empty-state" id="emptyState" style="display: none;">Nenhum jogo encontrado com esse nome.</p>
+
+    <div class="detail" id="detail"></div>
+  </div>
+
+  <!-- LISTA DE DESEJOS -->
+  <div class="section" id="votedSection">
+    <div class="toolbar">
+      <span class="sort-label" style="margin:0;">🏆 Jogos escolhidos na última votação do grupo</span>
+      <button class="btn" onclick="openVotedModal()" data-editor-only="">Selecionar votados</button>
+    </div>
+
+    <div class="voted-grid" id="votedGrid"></div>
+    <p class="empty-wish" id="emptyVoted" style="display: none;">Nenhum jogo votado ainda.</p>
+  </div>
+
+  <div class="section" id="wishSection">
+    <div class="toolbar">
+      <div class="search-bar">
+        <input type="text" id="wishSearch" placeholder="Buscar na lista de desejos..." autocomplete="off">
+      </div>
+      <button class="btn" onclick="openWishModal()" data-editor-only="">+ Adicionar desejo</button>
+    </div>
+
+    <div class="wish-grid" id="wishGrid"></div>
+    <p class="empty-wish" id="emptyWish" style="display:none;">Nenhum desejo encontrado com esse nome.</p>
+  </div>
+
+  <!-- VOTAÇÃO COM PESO -->
+  <div class="section" id="voteSection">
+    <p class="vote-intro">Cada jogo custa pontos conforme a duração e a complexidade (1 ponto ≈ 30 minutos de jogo, contando a explicação das regras). Você tem <strong>8 pontos</strong> para distribuir. Escolha seus jogos, informe seu nome e clique em <strong>Enviar voto</strong>.</p>
+
+    <div class="vote-status" id="voteStatus">
+      <div class="vote-status-top">
+        <span>Pontos usados: <strong id="votePointsUsed">0</strong> / <span id="voteBudgetLabel">8</span></span>
+        <span id="votePointsLeft">Restam 8</span>
+      </div>
+      <div class="vote-bar" id="voteBar"><span style="width: 0%;"></span></div>
+    </div>
+
+    <div class="vote-name-row">
+      <input type="text" id="voteName" placeholder="Seu nome (obrigatório)" autocomplete="off" required="">
+      <div class="search-bar"><input type="text" id="voteSearch" placeholder="Buscar jogo..." autocomplete="off"></div>
+    </div>
+
+    <div class="vote-list" id="voteList"></div>
+
+    <div class="vote-output">
+      <div class="vote-actions">
+        <button class="btn" id="voteSendBtn" onclick="sendVote()">Enviar voto</button>
+        <button class="btn ghost" onclick="clearVotes()">Limpar</button>
+        <span class="vote-hint" id="voteCopyHint"></span>
+      </div>
+    </div>
+
+    <div class="vote-tally">
+      <label class="sort-label" for="tallyInput">Apuração (modo editor): cole aqui os votos recebidos</label>
+      <textarea id="tallyInput" placeholder="Cole as mensagens de voto. Cada uma deve ter as linhas VOTANTE: e VOTO:"></textarea>
+      <div class="vote-actions" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <label for="tallyNightPts" class="sort-label" style="margin:0;">Pontos da noite:</label>
+        <input type="number" id="tallyNightPts" value="8" min="1" max="99" style="width:70px; padding:8px 10px; border:1.5px solid var(--ink); border-radius:999px; background:var(--paper); font-size:14px; color:var(--ink);">
+        <button class="btn" onclick="loadSheetTally()">Buscar votos da planilha</button>
+        <button class="btn ghost" onclick="tallyVotes()">Apurar votos colados</button>
+        <button class="btn ghost" onclick="applyTallyToVoted()">Marcar como Votados da vez</button>
+        <button class="btn ghost" onclick="syncWeights()">Enviar pesos para a planilha</button>
+      </div>
+      <div id="tallyResult"></div>
+    </div>
+  </div>
+
+  <!-- BOMBÔNUS -->
+  <div class="section" id="bonusSection">
+    <p class="vote-intro">Cada jogo pode ter uma <strong>condição especial</strong> que rende um bombom extra: o <strong>bombônus</strong>, parecido com a alma bônus do <em>Four Souls</em>. Onde aparece "—", o jogo ainda não tem condição definida.</p>
+    <p class="vote-intro"><strong>Premiação de cada jogo:</strong> ao final do jogo premiado, o <strong>1º lugar 🥇</strong> ganha <strong>3 bombons</strong>, o <strong>2º lugar 🥈</strong> ganha <strong>2 bombons</strong> e todos os demais ganham <strong>1 bombom</strong>. O bombônus é um extra, além dessa premiação.</p>
+    <div class="vote-name-row">
+      <div class="search-bar"><input type="text" id="bonusSearch" placeholder="Buscar jogo..." autocomplete="off"></div>
+    </div>
+    <div class="vote-list" id="bonusList"></div>
+  </div>
+
+  <div class="section" id="sorteioSection">
+    <div class="sorteio-layout">
+      <div class="sorteio-config">
+        <div class="field">
+          <label>Pessoas do grupo (uma por linha, ou separadas por vírgula)</label>
+          <textarea id="sorteioPeople">Kayo
+Ramon
+Sophia
+Vitória
+Pedro
+Raiany
+Raquel
+Jônatas
+Nelson
+Sávia</textarea>
+        </div>
+
+        <div class="field">
+          <label>Número de grupos</label>
+          <div class="color-options" id="teamSizeOptions">
+            <button class="team-size-btn active" data-size="2" onclick="setTeamSize(2)">2</button>
+            <button class="team-size-btn" data-size="3" onclick="setTeamSize(3)">3</button>
+            <button class="team-size-btn" data-size="4" onclick="setTeamSize(4)">4</button>
+            <button class="team-size-btn" data-size="5" onclick="setTeamSize(5)">5</button>
+          </div>
+          <div class="help">O sorteio divide as pessoas nesse número de grupos, cada um com pelo menos 2 pessoas, distribuindo quem sobrar de forma equilibrada e aleatória.</div>
+        </div>
+
+        <button class="btn" onclick="sortTeams()">🎲 Sortear times</button>
+      </div>
+
+      <div class="sorteio-results" id="sorteioResults"></div>
+    </div>
+  </div>
+
+  <div class="section" id="roletaSection">
+    <div class="roleta-wrap">
+      <div class="roleta-sources" id="roletaSources"></div>
+      <div class="roleta-stage">
+        <div class="roleta-pointer"></div>
+        <canvas id="roletaCanvas" width="800" height="800"></canvas>
+      </div>
+      <p class="roleta-note" id="roletaNote"></p>
+      <button class="btn" id="roletaSpinBtn" onclick="spinRoleta()">🎡 Girar a roleta</button>
+      <div class="roleta-result" id="roletaResult"></div>
+    </div>
+  </div>
+
+  <div class="roleta-popup" id="roletaPopup" onclick="hideRoletaPopup()"></div>
+
+  <footer>Acesse pelo computador (ou modo desktop) para uma visualização mais detalhada dos jogos.</footer>
+</div>
+
+<!-- MODAL: add/edit -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="modalTitle">Editar jogo</h3>
+    <input type="hidden" id="editingId" value="">
+    <input type="hidden" id="promoteFromWishId" value="">
+
+    <div class="field">
+      <label>Nome do jogo</label>
+      <input type="text" id="fName" placeholder="Ex: Liar's UNO — Mattel">
+    </div>
+
+    <div class="field">
+      <label>Categorias (separadas por vírgula)</label>
+      <input type="text" id="fCategory" list="categoryList" placeholder="Ex: Cartas, Blefe, Festa">
+      <datalist id="categoryList">
+        <option value="Cartas">
+        </option><option value="Blefe">
+        </option><option value="Dedução social">
+        </option><option value="Família">
+        </option><option value="Festa">
+        </option><option value="Casual">
+        </option><option value="Estratégia">
+        </option><option value="Cooperativo">
+        </option><option value="Palavras">
+        </option><option value="Perguntas e respostas">
+      </option></datalist>
+    </div>
+
+    <div class="field">
+      <label>Chips de info (separados por vírgula)</label>
+      <input type="text" id="fChips" placeholder="👥 2–6 jogadores, 🎯 7+, 📦 112 cartas">
+      <div class="help">Aparecem como etiquetas no card e no topo das regras.</div>
+    </div>
+
+    <div class="field">
+      <label>Regra do Bombônus</label>
+      <textarea id="fBonus" rows="2" placeholder="Deixe vazio para mostrar —" style="height: 155px;"></textarea>
+      <div class="help">Condição especial que rende um bombom extra neste jogo.</div>
+    </div>
+
+    <div class="field">
+      <label>Peso na votação (pontos)</label>
+      <input type="text" id="fWeight" inputmode="numeric" placeholder="1">
+      <div class="help">1 ponto ≈ 30 min de noite, contando a explicação. Cada votante tem 8 pontos.</div>
+    </div>
+
+    <div class="field">
+      <label>Cor do jogo</label>
+      <div class="color-options" id="colorOptions">
+        <div class="color-dot" data-color="crimson" style="background:var(--crimson)"></div>
+        <div class="color-dot" data-color="forest" style="background:var(--forest)"></div>
+        <div class="color-dot" data-color="ochre" style="background:var(--ochre)"></div>
+        <div class="color-dot" data-color="indigo" style="background:var(--indigo)"></div>
+        <div class="color-dot selected" data-color="rosa" style="background:var(--rosa)"></div>
+        <div class="color-dot" data-color="laranja" style="background:var(--laranja)"></div>
+        <div class="color-dot" data-color="preto" style="background:var(--preto)"></div>
+        <div class="color-dot" data-color="branco" style="background:var(--branco)"></div>
+        <div class="color-dot" data-color="marrom" style="background:var(--marrom)"></div>
+        <div class="color-dot" data-color="bege" style="background:var(--bege)"></div>
+        <div class="color-dot" data-color="roxo" style="background:var(--roxo)"></div>
+        <div class="color-dot" data-color="cinza" style="background:var(--cinza)"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Foto da caixa (opcional)</label>
+      <input type="file" id="fImage" accept="image/*">
+      <img id="thumbPreview" class="thumb-preview" style="display: none;">
+    </div>
+
+    <div class="field">
+      <label>Nome da expansão (opcional)</label>
+      <input type="text" id="fExpansionName" placeholder="Ex: Expansion Pack">
+      <div class="help">Preencha só se esse jogo tiver uma expansão que você quer mesclar aqui — a foto dela aparece como miniatura no canto da foto principal, e as informações dela devem ser incluídas direto no campo Regras abaixo.</div>
+    </div>
+
+    <div class="field">
+      <label>Imagem da expansão (opcional)</label>
+      <input type="file" id="fExpansionImage" accept="image/*">
+      <img id="expansionThumbPreview" class="thumb-preview" style="display: none;">
+    </div>
+
+    <div class="field">
+      <label>Regras</label>
+      <textarea id="fRules" placeholder="## Objetivo
+Texto do parágrafo aqui.
+
+## Preparação
+1. Primeiro passo
+2. Segundo passo
+
+## Jogando
+- Item de lista
+- Outro item
+
+&gt; Destaque importante vai assim, com &gt; na frente." style="height: 135px;"></textarea>
+      <div class="help">
+        Use <code>## Título</code> pra criar uma seção, <code>-</code> pra lista, <code>1.</code> pra lista numerada, e <code>&gt;</code> pra um destaque/aviso. Linha em branco separa parágrafos.
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <div class="left">
+        <button class="btn danger small" id="deleteBtn" onclick="deleteCurrentGame()" style="display: inline-block;">Excluir</button>
+      </div>
+      <div class="left">
+        <button class="btn ghost small" onclick="closeModal()">Cancelar</button>
+        <button class="btn small" onclick="saveGame()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: votados da vez -->
+<div class="overlay" id="votedOverlay">
+  <div class="modal">
+    <h3>Selecionar jogos votados</h3>
+    <div class="field">
+      <label>Marque os jogos que ganharam a votação</label>
+      <div id="votedCheckList" style="max-height:320px; overflow-y:auto; border:1.5px solid var(--rule); border-radius:8px; padding:10px 12px; background:#fff;"></div>
+    </div>
+    <div class="modal-actions">
+      <div class="left"></div>
+      <div class="left">
+        <button class="btn ghost small" onclick="closeVotedModal()">Cancelar</button>
+        <button class="btn small" onclick="saveVoted()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: lista de desejos -->
+<div class="overlay" id="wishOverlay">
+  <div class="modal">
+    <h3 id="wishModalTitle">Novo desejo</h3>
+    <input type="hidden" id="wishEditingId" value="">
+
+    <div class="field">
+      <label>Nome do jogo</label>
+      <input type="text" id="wfName" placeholder="Ex: Wingspan">
+    </div>
+
+    <div class="field">
+      <label>Imagem (opcional)</label>
+      <input type="file" id="wfImage" accept="image/*">
+      <img id="wishThumbPreview" class="thumb-preview" style="display: none;">
+    </div>
+
+    <div class="modal-actions">
+      <div class="left">
+        <button class="btn danger small" id="wishDeleteBtn" onclick="deleteCurrentWish()" style="display:none;">Excluir</button>
+      </div>
+      <div class="left">
+        <button class="btn ghost small" onclick="closeWishModal()">Cancelar</button>
+        <button class="btn small" onclick="saveWish()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- MODO EDITOR ----------
+  // Abrir com ?editor=SUA-CHAVE mostra os botões de edição. A chave NÃO fica no código:
+  // ela só é conferida pela planilha (Apps Script) ao enviar pesos. Para gravar o catálogo,
+  // o editor precisa de um token do GitHub guardado no próprio navegador.
+  const EDITOR_KEY = new URLSearchParams(window.location.search).get("editor") || "";
+  const isEditor = !!EDITOR_KEY;
+  if(isEditor){ document.body.classList.add("is-editor"); }
+
+  // ---------- DATA (carregada de dados/catalogo.json) ----------
+  let GAMES = [];
+  let WISHLIST = [];
+
+  const SUITS = ["♠","♥","♣","♦"];
+
+  let VOTED = [];
+
+  const COLOR_HEX = {
+    crimson:"#b23a2e", forest:"#35603d", ochre:"#c08a1f", indigo:"#2b4570",
+    rosa:"#c1487c", laranja:"#cf6a1f", preto:"#232019", branco:"#9c9584",
+    marrom:"#6b4226", bege:"#a4834f", roxo:"#6a3f9e", cinza:"#6d6a5e"
+  };
+
+  function tagTextColor(colorKey){
+    const hex = (COLOR_HEX[colorKey] || COLOR_HEX.crimson).replace("#","");
+    const r = parseInt(hex.substr(0,2),16) / 255;
+    const g = parseInt(hex.substr(2,2),16) / 255;
+    const b = parseInt(hex.substr(4,2),16) / 255;
+    const lin = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    const luminance = 0.2126*lin(r) + 0.7152*lin(g) + 0.0722*lin(b);
+    return luminance > 0.4 ? "#221b14" : "#f5f0e3";
+  }
+
+  // ---------- MARKDOWN-LITE PARSER ----------
+  function mdToHtml(md){
+    const lines = (md || "").replace(/\r\n/g,"\n").split("\n");
+    let html = "";
+    let i = 0;
+    let para = [];
+
+    function flushPara(){
+      if(para.length){
+        html += `<p>${inline(para.join(" "))}</p>`;
+        para = [];
+      }
+    }
+    function inline(t){
+      return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+               .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+               .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>");
+    }
+
+    while(i < lines.length){
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      if(trimmed === ""){ flushPara(); i++; continue; }
+
+      if(trimmed.startsWith("### ")){
+        flushPara();
+        html += `<h5>${inline(trimmed.slice(4))}</h5>`;
+        i++; continue;
+      }
+
+      if(trimmed.startsWith("## ")){
+        flushPara();
+        html += `<h4>${inline(trimmed.slice(3))}</h4>`;
+        i++; continue;
+      }
+
+      if(trimmed.startsWith("> ")){
+        flushPara();
+        html += `<p class="callout">${inline(trimmed.slice(2))}</p>`;
+        i++; continue;
+      }
+
+      if(trimmed.startsWith("- ")){
+        flushPara();
+        html += "<ul>";
+        while(i < lines.length && lines[i].trim().startsWith("- ")){
+          html += `<li>${inline(lines[i].trim().slice(2))}</li>`;
+          i++;
+        }
+        html += "</ul>";
+        continue;
+      }
+
+      if(/^\d+\.\s/.test(trimmed)){
+        flushPara();
+        html += "<ol>";
+        while(i < lines.length && /^\d+\.\s/.test(lines[i].trim())){
+          html += `<li>${inline(lines[i].trim().replace(/^\d+\.\s/,""))}</li>`;
+          i++;
+        }
+        html += "</ol>";
+        continue;
+      }
+
+      para.push(trimmed);
+      i++;
+    }
+    flushPara();
+    return html;
+  }
+
+  // ---------- RENDER ----------
+  function getSortedGames(){
+    const arr = [...GAMES];
+    if(sortMode === "alpha"){
+      arr.sort((a, b) => a.name.localeCompare(b.name, "pt-BR", {sensitivity:"base"}));
+    } else {
+      arr.reverse(); // recentemente adicionado primeiro (novos jogos entram no fim do array)
+    }
+    return arr;
+  }
+
+  function setSortMode(mode){
+    sortMode = mode;
+    document.getElementById("sortRecent").classList.toggle("active", mode === "recent");
+    document.getElementById("sortAlpha").classList.toggle("active", mode === "alpha");
+    render();
+  }
+
+  function render(){
+    const grid = document.getElementById("grid");
+    const detail = document.getElementById("detail");
+    grid.innerHTML = "";
+    detail.innerHTML = "";
+
+    getSortedGames().forEach((game, idx) => {
+      const suit = SUITS[idx % SUITS.length];
+      const num = String(idx + 1).padStart(2,"0");
+
+      // card
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.setProperty("--card-color", `var(--${game.color})`);
+      card.style.setProperty("--tag-text", tagTextColor(game.color));
+      card.dataset.target = game.id;
+      card.dataset.name = game.name.toLowerCase();
+      card.dataset.category = getCategories(game).map(c => c.toLowerCase()).join("|");
+      card.tabIndex = 0;
+      card.setAttribute("role","button");
+      card.innerHTML = `
+        <div class="corner"><span class="num">${num}</span><span class="suit">${suit}</span></div>
+        <div class="thumb-wrap">
+          ${game.thumb ? `<img loading="lazy" decoding="async" class="thumb" src="${game.thumb}" alt="${game.name}">` : `<div class="thumb-fallback">sem foto ainda</div>`}
+          ${game.expansionThumb ? `<div class="expansion-badge" title="${game.expansionName || 'Expansão'}"><img loading="lazy" decoding="async" src="${game.expansionThumb}" alt="${game.expansionName || 'Expansão'}"></div>` : ""}
+        </div>
+        <div class="card-meta">${getCategories(game).map(c => `<span class="category-tag">${c}</span>`).join(" ")}${getCategories(game).length ? "<br>" : ""}</div>
+        <h3>${game.name}</h3>
+        <div class="chips">${game.chips.map(c => `<span class="chip">${c}</span>`).join("")}</div>
+      `;
+      card.addEventListener("click", () => toggleRules(game.id));
+      card.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggleRules(game.id); }});
+      grid.appendChild(card);
+
+      // rules panel
+      const panel = document.createElement("div");
+      panel.className = "rules";
+      panel.id = game.id;
+      panel.style.setProperty("--card-color", `var(--${game.color})`);
+      panel.style.setProperty("--tag-text", tagTextColor(game.color));
+      panel.innerHTML = `
+        <div class="rules-head">
+          <div>
+            ${game.thumb ? `<div class="thumb-wrap" style="max-width:180px;">
+              <img loading="lazy" decoding="async" class="thumb" src="${game.thumb}" alt="${game.name}" style="height:140px;">
+              ${game.expansionThumb ? `<div class="expansion-badge" title="${game.expansionName || 'Expansão'}"><img loading="lazy" decoding="async" src="${game.expansionThumb}" alt="${game.expansionName || 'Expansão'}"></div>` : ""}
+            </div>` : ""}
+            ${getCategories(game).map(c => `<span class="category-tag">${c}</span>`).join(" ")}${getCategories(game).length ? "<br>" : ""}
+            <h2>${game.name}</h2>
+            <div class="chips">${game.chips.map(c => `<span class="chip">${c}</span>`).join("")}</div>
+          </div>
+          <div class="rules-head-actions">
+            ${isEditor ? `<button class="btn ghost small" onclick="openModal('${game.id}')">editar</button>` : ""}
+            <button class="btn ghost small" onclick="closeRules('${game.id}')">fechar ✕</button>
+          </div>
+        </div>
+        <div class="rules-body">${mdToHtml(game.rules)}</div>
+      `;
+      detail.appendChild(panel);
+    });
+
+    renderFilters();
+    applySearchFilter();
+  }
+
+  // ---------- FILTERS ----------
+  let activeCategory = "all";
+  let sortMode = "recent";
+  let filterExpanded = false;
+
+  function getCategories(game){
+    return (game.category || "").split(",").map(c => c.trim()).filter(Boolean);
+  }
+
+  function renderFilters(){
+    const row = document.getElementById("filterRow");
+    const categories = [...new Set(GAMES.flatMap(g => getCategories(g)))];
+
+    if(activeCategory !== "all" && !categories.some(c => c.toLowerCase() === activeCategory.toLowerCase())) activeCategory = "all";
+
+    // se o filtro ativo não for "all", mantenha expandido pra mostrar o chip selecionado
+    if(activeCategory !== "all") filterExpanded = true;
+
+    let html = `<button class="filter-chip ${activeCategory === 'all' ? 'active' : ''}" onclick="setCategoryFilter('all')">Todos</button>`;
+
+    if(categories.length > 0){
+      if(filterExpanded){
+        categories.forEach(cat => {
+          html += `<button class="filter-chip ${activeCategory.toLowerCase() === cat.toLowerCase() ? 'active' : ''}" onclick="setCategoryFilter('${cat.replace(/'/g,"\\'")}')">${cat}</button>`;
+        });
+        html += `<button class="filter-toggle" id="filterToggle" onclick="toggleFilterExpand()">▴ Ver menos categorias</button>`;
+      } else {
+        html += `<button class="filter-toggle" id="filterToggle" onclick="toggleFilterExpand()">▾ Ver todas categorias</button>`;
+      }
+    }
+
+    row.innerHTML = html;
+  }
+
+  function toggleFilterExpand(){
+    filterExpanded = !filterExpanded;
+    renderFilters();
+  }
+
+  function setCategoryFilter(cat){
+    activeCategory = cat;
+    if(cat === "all") filterExpanded = false;
+    renderFilters();
+    applySearchFilter();
+  }
+
+  function toggleRules(id){
+    const isOpen = document.getElementById(id).classList.contains("open");
+    document.querySelectorAll(".rules").forEach(p => p.classList.remove("open"));
+    if(!isOpen){
+      document.getElementById(id).classList.add("open");
+      document.getElementById(id).scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  }
+  function closeRules(id){
+    document.getElementById(id).classList.remove("open");
+  }
+
+  // ---------- TABS ----------
+  function switchTab(tab){
+    document.getElementById("catalogSection").classList.toggle("active", tab === "catalog");
+    document.getElementById("votedSection").classList.toggle("active", tab === "voted");
+    document.getElementById("wishSection").classList.toggle("active", tab === "wish");
+    document.getElementById("sorteioSection").classList.toggle("active", tab === "sorteio");
+    document.getElementById("voteSection").classList.toggle("active", tab === "vote");
+    document.getElementById("tabVote").classList.toggle("active", tab === "vote");
+    document.getElementById("bonusSection").classList.toggle("active", tab === "bonus");
+    document.getElementById("tabBonus").classList.toggle("active", tab === "bonus");
+    document.getElementById("tabCatalog").classList.toggle("active", tab === "catalog");
+    document.getElementById("tabVoted").classList.toggle("active", tab === "voted");
+    document.getElementById("tabWish").classList.toggle("active", tab === "wish");
+    document.getElementById("tabSorteio").classList.toggle("active", tab === "sorteio");
+    document.getElementById("roletaSection").classList.toggle("active", tab === "roleta");
+    document.getElementById("tabRoleta").classList.toggle("active", tab === "roleta");
+    if(typeof hideRoletaPopup === "function") hideRoletaPopup();
+    if(tab === "roleta") renderRoleta();
+    if(tab === "voted") renderVoted();
+    if(tab === "vote") renderVote();
+    if(tab === "bonus") renderBonus();
+  }
+
+  // ---------- VOTED RENDER ----------
+  function renderVoted(){
+    const grid = document.getElementById("votedGrid");
+    grid.innerHTML = "";
+
+    const votedGames = VOTED.map(id => GAMES.find(g => g.id === id)).filter(Boolean);
+
+    votedGames.forEach(game => {
+      const card = document.createElement("div");
+      card.className = "voted-card";
+      card.innerHTML = `
+        <div class="voted-ring" style="--card-color: var(--${game.color})">
+          <span class="voted-crown">🏆</span>
+          ${game.thumb ? `<img loading="lazy" decoding="async" src="${game.thumb}" alt="${game.name}">` : `<div class="voted-fallback">${game.name}</div>`}
+        </div>
+        <div class="voted-name">${game.name}</div>
+      `;
+      card.addEventListener("click", () => {
+        switchTab("catalog");
+        setTimeout(() => toggleRules(game.id), 50);
+      });
+      grid.appendChild(card);
+    });
+
+    document.getElementById("emptyVoted").style.display = votedGames.length === 0 ? "block" : "none";
+  }
+
+  // ---------- VOTED MODAL ----------
+  const votedOverlay = document.getElementById("votedOverlay");
+
+  function openVotedModal(){
+    const list = document.getElementById("votedCheckList");
+    list.innerHTML = GAMES.map(game => `
+      <label class="voted-check-row">
+        <input type="checkbox" value="${game.id}" ${VOTED.includes(game.id) ? "checked" : ""}>
+        ${game.thumb ? `<img loading="lazy" decoding="async" src="${game.thumb}" alt="">` : `<div class="voted-check-fallback"></div>`}
+        <span>${game.name}</span>
+      </label>
+    `).join("") || `<p style="color:var(--ink-soft); font-size:13px;">Nenhum jogo no catálogo ainda.</p>`;
+    votedOverlay.classList.add("open");
+  }
+
+  function closeVotedModal(){
+    votedOverlay.classList.remove("open");
+  }
+  votedOverlay.addEventListener("click", e => { if(e.target === votedOverlay) closeVotedModal(); });
+
+  function saveVoted(){
+    const checked = Array.from(document.querySelectorAll("#votedCheckList input[type=checkbox]:checked"));
+    VOTED = checked.map(c => c.value);
+    closeVotedModal();
+    markDirty(); renderVoted();
+  }
+
+  // ---------- WISHLIST RENDER ----------
+  function renderWishlist(){
+    const grid = document.getElementById("wishGrid");
+    grid.innerHTML = "";
+
+    WISHLIST.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "wish-card";
+      card.dataset.name = item.name.toLowerCase();
+      card.innerHTML = `
+        <span class="wish-tag">desejo</span>
+        ${isEditor ? `
+        <div class="wish-actions">
+          <button title="editar" onclick="event.stopPropagation(); openWishModal('${item.id}')">✎</button>
+          <button title="excluir" onclick="event.stopPropagation(); quickDeleteWish('${item.id}')">✕</button>
+        </div>` : ""}
+        ${item.thumb ? `<img loading="lazy" decoding="async" class="wish-thumb" src="${item.thumb}" alt="${item.name}">` : `<div class="wish-thumb-fallback">sem imagem<br>${item.name}</div>`}
+        <div class="wish-name">${item.name}</div>
+      `;
+      if(isEditor){
+        card.style.cursor = "pointer";
+        card.addEventListener("click", () => promoteWish(item.id));
+      } else {
+        card.style.cursor = "default";
+      }
+      grid.appendChild(card);
+    });
+
+    applyWishSearchFilter();
+  }
+
+  function applyWishSearchFilter(){
+    const q = document.getElementById("wishSearch").value.trim().toLowerCase();
+    let visible = 0;
+    document.querySelectorAll(".wish-card").forEach(card => {
+      const match = card.dataset.name.includes(q);
+      card.style.display = match ? "" : "none";
+      if(match) visible++;
+    });
+    document.getElementById("emptyWish").style.display = (WISHLIST.length === 0 || visible === 0) ? "block" : "none";
+    document.getElementById("emptyWish").textContent = WISHLIST.length === 0
+      ? "Sua lista de desejos está vazia."
+      : "Nenhum desejo encontrado com esse nome.";
+  }
+  document.getElementById("wishSearch").addEventListener("input", applyWishSearchFilter);
+
+  // ---------- IMAGEM: compressão antes de salvar (evita HTML gigante) ----------
+  // Redimensiona para no máximo 480px no maior lado e reencoda como JPEG,
+  // igual ao tratamento já usado nas imagens da coleção.
+  function compressImageFile(file, maxDim = 480, quality = 0.72){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          const scale = Math.min(1, maxDim / Math.max(width, height));
+          width = Math.max(1, Math.round(width * scale));
+          height = Math.max(1, Math.round(height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#efe7d6"; // fundo papel, cobre transparência de PNG
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => reject(new Error("Não foi possível ler a imagem."));
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => reject(new Error("Não foi possível ler o arquivo."));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ---------- WISHLIST MODAL ----------
+  const wishOverlay = document.getElementById("wishOverlay");
+  let pendingWishThumb = "";
+
+  document.getElementById("wfImage").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if(!file) return;
+    compressImageFile(file).then(dataUrl => {
+      pendingWishThumb = dataUrl;
+      const preview = document.getElementById("wishThumbPreview");
+      preview.src = pendingWishThumb;
+      preview.style.display = "block";
+    }).catch(err => alert(err.message));
+  });
+
+  function openWishModal(id){
+    document.getElementById("wishEditingId").value = id || "";
+    const isEdit = !!id;
+    document.getElementById("wishModalTitle").textContent = isEdit ? "Editar desejo" : "Novo desejo";
+    document.getElementById("wishDeleteBtn").style.display = isEdit ? "inline-block" : "none";
+
+    const preview = document.getElementById("wishThumbPreview");
+    if(isEdit){
+      const item = WISHLIST.find(w => w.id === id);
+      document.getElementById("wfName").value = item.name;
+      pendingWishThumb = item.thumb || "";
+    } else {
+      document.getElementById("wfName").value = "";
+      pendingWishThumb = "";
+    }
+    if(pendingWishThumb){ preview.src = pendingWishThumb; preview.style.display = "block"; }
+    else { preview.style.display = "none"; }
+    document.getElementById("wfImage").value = "";
+    wishOverlay.classList.add("open");
+  }
+
+  function closeWishModal(){
+    wishOverlay.classList.remove("open");
+  }
+  wishOverlay.addEventListener("click", e => { if(e.target === wishOverlay) closeWishModal(); });
+
+  function saveWish(){
+    const name = document.getElementById("wfName").value.trim();
+    if(!name){ alert("Dá um nome pro jogo antes de salvar."); return; }
+    const editingId = document.getElementById("wishEditingId").value;
+
+    if(editingId){
+      const item = WISHLIST.find(w => w.id === editingId);
+      item.name = name; item.thumb = pendingWishThumb;
+    } else {
+      let id = slugify(name) + "-desejo";
+      let suffix = 1;
+      while(WISHLIST.some(w => w.id === id)){ id = slugify(name) + "-desejo-" + (++suffix); }
+      WISHLIST.push({ id, name, thumb: pendingWishThumb });
+    }
+    closeWishModal();
+    markDirty(); renderWishlist();
+  }
+
+  function deleteCurrentWish(){
+    const editingId = document.getElementById("wishEditingId").value;
+    if(!editingId) return;
+    if(!confirm("Excluir esse item da lista de desejos?")) return;
+    WISHLIST = WISHLIST.filter(w => w.id !== editingId);
+    closeWishModal();
+    markDirty(); renderWishlist();
+  }
+
+  function quickDeleteWish(id){
+    if(!confirm("Excluir esse item da lista de desejos?")) return;
+    WISHLIST = WISHLIST.filter(w => w.id !== id);
+    markDirty(); renderWishlist();
+  }
+
+  // clicar no card promove o desejo pro catálogo completo
+  function promoteWish(id){
+    const item = WISHLIST.find(w => w.id === id);
+    if(!item) return;
+    switchTab("catalog");
+    openModal();
+    document.getElementById("fName").value = item.name;
+    pendingThumb = item.thumb || "";
+    const preview = document.getElementById("thumbPreview");
+    if(pendingThumb){ preview.src = pendingThumb; preview.style.display = "block"; }
+    document.getElementById("promoteFromWishId").value = id;
+  }
+
+  // ---------- SEARCH ----------
+  function applySearchFilter(){
+    const q = document.getElementById("search").value.trim().toLowerCase();
+    let visible = 0;
+    document.querySelectorAll(".card").forEach(card => {
+      const matchText = card.dataset.name.includes(q);
+      const matchCategory = activeCategory === "all" || card.dataset.category.split("|").includes(activeCategory.toLowerCase());
+      const match = matchText && matchCategory;
+      card.style.display = match ? "" : "none";
+      if(match) visible++;
+    });
+    document.getElementById("emptyState").style.display = visible === 0 ? "block" : "none";
+  }
+  document.getElementById("search").addEventListener("input", applySearchFilter);
+
+  // ---------- MODAL ----------
+  const overlay = document.getElementById("overlay");
+  let selectedColor = "crimson";
+  let pendingThumb = "";
+
+  document.getElementById("colorOptions").addEventListener("click", e => {
+    if(!e.target.classList.contains("color-dot")) return;
+    selectedColor = e.target.dataset.color;
+    updateColorSelection();
+  });
+  function updateColorSelection(){
+    document.querySelectorAll(".color-dot").forEach(d => {
+      d.classList.toggle("selected", d.dataset.color === selectedColor);
+    });
+  }
+
+  document.getElementById("fImage").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if(!file) return;
+    compressImageFile(file).then(dataUrl => {
+      pendingThumb = dataUrl;
+      const preview = document.getElementById("thumbPreview");
+      preview.src = pendingThumb;
+      preview.style.display = "block";
+    }).catch(err => alert(err.message));
+  });
+
+  let pendingExpansionThumb = "";
+  document.getElementById("fExpansionImage").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if(!file) return;
+    compressImageFile(file).then(dataUrl => {
+      pendingExpansionThumb = dataUrl;
+      const preview = document.getElementById("expansionThumbPreview");
+      preview.src = pendingExpansionThumb;
+      preview.style.display = "block";
+    }).catch(err => alert(err.message));
+  });
+
+  function openModal(id){
+    document.getElementById("editingId").value = id || "";
+    document.getElementById("promoteFromWishId").value = "";
+    const isEdit = !!id;
+    document.getElementById("modalTitle").textContent = isEdit ? "Editar jogo" : "Novo jogo";
+    document.getElementById("deleteBtn").style.display = isEdit ? "inline-block" : "none";
+
+    if(isEdit){
+      const game = GAMES.find(g => g.id === id);
+      document.getElementById("fName").value = game.name;
+      document.getElementById("fCategory").value = game.category || "";
+      document.getElementById("fChips").value = game.chips.join(", ");
+      document.getElementById("fWeight").value = (Number(game.weight) > 0 ? game.weight : 1);
+      document.getElementById("fBonus").value = (game.bombonus && game.bombonus !== "—") ? game.bombonus : "";
+      document.getElementById("fRules").value = game.rules;
+      document.getElementById("fExpansionName").value = game.expansionName || "";
+      selectedColor = game.color;
+      pendingThumb = game.thumb || "";
+      pendingExpansionThumb = game.expansionThumb || "";
+      const preview = document.getElementById("thumbPreview");
+      if(pendingThumb){ preview.src = pendingThumb; preview.style.display = "block"; }
+      else { preview.style.display = "none"; }
+      const expPreview = document.getElementById("expansionThumbPreview");
+      if(pendingExpansionThumb){ expPreview.src = pendingExpansionThumb; expPreview.style.display = "block"; }
+      else { expPreview.style.display = "none"; }
+    } else {
+      document.getElementById("fName").value = "";
+      document.getElementById("fCategory").value = "";
+      document.getElementById("fChips").value = "";
+      document.getElementById("fWeight").value = "1";
+      document.getElementById("fBonus").value = "";
+      document.getElementById("fRules").value = "";
+      document.getElementById("fExpansionName").value = "";
+      selectedColor = "crimson";
+      pendingThumb = "";
+      pendingExpansionThumb = "";
+      document.getElementById("thumbPreview").style.display = "none";
+      document.getElementById("expansionThumbPreview").style.display = "none";
+    }
+    document.getElementById("fImage").value = "";
+    document.getElementById("fExpansionImage").value = "";
+    updateColorSelection();
+    overlay.classList.add("open");
+  }
+
+  function closeModal(){
+    overlay.classList.remove("open");
+  }
+  overlay.addEventListener("click", e => { if(e.target === overlay) closeModal(); });
+
+  function slugify(str){
+    return str.toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"") || ("jogo-" + Date.now());
+  }
+
+  function saveGame(){
+    const name = document.getElementById("fName").value.trim();
+    if(!name){ alert("Dá um nome pro jogo antes de salvar."); return; }
+    const category = document.getElementById("fCategory").value.trim();
+    const chips = document.getElementById("fChips").value.split(",").map(c => c.trim()).filter(Boolean);
+    const rules = document.getElementById("fRules").value;
+    const weight = Math.max(1, Number(String(document.getElementById("fWeight").value).replace(",", ".")) || 1);
+    const bombonus = document.getElementById("fBonus").value.trim() || "—";
+    const expansionName = document.getElementById("fExpansionName").value.trim();
+    const editingId = document.getElementById("editingId").value;
+    const promoteFromWishId = document.getElementById("promoteFromWishId").value;
+
+    if(editingId){
+      const game = GAMES.find(g => g.id === editingId);
+      game.name = name; game.category = category; game.chips = chips; game.rules = rules; game.color = selectedColor; game.thumb = pendingThumb; game.weight = weight; game.bombonus = bombonus;
+      game.expansionName = expansionName; game.expansionThumb = pendingExpansionThumb;
+    } else {
+      let id = slugify(name);
+      let suffix = 1;
+      while(GAMES.some(g => g.id === id)){ id = slugify(name) + "-" + (++suffix); }
+      GAMES.push({ id, name, category, color: selectedColor, chips, weight, bombonus, thumb: pendingThumb, rules, expansionName, expansionThumb: pendingExpansionThumb });
+    }
+
+    if(promoteFromWishId){
+      WISHLIST = WISHLIST.filter(w => w.id !== promoteFromWishId);
+      renderWishlist();
+    }
+
+    closeModal();
+    markDirty(); render();
+    renderBonus();
+  }
+
+  function deleteCurrentGame(){
+    const editingId = document.getElementById("editingId").value;
+    if(!editingId) return;
+    if(!confirm("Excluir esse jogo do catálogo?")) return;
+    GAMES = GAMES.filter(g => g.id !== editingId);
+    VOTED = VOTED.filter(id => id !== editingId);
+    closeModal();
+    markDirty(); render();
+    renderBonus();
+  }
+
+  // ---------- SALVAR NO GITHUB ----------
+  // O catálogo mora em dados/catalogo.json e as fotos em img/. O botão "Salvar no GitHub"
+  // envia tudo num único commit pela API do GitHub, usando um token guardado só neste navegador.
+  const GH_REPO = "jntsdm/catalogo-jogos";
+  const GH_BRANCH = "main";
+  const DATA_FILE = "dados/catalogo.json";
+  const GH_TOKEN_KEY = "catalogo-gh-token";
+  // Pasta do site dentro do repositório ("" = raiz), deduzida do endereço do GitHub Pages.
+  const GH_DIR = (() => {
+    if(!location.hostname.endsWith("github.io")) return "";
+    const parts = location.pathname.split("/").filter(Boolean);
+    if(parts.length && /\.html?$/i.test(parts[parts.length - 1])) parts.pop();
+    return parts.slice(1).map(p => p + "/").join("");
+  })();
+  let dataBaseline = ""; // texto do JSON quando a página carregou (ou no último salvamento)
+  let dirty = false;
+  let editCount = 0; // muda a cada alteração; serve para saber se houve edição durante o salvamento
+  let saving = false;
+
+  function getToken(){ try{ return localStorage.getItem(GH_TOKEN_KEY) || ""; }catch(e){ return ""; } }
+  function toggleTokenBox(){ document.getElementById("ghTokenBox").classList.toggle("open"); }
+  function saveToken(){
+    const v = document.getElementById("ghTokenInput").value.trim();
+    if(!v){ setStatus("Cole o token antes de guardar.", "dirty"); return; }
+    try{ localStorage.setItem(GH_TOKEN_KEY, v); }catch(e){ setStatus("Este navegador não deixou guardar o token.", "dirty"); return; }
+    document.getElementById("ghTokenInput").value = "";
+    document.getElementById("ghTokenBox").classList.remove("open");
+    setStatus(dirty ? "Token guardado. Agora clique em Salvar no GitHub." : "Token guardado neste navegador.", dirty ? "dirty" : "ok");
+  }
+  function forgetToken(){
+    try{ localStorage.removeItem(GH_TOKEN_KEY); }catch(e){}
+    setStatus("Token apagado deste navegador.");
+  }
+
+  function setStatus(msg, cls){
+    const el = document.getElementById("ghStatus");
+    el.textContent = msg;
+    el.className = "hint" + (cls ? " " + cls : "");
+  }
+  function markDirty(){
+    dirty = true;
+    editCount++;
+    if(isEditor) setStatus("Há alterações não salvas. Clique em Salvar no GitHub.", "dirty");
+  }
+  window.addEventListener("beforeunload", e => { if(dirty){ e.preventDefault(); e.returnValue = ""; } });
+
+  async function gh(path, opts = {}, accept = "application/vnd.github+json"){
+    const headers = { "Authorization": "Bearer " + getToken(), "Accept": accept, "X-GitHub-Api-Version": "2022-11-28" };
+    if(opts.body) headers["Content-Type"] = "application/json";
+    const res = await fetch("https://api.github.com/repos/" + GH_REPO + path, { ...opts, headers, cache: "no-store" });
+    if(!res.ok){
+      let msg = res.statusText;
+      try{ msg = (await res.json()).message || msg; }catch(e){}
+      if(res.status === 401) throw new Error("token inválido ou expirado. Gere outro e guarde de novo.");
+      if(res.status === 403 || res.status === 404) throw new Error("o token não tem permissão de escrita neste repositório (" + msg + ").");
+      if(res.status === 422 && /fast.forward/i.test(msg)) throw new Error("alguém salvou ao mesmo tempo. Recarregue a página e tente de novo.");
+      throw new Error(msg);
+    }
+    return accept.includes("raw") ? res.text() : res.json();
+  }
+  const ghRaw = (path, ref) => gh("/contents/" + path.split("/").map(encodeURIComponent).join("/") + "?ref=" + ref, {}, "application/vnd.github.raw+json");
+
+  function catalogJson(games, wish, voted){
+    return JSON.stringify({ games, wishlist: wish, voted }, null, 2) + "\n";
+  }
+
+  async function shortHash(b64){
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const d = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    return Array.from(d.slice(0, 4)).map(x => x.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function saveToGithub(){
+    if(saving) return;
+    if(!getToken()){
+      document.getElementById("ghTokenBox").classList.add("open");
+      setStatus("Para salvar, cole o token do GitHub e clique em Guardar neste navegador.", "dirty");
+      return;
+    }
+    const btn = document.getElementById("ghSaveBtn");
+    saving = true; btn.disabled = true;
+    try{
+      setStatus("Conferindo o GitHub...");
+      const head = (await gh("/git/ref/heads/" + GH_BRANCH)).object.sha;
+      const baseTree = (await gh("/git/commits/" + head)).tree.sha;
+      const remoteText = await ghRaw(GH_DIR + DATA_FILE, head);
+      // Proteção: se o catálogo mudou no GitHub depois que esta página abriu (ex.: alteração feita pelo chat), não sobrescreve.
+      if(dataBaseline && remoteText !== dataBaseline){
+        throw new Error("o catálogo foi alterado no GitHub depois que você abriu esta página. Recarregue a página (aguarde ~1 min se acabou de salvar) e refaça a alteração.");
+      }
+
+      const imgDir = GH_DIR + "img/";
+      const tree = [];
+      const games = GAMES.map(g => ({ ...g }));
+      const wish = WISHLIST.map(w => ({ ...w }));
+      const voted = VOTED.slice();
+      const startedAt = editCount;
+      const uploaded = new Map(); // data: -> img/...
+      let uploads = 0;
+      async function upload(item, key, suffix){
+        const v = item[key] || "";
+        if(!v.startsWith("data:")) return;
+        const b64 = v.slice(v.indexOf(",") + 1);
+        const name = item.id + suffix + "-" + await shortHash(b64) + ".jpg";
+        setStatus("Enviando fotos... (" + (++uploads) + ")");
+        const blob = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: b64, encoding: "base64" }) });
+        tree.push({ path: imgDir + name, mode: "100644", type: "blob", sha: blob.sha });
+        item[key] = "img/" + name;
+        uploaded.set(v, item[key]);
+      }
+      for(const g of games){ await upload(g, "thumb", ""); await upload(g, "expansionThumb", "-expansao"); }
+      for(const w of wish){ await upload(w, "thumb", ""); }
+
+      const text = catalogJson(games, wish, voted);
+      if(text !== remoteText) tree.push({ path: GH_DIR + DATA_FILE, mode: "100644", type: "blob", content: text });
+
+      // Apaga do repositório as fotos que nenhum jogo/desejo usa mais.
+      const used = new Set();
+      games.concat(wish).forEach(i => ["thumb", "expansionThumb"].forEach(k => { if((i[k] || "").startsWith("img/")) used.add(GH_DIR + i[k]); }));
+      const full = await gh("/git/trees/" + baseTree + "?recursive=1");
+      if(!full.truncated){
+        full.tree.filter(e => e.type === "blob" && e.path.startsWith(imgDir) && !e.path.slice(imgDir.length).includes("/") && /\.jpe?g$/i.test(e.path) && !used.has(e.path))
+          .forEach(e => tree.push({ path: e.path, mode: "100644", type: "blob", sha: null }));
+      }
+
+      if(!tree.length){
+        if(editCount === startedAt) dirty = false;
+        setStatus("Nada para salvar: o GitHub já está igual a esta página.", "ok");
+        return;
+      }
+      setStatus("Gravando...");
+      const newTree = await gh("/git/trees", { method: "POST", body: JSON.stringify({ base_tree: baseTree, tree }) });
+      const commit = await gh("/git/commits", { method: "POST", body: JSON.stringify({ message: "Atualiza catálogo pelo site", tree: newTree.sha, parents: [head] }) });
+      await gh("/git/refs/heads/" + GH_BRANCH, { method: "PATCH", body: JSON.stringify({ sha: commit.sha }) });
+
+      // Fotos novas viraram arquivos: a página passa a usar os caminhos (já estão no cache do navegador como data:, então nada pisca).
+      GAMES.concat(WISHLIST).forEach(i => ["thumb", "expansionThumb"].forEach(k => { if(uploaded.has(i[k])) i[k] = uploaded.get(i[k]); }));
+      dataBaseline = text;
+      if(editCount === startedAt){
+        dirty = false;
+        setStatus("Salvo ✓ O site do grupo atualiza em cerca de 1 minuto. Se mudou pesos, clique também em Enviar pesos para a planilha.", "ok");
+      } else {
+        setStatus("Salvo, mas você alterou algo durante o envio. Clique em Salvar no GitHub de novo.", "dirty");
+      }
+    }catch(e){
+      setStatus("Não foi possível salvar: " + e.message, "dirty");
+    }finally{
+      saving = false; btn.disabled = false;
+    }
+  }
+
+  // ---------- VOTAÇÃO COM PESO ----------
+  const VOTE_BUDGET = 8; // pontos que cada votante pode distribuir (1 ponto ≈ 30 min de jogo, contando a explicação)
+  const VOTE_STORAGE_KEY = "votacao-pesos-v1";
+  let myVotes = [];
+  try{
+    const saved = JSON.parse(localStorage.getItem(VOTE_STORAGE_KEY) || "null");
+    if(saved && Array.isArray(saved.votes)){ myVotes = saved.votes; }
+    if(saved && saved.name){ document.getElementById("voteName").value = saved.name; }
+  }catch(e){}
+
+  function gameWeight(g){ const w = Number(g && g.weight); return w > 0 ? w : 1; }
+  function ptLabel(n){ return n + (n === 1 ? " pt" : " pts"); }
+  function validMyVotes(){ return myVotes.filter(id => GAMES.some(g => g.id === id)); }
+  function votePointsUsed(){
+    return validMyVotes().reduce((s, id) => s + gameWeight(GAMES.find(g => g.id === id)), 0);
+  }
+  function persistVotes(){
+    try{
+      localStorage.setItem(VOTE_STORAGE_KEY, JSON.stringify({ votes: myVotes, name: document.getElementById("voteName").value }));
+    }catch(e){}
+  }
+
+  function toggleVote(id){
+    const i = myVotes.indexOf(id);
+    if(i >= 0){
+      myVotes.splice(i, 1);
+    } else {
+      const g = GAMES.find(x => x.id === id);
+      if(!g) return;
+      if(votePointsUsed() + gameWeight(g) > VOTE_BUDGET) return;
+      myVotes.push(id);
+    }
+    persistVotes();
+    renderVote();
+  }
+
+  function clearVotes(){
+    myVotes = [];
+    persistVotes();
+    renderVote();
+  }
+
+  // ---------- LIGAÇÃO COM A PLANILHA (Google Apps Script) ----------
+  const VOTE_API_URL = "https://script.google.com/macros/s/AKfycbw0mg1785mQAy4Dpo8uSBbnk6Q3CpX0-RBoumR_Iqzezg8z3bDwbSYy7Z5yWmsOk9t1/exec";
+
+  async function voteApi(payload){
+    // POST como text/plain evita o "preflight" de CORS, que o Apps Script não responde.
+    const res = payload
+      ? await fetch(VOTE_API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+      : await fetch(VOTE_API_URL);
+    const text = await res.text();
+    try{ return JSON.parse(text); }
+    catch(e){ throw new Error("A planilha não respondeu como esperado. Confira o endereço do script."); }
+  }
+
+  async function sendVote(){
+    const hint = document.getElementById("voteCopyHint");
+    const nameInput = document.getElementById("voteName");
+    const problem = voteProblem();
+    if(problem){
+      hint.textContent = problem;
+      if(!nameInput.value.trim()){ nameInput.classList.add("vote-error"); nameInput.focus(); }
+      return;
+    }
+    const btn = document.getElementById("voteSendBtn");
+    btn.disabled = true; hint.textContent = "Enviando...";
+    try{
+      const r = await voteApi({ nome: nameInput.value.trim().replace(/\s+/g, " "), jogos: validMyVotes() });
+      hint.textContent = r.ok ? "Voto confirmado" : "Não foi possível enviar: " + r.erro;
+    }catch(e){
+      hint.textContent = "Não foi possível enviar agora. Tente de novo em instantes. (" + e.message + ")";
+    }
+    btn.disabled = false;
+  }
+
+  function voteProblem(){
+    if(!document.getElementById("voteName").value.trim()) return "Informe seu nome para enviar o voto.";
+    if(!validMyVotes().length) return "Escolha pelo menos um jogo.";
+    return "";
+  }
+
+  function renderVote(){
+    const used = votePointsUsed();
+    const left = VOTE_BUDGET - used;
+    document.getElementById("votePointsUsed").textContent = used;
+    document.getElementById("voteBudgetLabel").textContent = VOTE_BUDGET;
+    document.getElementById("votePointsLeft").textContent = left > 0 ? "Restam " + left : "Orçamento esgotado";
+    const bar = document.getElementById("voteBar");
+    bar.classList.toggle("full", left <= 0);
+    bar.firstElementChild.style.width = Math.min(100, (used / VOTE_BUDGET) * 100) + "%";
+
+    const q = document.getElementById("voteSearch").value.trim().toLowerCase();
+    const list = document.getElementById("voteList");
+    const games = GAMES.slice().sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+      .filter(g => !q || g.name.toLowerCase().includes(q));
+    list.innerHTML = games.map(g => {
+      const picked = myVotes.includes(g.id);
+      const w = gameWeight(g);
+      const blocked = !picked && w > left;
+      return '<div class="vote-row' + (picked ? " picked" : "") + '">' +
+        (g.thumb ? '<img loading="lazy" decoding="async" src="' + g.thumb + '" alt="">' : '<div class="vote-fallback"></div>') +
+        '<span class="vote-name">' + g.name + '</span>' +
+        '<span class="vote-weight">⚖️ ' + ptLabel(w) + '</span>' +
+        '<button class="btn small' + (picked ? "" : " ghost") + '" data-vote-id="' + g.id + '"' + (blocked ? " disabled" : "") + '>' +
+        (picked ? "Remover" : "Votar") + '</button></div>';
+    }).join("") || '<p style="color:var(--ink-soft); font-size:13px; padding:10px 0;">Nenhum jogo encontrado.</p>';
+
+    document.getElementById("voteCopyHint").textContent = "";
+  }
+
+  document.getElementById("voteList").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-vote-id]");
+    if(btn && !btn.disabled) toggleVote(btn.getAttribute("data-vote-id"));
+  });
+  document.getElementById("voteSearch").addEventListener("input", renderVote);
+  document.getElementById("voteName").addEventListener("input", () => {
+    persistVotes();
+    if(document.getElementById("voteName").value.trim()){
+      document.getElementById("voteName").classList.remove("vote-error");
+    }
+  });
+
+  // Apuração (modo editor)
+  let tallyRanking = [];
+  function tallyVotes(){
+    const raw = document.getElementById("tallyInput").value;
+    const byVoter = {};
+    let currentName = "", over = 0, noName = 0, replaced = 0;
+    raw.split(/\r?\n/).forEach(line => {
+      const mn = line.match(/VOTANTE:\s*(.+)$/i);
+      if(mn){ currentName = mn[1].trim(); return; }
+      const mv = line.match(/VOTO:([a-z0-9,\-]+)/i);
+      if(!mv) return;
+      const name = currentName; currentName = "";
+      const ids = Array.from(new Set(mv[1].split(",").filter(Boolean))).filter(id => GAMES.some(g => g.id === id));
+      if(!ids.length) return;
+      if(!name){ noName++; return; }
+      const pts = ids.reduce((s, id) => s + gameWeight(GAMES.find(g => g.id === id)), 0);
+      if(pts > VOTE_BUDGET){ over++; return; }
+      const key = name.toLowerCase();
+      if(byVoter[key]) replaced++;
+      byVoter[key] = { name, ids };
+    });
+    const counts = {};
+    const voters = Object.keys(byVoter);
+    voters.forEach(k => byVoter[k].ids.forEach(id => { counts[id] = (counts[id] || 0) + 1; }));
+    const valid = voters.length;
+    const notes = [];
+    if(replaced) notes.push(replaced + " voto(s) repetido(s) do mesmo nome (vale o último)");
+    if(noName) notes.push(noName + " sem nome (ignorado(s))");
+    if(over) notes.push(over + " acima de " + VOTE_BUDGET + " pontos (ignorado(s))");
+    const noteText = notes.length ? " (" + notes.join("; ") + ")" : "";
+    finishTally(counts, valid, noteText);
+  }
+
+  function finishTally(counts, valid, noteText, order){
+    tallyRanking = Object.keys(counts).filter(id => GAMES.some(g => g.id === id)).map(id => {
+      const g = GAMES.find(x => x.id === id);
+      return { id, name: g.name, votes: counts[id], weight: gameWeight(g), fits: false };
+    }).sort((a, b) => b.votes - a.votes ||
+      (order ? order.indexOf(a.id) - order.indexOf(b.id) : a.weight - b.weight) ||
+      a.name.localeCompare(b.name, "pt-BR"));
+    const nightBudget = Math.max(1, Number(document.getElementById("tallyNightPts").value) || VOTE_BUDGET);
+    let used = 0;
+    tallyRanking.forEach(r => { if(used + r.weight <= nightBudget){ r.fits = true; used += r.weight; } });
+
+    const box = document.getElementById("tallyResult");
+    if(!tallyRanking.length){
+      box.innerHTML = '<p style="color:var(--ink-soft); font-size:13px; margin-top:10px;">Nenhum voto válido encontrado.' + noteText + '</p>';
+      return;
+    }
+    box.innerHTML = '<p style="font-size:13px; margin:12px 0 0;">' + valid + ' votante(s) válido(s)' + noteText +
+      '. Jogos que cabem na noite: <strong>' + used + '/' + nightBudget + ' pts</strong>.</p>' +
+      '<table class="tally-table"><thead><tr><th>Jogo</th><th>Votos</th><th>Peso</th><th>Cabe na noite?</th></tr></thead><tbody>' +
+      tallyRanking.map(r => '<tr class="' + (r.fits ? "fits" : "out") + '"><td>' + r.name + '</td><td>' + r.votes + '</td><td>' + ptLabel(r.weight) + '</td><td>' + (r.fits ? "✓ sim" : "não") + '</td></tr>').join("") +
+      '</tbody></table>';
+  }
+
+  async function loadSheetTally(){
+    const box = document.getElementById("tallyResult");
+    box.innerHTML = '<p style="font-size:13px; margin-top:10px;">Buscando votos na planilha...</p>';
+    try{
+      const r = await voteApi();
+      if(!r.ok) throw new Error(r.erro || "erro desconhecido");
+      const counts = {};
+      (r.ranking || []).forEach(x => { counts[x.id] = x.votos; });
+      finishTally(counts, r.votantes || 0, "", (r.ranking || []).map(x => x.id)); // mantém o desempate por horário da planilha
+    }catch(e){
+      box.innerHTML = '<p style="color:var(--crimson); font-size:13px; margin-top:10px;">Não consegui buscar os votos: ' + e.message + '</p>';
+    }
+  }
+
+  async function syncWeights(){
+    const box = document.getElementById("tallyResult");
+    try{
+      const r = await voteApi({ acao: "pesos", chave: EDITOR_KEY, jogos: GAMES.map(g => ({ id: g.id, nome: g.name, peso: gameWeight(g) })) });
+      if(!r.ok) throw new Error(r.erro || "erro desconhecido");
+      box.innerHTML = '<p style="font-size:13px; margin-top:10px;">Pesos enviados: ' + r.jogos + ' jogos atualizados na planilha.</p>';
+    }catch(e){
+      box.innerHTML = '<p style="color:var(--crimson); font-size:13px; margin-top:10px;">Não consegui enviar os pesos: ' + e.message + '</p>';
+    }
+  }
+
+  function applyTallyToVoted(){
+    if(!tallyRanking.length){ alert("Apure os votos primeiro."); return; }
+    VOTED = tallyRanking.filter(r => r.fits).map(r => r.id);
+    markDirty(); renderVoted();
+    alert("Votados da vez atualizados (" + VOTED.length + " jogos). Lembre de clicar em Salvar no GitHub para publicar.");
+  }
+
+  // ---------- BOMBÔNUS ----------
+  function escHtml(s){
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderBonus(){
+    const q = document.getElementById("bonusSearch").value.trim().toLowerCase();
+    const list = document.getElementById("bonusList");
+    const games = GAMES.slice().sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+      .filter(g => !q || g.name.toLowerCase().includes(q));
+    list.innerHTML = games.map(g => {
+      const rule = (g.bombonus || "").trim() || "—";
+      return '<div class="vote-row">' +
+        (g.thumb ? '<img loading="lazy" decoding="async" src="' + g.thumb + '" alt="">' : '<div class="vote-fallback"></div>') +
+        '<div class="vote-name"><strong>' + escHtml(g.name) + '</strong>' +
+        '<div class="bonus-rule' + (rule === "—" ? " empty" : "") + '">' + escHtml(rule).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>") + '</div></div>' +
+        '<button class="btn ghost small" data-editor-only="" data-bonus-edit="' + g.id + '">editar</button></div>';
+    }).join("") || '<p style="color:var(--ink-soft); font-size:13px; padding:10px 0;">Nenhum jogo encontrado.</p>';
+  }
+
+  document.getElementById("bonusList").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-bonus-edit]");
+    if(btn) openModal(btn.getAttribute("data-bonus-edit"));
+  });
+  document.getElementById("bonusSearch").addEventListener("input", renderBonus);
+
+  // ---------- ROLETA ----------
+  const ROLETA_SOURCES = [
+    { key: "voted", label: "Votados da vez" },
+    { key: "games", label: "Coleção" },
+    { key: "wish",  label: "Lista de desejos" }
+  ];
+  const roletaState = { sources: { voted: true, games: false, wish: false }, rotation: 0, spinning: false, pool: [] };
+  const ROLETA_COLORS = ["--crimson","--forest","--ochre","--indigo","--rosa","--laranja","--marrom","--roxo"];
+
+  function roletaItems(key){
+    if(key === "voted") return VOTED.map(id => GAMES.find(g => g.id === id)).filter(Boolean).map(g => ({ id: g.id, name: g.name, thumb: g.thumb, origin: "Votados da vez", inCollection: true, bombonus: g.bombonus }));
+    if(key === "games") return GAMES.map(g => ({ id: g.id, name: g.name, thumb: g.thumb, origin: "Coleção", inCollection: true, bombonus: g.bombonus }));
+    return WISHLIST.map(w => ({ id: w.id, name: w.name, thumb: w.thumb, origin: "Lista de desejos", inCollection: false }));
+  }
+
+  function roletaBuildPool(){
+    const seen = new Set(); const pool = [];
+    ROLETA_SOURCES.forEach(s => {
+      if(!roletaState.sources[s.key]) return;
+      roletaItems(s.key).forEach(it => { if(!seen.has(it.id)){ seen.add(it.id); pool.push(it); } });
+    });
+    return pool;
+  }
+
+  function renderRoleta(){
+    const box = document.getElementById("roletaSources");
+    box.innerHTML = "";
+    ROLETA_SOURCES.forEach(s => {
+      const b = document.createElement("button");
+      b.className = "roleta-chip" + (roletaState.sources[s.key] ? " active" : "");
+      b.disabled = roletaState.spinning;
+      b.textContent = s.label + " (" + roletaItems(s.key).length + ")";
+      b.addEventListener("click", () => {
+        roletaState.sources[s.key] = !roletaState.sources[s.key];
+        document.getElementById("roletaResult").classList.remove("show");
+        renderRoleta();
+      });
+      box.appendChild(b);
+    });
+    roletaState.pool = roletaBuildPool();
+    const n = roletaState.pool.length;
+    const note = document.getElementById("roletaNote");
+    const btn = document.getElementById("roletaSpinBtn");
+    btn.disabled = roletaState.spinning || n < 2;
+    if(n === 0) note.textContent = "Escolha pelo menos uma origem acima.";
+    else if(n === 1) note.textContent = "Só há 1 jogo nessa seleção; escolha mais uma origem.";
+    else note.textContent = n + " jogos na roleta." + (n > 60 ? " Com tantos jogos os nomes ficam ocultos; o sorteado aparece abaixo." : "");
+    drawRoleta(roletaState.rotation);
+  }
+
+  function roletaShortName(name){
+    return String(name).split(" — ")[0];
+  }
+
+  function drawRoleta(rot){
+    const cv = document.getElementById("roletaCanvas");
+    const ctx = cv.getContext("2d");
+    const W = cv.width, cx = W/2, cy = W/2, R = W/2 - 6;
+    const css = getComputedStyle(document.documentElement);
+    const col = v => css.getPropertyValue(v).trim() || "#888";
+    ctx.clearRect(0, 0, W, W);
+    const pool = roletaState.pool, n = pool.length;
+    if(n === 0){
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2);
+      ctx.fillStyle = col("--paper-2"); ctx.fill();
+      ctx.lineWidth = 6; ctx.strokeStyle = col("--ink"); ctx.stroke();
+      return;
+    }
+    const a = Math.PI*2 / n;
+    const fs = Math.min(26, 0.7 * a * (R*0.66));
+    const showText = fs >= 17;
+    let prev = -1;
+    pool.forEach((it, i) => {
+      let ci = i % ROLETA_COLORS.length;
+      if(ci === prev) ci = (ci + 1) % ROLETA_COLORS.length;
+      if(i === n - 1 && n > 1 && ci === 0) ci = 1 + (prev === 1 ? 1 : 0);
+      prev = ci;
+      const start = -Math.PI/2 + rot + i*a;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, start, start + a); ctx.closePath();
+      ctx.fillStyle = col(ROLETA_COLORS[ci]); ctx.fill();
+      ctx.lineWidth = n > 60 ? 1 : 3; ctx.strokeStyle = col("--paper"); ctx.stroke();
+      if(showText){
+        ctx.save();
+        ctx.translate(cx, cy); ctx.rotate(start + a/2);
+        ctx.font = "600 " + Math.round(fs) + "px 'IBM Plex Sans', sans-serif";
+        ctx.textAlign = "right"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 3;
+        let label = roletaShortName(it.name);
+        const maxW = R - 70 - 26;
+        while(label.length > 3 && ctx.measureText(label).width > maxW) label = label.slice(0, -2).trimEnd() + "…";
+        ctx.fillText(label, R - 20, 0);
+        ctx.restore();
+      }
+    });
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2);
+    ctx.lineWidth = 8; ctx.strokeStyle = col("--ink"); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI*2);
+    ctx.fillStyle = col("--paper"); ctx.fill();
+    ctx.lineWidth = 6; ctx.strokeStyle = col("--ink"); ctx.stroke();
+  }
+
+  function roletaRandom(max){
+    if(window.crypto && crypto.getRandomValues){
+      const buf = new Uint32Array(1); crypto.getRandomValues(buf);
+      return buf[0] / 4294967296 * max;
+    }
+    return Math.random() * max;
+  }
+
+  function spinRoleta(){
+    if(roletaState.spinning) return;
+    const pool = roletaState.pool, n = pool.length;
+    if(n < 2) return;
+    const TAU = Math.PI*2, a = TAU / n;
+    const winner = Math.floor(roletaRandom(n));
+    const u = 0.12 + roletaRandom(0.76); // posição dentro da fatia, sem parar na borda
+    const targetMod = (((-(winner + u) * a) % TAU) + TAU) % TAU;
+    const curMod = ((roletaState.rotation % TAU) + TAU) % TAU;
+    const delta = (((targetMod - curMod) % TAU) + TAU) % TAU;
+    const from = roletaState.rotation;
+    const to = from + (5 + Math.floor(roletaRandom(3))) * TAU + delta;
+    const duration = 6000;
+    roletaState.spinning = true;
+    document.getElementById("roletaResult").classList.remove("show");
+    document.getElementById("roletaSpinBtn").disabled = true;
+    document.querySelectorAll(".roleta-chip").forEach(b => b.disabled = true);
+    const t0 = performance.now();
+    const ease = x => 1 - Math.pow(1 - x, 4); // começa rápido e vai parando devagar
+    function frame(now){
+      const x = Math.min(1, (now - t0) / duration);
+      roletaState.rotation = from + (to - from) * ease(x);
+      drawRoleta(roletaState.rotation);
+      if(x < 1){ requestAnimationFrame(frame); return; }
+      roletaState.spinning = false;
+      showRoletaResult(pool[winner]);
+      showRoletaPopup(pool[winner]);
+      renderRoleta();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  let roletaPopupTimer = null;
+  function showRoletaPopup(it){
+    const pop = document.getElementById("roletaPopup");
+    pop.innerHTML = "";
+    const card = document.createElement("div"); card.className = "roleta-popup-card";
+    const eb = document.createElement("div"); eb.className = "eyebrow"; eb.textContent = "🎉 Sorteado";
+    card.appendChild(eb);
+    if(it.thumb){ const img = document.createElement("img"); img.src = it.thumb; img.alt = it.name; card.appendChild(img); }
+    const h = document.createElement("h3"); h.textContent = it.name; card.appendChild(h);
+    pop.appendChild(card);
+    pop.classList.add("show");
+    clearTimeout(roletaPopupTimer);
+    roletaPopupTimer = setTimeout(hideRoletaPopup, 2000);
+  }
+  function hideRoletaPopup(){
+    clearTimeout(roletaPopupTimer);
+    const pop = document.getElementById("roletaPopup");
+    pop.classList.remove("show");
+    pop.innerHTML = "";
+  }
+
+  function showRoletaResult(it){
+    const box = document.getElementById("roletaResult");
+    box.innerHTML = "";
+    const eb = document.createElement("div"); eb.className = "eyebrow"; eb.textContent = "🎉 Sorteado";
+    box.appendChild(eb);
+    if(it.thumb){ const img = document.createElement("img"); img.src = it.thumb; img.alt = it.name; box.appendChild(img); }
+    const h = document.createElement("h3"); h.textContent = it.name; box.appendChild(h);
+    const o = document.createElement("div"); o.className = "origin"; o.textContent = it.origin; box.appendChild(o);
+    const rule = (it.bombonus || "").trim();
+    if(it.inCollection && rule && rule !== "—"){
+      const bx = document.createElement("div"); bx.className = "roleta-bonus";
+      bx.innerHTML = '<span class="bonus-label">🍬 Bombônus</span>' + escHtml(rule).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>");
+      box.appendChild(bx);
+    }
+    if(it.inCollection){
+      const b = document.createElement("button"); b.className = "btn small ghost"; b.textContent = "Ver regras";
+      b.addEventListener("click", () => { switchTab("catalog"); setTimeout(() => toggleRules(it.id), 50); });
+      box.appendChild(b);
+    }
+    box.classList.add("show");
+  }
+
+  // ---------- SORTEADOR DE TIMES ----------
+  const MIN_PER_GROUP = 2;
+  let numGroups = 2;
+
+  function setTeamSize(size){
+    numGroups = size;
+    document.querySelectorAll(".team-size-btn").forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.size) === size);
+    });
+  }
+
+  function shuffleArray(arr){
+    const a = [...arr];
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function sortTeams(){
+    const raw = document.getElementById("sorteioPeople").value;
+    const people = raw.split(/[\n,]/).map(p => p.trim()).filter(Boolean);
+    const resultsBox = document.getElementById("sorteioResults");
+
+    const minNeeded = numGroups * MIN_PER_GROUP;
+    if(people.length < minNeeded){
+      resultsBox.innerHTML = `<p class="empty-wish">Pra formar ${numGroups} grupos com pelo menos ${MIN_PER_GROUP} pessoas cada, você precisa de no mínimo ${minNeeded} pessoas (agora tem ${people.length}).</p>`;
+      return;
+    }
+
+    const base = Math.floor(people.length / numGroups);
+    const remainder = people.length % numGroups;
+
+    // define quais grupos recebem 1 pessoa a mais, de forma aleatória
+    const teamIndexes = shuffleArray([...Array(numGroups).keys()]);
+    const bonusTeams = new Set(teamIndexes.slice(0, remainder));
+
+    const sizes = [];
+    for(let i = 0; i < numGroups; i++){
+      sizes.push(base + (bonusTeams.has(i) ? 1 : 0));
+    }
+
+    const shuffledPeople = shuffleArray(people);
+    const teams = [];
+    let cursor = 0;
+    sizes.forEach(size => {
+      teams.push(shuffledPeople.slice(cursor, cursor + size));
+      cursor += size;
+    });
+
+    resultsBox.innerHTML = teams.map((team, i) => `
+      <div class="team-card">
+        <h4>Time ${i + 1} <span class="team-count">(${team.length})</span></h4>
+        <ul>${team.map(p => `<li>${p}</li>`).join("")}</ul>
+      </div>
+    `).join("");
+  }
+
+  // ---------- INDICADOR DE ROLAGEM DAS ABAS ----------
+  (function(){
+    const tabsScroll = document.getElementById("tabsScroll");
+    const tabsFade = document.getElementById("tabsFade");
+    if(!tabsScroll || !tabsFade) return;
+
+    function updateFade(){
+      const canScrollMore = tabsScroll.scrollWidth - tabsScroll.clientWidth - tabsScroll.scrollLeft > 4;
+      tabsFade.classList.toggle("hidden", !canScrollMore);
+    }
+    tabsScroll.addEventListener("scroll", updateFade);
+    window.addEventListener("resize", updateFade);
+    updateFade();
+  })();
+
+  // ---------- CARREGAMENTO DO CATÁLOGO ----------
+  async function loadCatalog(){
+    const grid = document.getElementById("grid");
+    grid.innerHTML = '<p class="empty-wish">Carregando jogos...</p>';
+    let text = "";
+    try{
+      // No modo editor com token, lê direto do GitHub (sempre a versão mais nova, mesmo antes do site atualizar).
+      if(isEditor && getToken()){
+        try{ text = await ghRaw(GH_DIR + DATA_FILE, GH_BRANCH); }
+        catch(e){ setStatus("Não consegui ler o GitHub com o token (" + e.message + "). Usando a versão publicada.", "dirty"); }
+      }
+      if(!text){
+        const res = await fetch(DATA_FILE, { cache: "no-cache" });
+        if(!res.ok) throw new Error("HTTP " + res.status);
+        text = await res.text();
+      }
+      const data = JSON.parse(text);
+      GAMES = data.games || [];
+      WISHLIST = data.wishlist || [];
+      VOTED = data.voted || [];
+      dataBaseline = text;
+    }catch(e){
+      grid.innerHTML = "";
+      const empty = document.getElementById("emptyState");
+      empty.textContent = "Não foi possível carregar o catálogo (" + e.message + "). Se você abriu o arquivo direto do computador, use o link do site.";
+      empty.style.display = "block";
+      return;
+    }
+    render();
+    renderWishlist();
+    renderVoted();
+    openTabFromLink();
+  }
+
+  // Abre direto numa aba por link: ?aba=votacao (ou #votacao). Sem isso, abre o Catálogo.
+  function openTabFromLink(){
+    const abas = { catalogo: "catalog", votados: "voted", desejos: "wish", votacao: "vote", sorteador: "sorteio", roleta: "roleta", bombonus: "bonus", "bombônus": "bonus" };
+    const params = new URLSearchParams(window.location.search);
+    let hash = window.location.hash.replace("#", "");
+    try{ hash = decodeURIComponent(hash); }catch(e){}
+    const alvo = (params.get("aba") || hash).toLowerCase();
+    if(abas[alvo]){
+      switchTab(abas[alvo]);
+      const btn = document.querySelector(".tab-btn.active");
+      try{ if(btn) btn.scrollIntoView({ inline: "center", block: "nearest" }); }catch(e){}
+    }
+  }
+
+  loadCatalog();
+</script>
+
+
+
+
+</body></html>

@@ -1,0 +1,166 @@
+# Catálogo de jogos de tabuleiro — instruções de manutenção
+
+> **Em transição:** a versão nova (descrita aqui) está em `teste/` para validação; o `index.html` da raiz ainda é o antigo, com tudo embutido. Até a troca, não edite dados pelo chat sem combinar com o dono.
+
+Responda sempre em **português do Brasil**. Este repositório é o site do catálogo de jogos do grupo, publicado pelo GitHub Pages a partir da branch `main` (`https://jntsdm.github.io/catalogo-jogos/`). Todo commit na `main` vai ao ar em ~1 minuto.
+
+## 0. Regras de ouro
+
+1. **O repositório é a verdade.** Antes de mexer, faça `git pull` (ou clone novo). Nunca reconstrua dados de memória nem invente dados.
+2. Edite dados **só pelo `ferramentas/catalogo.py`** (seção 5). Nunca coloque imagem em base64 no JSON nem no HTML.
+3. **Toda imagem é comprimida** com `salvar_imagem()` (máx. 450 px, JPEG ~14–50 KB). Se perguntarem "comprimiu?", responda com o tamanho real em KB.
+4. Nunca escreva no chat nem em arquivos a chave do editor nem a URL completa da planilha/Apps Script, a menos que o dono peça.
+5. Se parte de uma foto de regras estiver **ilegível, cortada ou faltando**, avise antes de adicionar e diga qual parte.
+6. Não mude nada que não foi pedido (layout, textos, outros jogos).
+7. Ao terminar: commit com mensagem em português descrevendo a mudança, `push` para a `main` e diga em 1–2 frases o que mudou + o próximo passo real (ex.: "clique em Enviar pesos para a planilha"). Não recapitule os passos.
+
+## 1. Estrutura
+
+```
+index.html            código do site (HTML + CSS + JS), sem dados (~100 KB)
+dados/catalogo.json   {"games": [...], "wishlist": [...], "voted": [...]}
+img/<id>-<hash>.jpg   fotos comprimidas; o hash (8 hex do SHA-256) muda quando a foto muda
+ferramentas/catalogo.py  funções para editar dados e imagens
+```
+
+O site lê `dados/catalogo.json` ao abrir e carrega as fotos só quando aparecem na tela. Abrir o `index.html` direto do computador (duplo clique) não funciona: use o link do site ou `python3 -m http.server`.
+
+- **Modo espectador:** abertura normal.
+- **Modo editor:** `?editor=CHAVE`. A chave **não** está no código; ela só é conferida pela planilha ao enviar pesos (`CHAVE_EDITOR` no Apps Script). Os botões de edição aparecem para qualquer valor, mas **gravar** exige um token do GitHub guardado no navegador (seção 8).
+- Abas (nesta ordem): Catálogo, Votação, Votados da vez, Lista de desejos, Sorteador, Roleta, Bombônus.
+- Link direto: `?aba=catalogo|votacao|votados|desejos|sorteador|roleta|bombonus` (ou `#hash`). Combina com o editor.
+
+## 2. Modelo de dados (`dados/catalogo.json`)
+
+### Jogo (`games`; a ordem do array = ordem de adição, o mais novo no fim)
+| Campo | Regra |
+|---|---|
+| `id` | slug minúsculo, sem acento, com hífens. Único. **Não mudar depois** (votação usa o id). |
+| `name` | nome oficial como na caixa |
+| `category` | categorias PT-BR separadas por vírgula, estilo BoardGameGeek traduzido. **Ignorar "Família".** Reaproveitar nomes já usados. |
+| `color` | `crimson, forest, ochre, indigo, rosa, laranja, preto, branco, marrom, bege, roxo, cinza` (combinar com a caixa) |
+| `chips` | `"👥 2–4 jogadores"`, `"⏱️ 30 min"`, `"🎯 8+"`, opcional `"📦 N cartas"`, `"🎨 designer"` |
+| `thumb` | `img/...jpg` gerado por `salvar_imagem()` |
+| `rules` | markdown-lite (seção 4) |
+| `expansionName` / `expansionThumb` | opcionais, só para expansão incorporada (`id` da imagem: `<id>-expansao`) |
+| `weight` | número ≥ 1 (seção 6) |
+| `bombonus` | regra especial do Bombônus; padrão `"—"` (seção 7) |
+
+### Desejo (`wishlist`)
+`{"id": "slug-desejo", "name": "...", "thumb": "img/..."}`; o id termina em `-desejo`.
+
+### Votados da vez (`voted`)
+Lista de ids de `games`, qualquer quantidade (inclusive 0), sem repetir, na ordem pedida.
+
+## 3. Fluxos de trabalho
+
+### 3.1 Adicionar jogo novo (fotos da caixa + regras, ou nome/link)
+1. Leia **todas** as fotos e transcreva as regras **completas e fiéis**. Se a fonte for um livro grande e o dono avisar, espere todas as fotos.
+2. Avise sobre partes ilegíveis **antes** de adicionar.
+3. Pesquise na web o que faltar (jogadores, tempo, idade, designer, categorias).
+4. Confira se o jogo **já está na lista de desejos** (se estiver, é promoção, 3.3).
+5. Escolha `color`, `chips`, `category`.
+6. `thumb = salvar_imagem(foto, id)`.
+7. Defina o **peso** (seção 6) e explique o porquê em 1 linha. `bombonus = "—"`.
+8. Adicione no fim de `games` e `salvar(cat)`. O jogo aparece sozinho em Catálogo, Votação, Bombônus, Sorteador e Roleta.
+9. Lembre o dono de clicar em **"Enviar pesos para a planilha"** no modo editor (o Apps Script não precisa mudar).
+
+### 3.2 Adicionar à lista de desejos
+Foto (ou nome) → `salvar_imagem(foto, "slug-desejo")` → adicionar em `wishlist`. Pode ser vários. Não duplicar.
+
+### 3.3 Mover da lista de desejos para a coleção
+Reaproveitar o `thumb` do desejo (ou comprimir foto nova melhor), criar o jogo completo como em 3.1 (se pedirem "mesmas regras de X", reutilizar regras/chips de X ajustando o que muda) e **remover o item de `wishlist`**. `salvar()` apaga sozinho imagens que ficaram sem uso.
+O site (modo editor) também promove desejos, mas cria o jogo com peso 1 e dados mínimos; prefira o chat para regras completas.
+
+### 3.4 Variações/versões do mesmo jogo
+Decidir com o dono: **jogo separado** (caixa independente, jogável sozinha; padrão) ou **expansão** (`expansionName` + `expansionThumb` no jogo base, quando exige o base).
+
+### 3.5 Trocar imagem
+`item["thumb"] = salvar_imagem(foto_nova, item["id"])` → `salvar(cat)`. A imagem antiga é apagada sozinha.
+
+### 3.6 Editar / renomear / excluir
+- Editar campos à vontade; **não mudar o `id`**. Se for inevitável, atualizar `voted` e avisar que votos antigos na planilha com o id velho deixam de valer.
+- Excluir: remover de `games` e de `voted`. Avisar se estava na planilha.
+- Voltar para desejos: criar item em `wishlist` reaproveitando o `thumb` e remover de `games`/`voted`.
+
+### 3.7 Votados da vez
+- **Pelo chat:** alterar `voted` (ids válidos, sem repetir, ordem pedida).
+- **Pelo site:** botão "Selecionar votados" ou, na Votação, "Marcar como Votados da vez" (usa o campo "Pontos da noite", padrão 8, do mais votado ao menos votado enquanto couber). Depois, **Salvar no GitHub**.
+
+### 3.8 Ajustar pesos
+Alterar `weight` e lembrar de **"Enviar pesos para a planilha"**.
+
+### 3.9 Regra do Bombônus
+Preencher `bombonus` com texto curto e claro; sem regra = `"—"`.
+
+### 3.10 Orçamento de votação
+Hoje **8 pontos**: `VOTE_BUDGET = 8` no `index.html` **e** `MAX_PONTOS = 8` no Apps Script (o texto da aba Votação e o help do campo Peso também citam 8). Para mudar, alterar tudo e avisar que o script precisa ser reimplantado (seção 9).
+
+### 3.11 Interface / textos
+Editar o `index.html` com cuidado (ferramenta de edição de texto, nunca regex no arquivo inteiro). Testar (seção 10).
+
+### 3.12 Função nova não listada
+Antes de fazer, analisar o impacto em: JSON, `index.html` (render, modal do editor, `saveToGithub`), Votação, Bombônus, Apps Script e planilha; dizer ao dono o que precisa ser reimplantado.
+
+## 4. Markdown-lite das regras (`rules`)
+
+O renderizador `mdToHtml` aceita **somente**: `## Título` (h4), `### Subtítulo` (h5), `- item`, `1. item`, `> destaque`, `**negrito**`, `*itálico*`; linhas seguidas viram um parágrafo, linha em branco separa. **Não** suporta listas aninhadas, tabelas, imagens, links nem HTML. Um "(*)" solto é preservado. Estrutura sugerida: `## Objetivo`, `## Preparação`, `## Como jogar`, `## Fim do jogo`, `## Variações/observações`.
+
+## 5. Editando dados (Python)
+
+```python
+import sys; sys.path.insert(0, "ferramentas")
+from catalogo import carregar, salvar, salvar_imagem
+cat = carregar()
+cat["games"].append({
+  "id": "novo-jogo", "name": "Novo Jogo", "category": "Cartas, Festa", "color": "indigo",
+  "chips": ["👥 2–6 jogadores", "⏱️ 20 min", "🎯 8+"],
+  "thumb": salvar_imagem("/caminho/foto.jpg", "novo-jogo"),
+  "rules": "## Objetivo\n...", "weight": 1, "bombonus": "—"})
+salvar(cat)   # valida (ids únicos, pesos, voted, imagens existem) e apaga imagens sem uso
+```
+
+Depois: `git add -A && git commit -m "..." && git push`.
+
+## 6. Pesos (votação)
+
+Cada votante tem **8 pontos**; cada jogo custa seu peso. **1 ponto ≈ 30 min**, contando explicar e montar.
+
+| Peso | Perfil |
+|---|---|
+| 1 | até ~30 min, regras fáceis (UNO, Dobble, The Mind…) |
+| 2 | 45–60 min ou regras mais longas (Azul, Trial by Trolley…) |
+| 3 | 75–90 min ou pesado (Ticket to Ride, Four Souls…) |
+| 4 | 2 h+ (Banco Imobiliário Disney) |
+
+Ao adicionar jogo, atribua o peso e explique em 1 linha; o dono pode ajustar. Os pesos atuais estão no JSON (não mantenha lista aqui).
+
+## 7. Aba Bombônus
+
+Cada jogo pode ter uma condição que dá **1 bombom extra** (inspirada na "alma bônus" de Four Souls). Premiação exibida na aba (manter): **1º lugar 3 bombons, 2º lugar 2, demais 1**; o bombônus é extra.
+
+## 8. Salvar pelo site (modo editor)
+
+Botão **💾 Salvar no GitHub**: envia fotos novas como arquivos, grava `dados/catalogo.json`, apaga fotos sem uso, tudo em **um commit** na `main`. Requer um **token fine-grained** do GitHub (Settings → Developer settings → Fine-grained tokens → só o repositório `catalogo-jogos` → permissão **Contents: Read and write**), colado no botão "token" e guardado só naquele navegador.
+- No modo editor com token, a página lê o JSON direto da API (sempre a versão mais nova).
+- Se o JSON mudou no GitHub depois que a página abriu (ex.: alteração feita pelo chat), o site **recusa** salvar e pede para recarregar, para não sobrescrever.
+- Avisa ao sair da página com alterações não salvas.
+
+## 9. Votação + planilha (Google Sheets + Apps Script)
+
+- O site faz POST (`text/plain`) `{nome, jogos:[ids]}` na URL do Apps Script (`VOTE_API_URL` no `index.html`, termina em `/exec`). O voto cai na aba **Votos**; uma linha por nome (sem diferenciar maiúsculas), votar de novo substitui.
+- Servidor: nome obrigatório; ids desconhecidos rejeitados; acima de 8 pontos rejeitado.
+- Abas: **Votos**, **Pesos** (alimentada por "Enviar pesos para a planilha": `{acao:'pesos', chave, jogos:[{id,nome,peso}]}`), **Ranking** (Jogo | Votos | Peso).
+- Ranking: mais votos → menor soma dos horários → voto individual mais antigo → nome.
+- Ferramentas do editor na Votação: Buscar votos da planilha, Apurar votos colados (`VOTANTE:`/`VOTO:`), Marcar como Votados da vez, Enviar pesos para a planilha.
+- **Jogo novo não exige mexer no script**, só "Enviar pesos".
+- Mudar orçamento, critérios, colunas ou chave: alterar o `.gs` (não está neste repositório; peça ao dono) e reimplantar: colar código → salvar → **Implantar → Gerenciar implantações → lápis → Versão: Nova versão → Implantar**. A URL não muda. Depois rodar `configurar` (1ª vez) e/ou `atualizarRanking`.
+- O sandbox do Claude não alcança script.google.com: teste com mocks e diga ao dono o que conferir.
+
+## 10. Testes antes do push
+
+Servir localmente (`python3 -m http.server`) e abrir com Playwright headless:
+- Sem erros de JS (falhas de fontes externas no sandbox são normais); contagem de jogos/desejos/votados igual ao JSON.
+- Abas funcionam e abrem por `?aba=`.
+- Jogo novo aparece em Catálogo, Votação (com peso) e Bombônus; regras sem `##`/`**` crus.
+- Se mexeu no editor/salvamento: abrir com `?editor=x`, mockar `https://api.github.com/**` e conferir o commit gerado.
