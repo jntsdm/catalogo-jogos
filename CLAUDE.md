@@ -1,7 +1,5 @@
 # Catálogo de jogos de tabuleiro — instruções de manutenção
 
-> **Em transição:** a versão nova (descrita aqui) está em `teste/` para validação; o `index.html` da raiz ainda é o antigo, com tudo embutido. Até a troca, não edite dados pelo chat sem combinar com o dono.
-
 Responda sempre em **português do Brasil**. Este repositório é o site do catálogo de jogos do grupo, publicado pelo GitHub Pages a partir da branch `main` (`https://jntsdm.github.io/catalogo-jogos/`). Todo commit na `main` vai ao ar em ~1 minuto.
 
 ## 0. Regras de ouro
