@@ -503,8 +503,12 @@
   .empty-state{text-align:center; padding:20px; color:var(--ink-soft); font-size:14px; display:none;}
 
   .detail{margin-top:56px; border-top:2px solid var(--ink); padding-top:8px;}
+  .detail:not(:has(.rules.open)){display:none;}
   .rules{display:none; background:var(--paper-2); border:1.5px solid var(--ink); border-radius:16px; padding:30px 26px 34px; margin-top:20px; box-shadow:4px 4px 0 rgba(var(--shade),0.18); animation:reveal .25s ease;}
   .rules.open{display:block;}
+  .rules-foot{display:flex; justify-content:center; margin-top:24px; padding-top:16px; border-top:1px dashed var(--rule);}
+  .grid > .rules{grid-column:1 / -1; margin-top:0; scroll-margin-top:12px;}
+  .card{scroll-margin-top:12px;}
   @keyframes reveal{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
   .rules-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; border-bottom:1px dashed var(--rule); padding-bottom:16px; margin-bottom:18px;}
   .rules-head h2{font-family:"Fraunces", serif; font-size:28px; margin:0 0 6px;}
@@ -1175,6 +1179,7 @@ Texto do parágrafo aqui.
           </div>
         </div>
         <div class="rules-body">${mdToHtml(game.rules)}</div>
+        <div class="rules-foot"><button class="btn ghost small" onclick="closeRules('${game.id}')">fechar ✕</button></div>
       `;
       detail.appendChild(panel);
     });
@@ -1229,16 +1234,39 @@ Texto do parágrafo aqui.
     applySearchFilter();
   }
 
+  // As regras abrem logo abaixo da linha do jogo tocado (o painel é movido para dentro da grade)
+  // e, ao fechar, a página volta para a posição em que estava antes de abrir.
+  let rulesScrollBack = null;
+  function hideOpenRules(){
+    const detail = document.getElementById("detail");
+    document.querySelectorAll(".rules.open").forEach(p => { p.classList.remove("open"); detail.appendChild(p); });
+  }
   function toggleRules(id){
-    const isOpen = document.getElementById(id).classList.contains("open");
-    document.querySelectorAll(".rules").forEach(p => p.classList.remove("open"));
-    if(!isOpen){
-      document.getElementById(id).classList.add("open");
-      document.getElementById(id).scrollIntoView({behavior:"smooth", block:"start"});
+    const panel = document.getElementById(id);
+    if(panel.classList.contains("open")){ closeRules(id); return; }
+    if(!document.querySelector(".rules.open")) rulesScrollBack = window.scrollY; // trocar de jogo mantém a posição original
+    hideOpenRules();
+    const card = document.querySelector(`.card[data-target="${CSS.escape(id)}"]`);
+    if(card && card.style.display !== "none"){
+      // último card visível da mesma linha do card tocado
+      let last = card;
+      for(let el = card.nextElementSibling; el; el = el.nextElementSibling){
+        if(!el.classList.contains("card") || el.style.display === "none") continue;
+        if(el.offsetTop !== card.offsetTop) break;
+        last = el;
+      }
+      last.after(panel);
+      panel.classList.add("open");
+      card.scrollIntoView({behavior:"smooth", block:"start"});
+    } else {
+      // jogo escondido pela busca/filtro: mostra no fim, como antes
+      panel.classList.add("open");
+      panel.scrollIntoView({behavior:"smooth", block:"start"});
     }
   }
   function closeRules(id){
-    document.getElementById(id).classList.remove("open");
+    hideOpenRules();
+    if(rulesScrollBack !== null){ window.scrollTo({top: rulesScrollBack, behavior: "instant"}); rulesScrollBack = null; }
   }
 
   // ---------- TABS ----------
@@ -1483,6 +1511,7 @@ Texto do parágrafo aqui.
 
   // ---------- SEARCH ----------
   function applySearchFilter(){
+    hideOpenRules(); rulesScrollBack = null; // a grade vai mudar: fecha as regras abertas
     const q = document.getElementById("search").value.trim().toLowerCase();
     let visible = 0;
     document.querySelectorAll(".card").forEach(card => {
