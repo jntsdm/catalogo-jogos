@@ -1234,9 +1234,8 @@ Texto do parágrafo aqui.
     applySearchFilter();
   }
 
-  // As regras abrem logo abaixo da linha do jogo tocado (o painel é movido para dentro da grade)
-  // e, ao fechar, a página volta para a posição em que estava antes de abrir.
-  let rulesScrollBack = null;
+  // As regras abrem logo abaixo da linha do jogo tocado (o painel é movido para dentro da grade).
+  // Ao fechar, o painel só recolhe: a linha do jogo fica onde estava e os demais jogos sobem logo abaixo dela.
   function hideOpenRules(){
     const detail = document.getElementById("detail");
     document.querySelectorAll(".rules.open").forEach(p => { p.classList.remove("open"); detail.appendChild(p); });
@@ -1244,7 +1243,6 @@ Texto do parágrafo aqui.
   function toggleRules(id){
     const panel = document.getElementById(id);
     if(panel.classList.contains("open")){ closeRules(id); return; }
-    if(!document.querySelector(".rules.open")) rulesScrollBack = window.scrollY; // trocar de jogo mantém a posição original
     hideOpenRules();
     const card = document.querySelector(`.card[data-target="${CSS.escape(id)}"]`);
     if(card && card.style.display !== "none"){
@@ -1265,8 +1263,16 @@ Texto do parágrafo aqui.
     }
   }
   function closeRules(id){
+    const panel = document.getElementById(id);
+    const inGrid = panel && panel.parentElement && panel.parentElement.id === "grid";
+    const card = document.querySelector(`.card[data-target="${CSS.escape(id)}"]`);
+    const before = inGrid && card ? card.getBoundingClientRect().top : null;
     hideOpenRules();
-    if(rulesScrollBack !== null){ window.scrollTo({top: rulesScrollBack, behavior: "instant"}); rulesScrollBack = null; }
+    if(before === null) return;
+    // Mantém a linha do jogo onde estava; se a pessoa tinha rolado para dentro das regras
+    // (ex.: fechou pelo botão do fim), traz a linha de volta para o topo da tela.
+    const target = before < 0 ? 12 : before;
+    window.scrollBy({top: card.getBoundingClientRect().top - target, behavior: "instant"});
   }
 
   // ---------- TABS ----------
@@ -1511,7 +1517,7 @@ Texto do parágrafo aqui.
 
   // ---------- SEARCH ----------
   function applySearchFilter(){
-    hideOpenRules(); rulesScrollBack = null; // a grade vai mudar: fecha as regras abertas
+    hideOpenRules(); // a grade vai mudar: fecha as regras abertas
     const q = document.getElementById("search").value.trim().toLowerCase();
     let visible = 0;
     document.querySelectorAll(".card").forEach(card => {
