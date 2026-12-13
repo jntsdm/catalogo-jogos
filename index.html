@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head>
-<script>try{if(localStorage.getItem("catalogo-tema")==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
+<script>try{if(localStorage.getItem("catalogo-tema")==="dark")document.documentElement.dataset.theme="dark";var pl=localStorage.getItem("catalogo-paleta");if(pl)document.documentElement.dataset.palette=pl;}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Coleção de Jogos — Catálogo</title>
@@ -29,6 +29,19 @@
     --shade:34,27,20;  /* cor das sombras (r,g,b) */
     --field:#fff;      /* fundo de campos de formulário */
   }
+
+  /* ---------- TEMAS SECRETOS (toque nos 4 pontinhos do topo; de novo no mesmo volta ao original) ---------- */
+  html[data-palette="crimson"]:not([data-theme="dark"]){--paper:#f4e4de; --paper-2:#ecd3ca; --ink:#2a1512; --ink-soft:#6b4a42; --rule:#d9b4a8;}
+  html[data-palette="crimson"][data-theme="dark"]{--paper:#1f1312; --paper-2:#2c1a18; --ink:#f3dfd9; --ink-soft:#c19c93; --rule:#553632;}
+  html[data-palette="forest"]:not([data-theme="dark"]){--paper:#e4ecdf; --paper-2:#d3e0cc; --ink:#16221a; --ink-soft:#485a4b; --rule:#b3c7ab;}
+  html[data-palette="forest"][data-theme="dark"]{--paper:#111a14; --paper-2:#1a261d; --ink:#dde9dc; --ink-soft:#9fb39f; --rule:#34483a;}
+  html[data-palette="ochre"]:not([data-theme="dark"]){--paper:#f5ecd2; --paper-2:#ecdfb8; --ink:#2a210c; --ink-soft:#6a5a33; --rule:#d8c48e;}
+  html[data-palette="ochre"][data-theme="dark"]{--paper:#1d180c; --paper-2:#2a2312; --ink:#f1e6c6; --ink-soft:#bba878; --rule:#4d4224;}
+  html[data-palette="indigo"]:not([data-theme="dark"]){--paper:#e1e7f0; --paper-2:#cfd8e6; --ink:#141c2b; --ink-soft:#48536a; --rule:#aebbd0;}
+  html[data-palette="indigo"][data-theme="dark"]{--paper:#10151f; --paper-2:#18202e; --ink:#dde5f2; --ink-soft:#9aa8c0; --rule:#33405a;}
+  .suit-row .pip{position:relative; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .15s ease;}
+  .suit-row .pip::after{content:""; position:absolute; inset:-9px;} /* área de toque maior que o pontinho */
+  .suit-row .pip:active{transform:scale(1.5);}
 
   /* ---------- MODO ESCURO ---------- */
   html[data-theme="dark"]{
@@ -634,10 +647,10 @@
     <h1>Coleção de Jogos</h1>
     <p class="sub">Catálogo dos jogos de tabuleiro e cartas que circulam por aqui. Toque num jogo pra ver as regras completas.</p>
     <div class="suit-row">
-      <span class="pip" style="background:var(--crimson)"></span>
-      <span class="pip" style="background:var(--forest)"></span>
-      <span class="pip" style="background:var(--ochre)"></span>
-      <span class="pip" style="background:var(--indigo)"></span>
+      <span class="pip" onclick="setPalette('crimson')" style="background:var(--crimson)"></span>
+      <span class="pip" onclick="setPalette('forest')" style="background:var(--forest)"></span>
+      <span class="pip" onclick="setPalette('ochre')" style="background:var(--ochre)"></span>
+      <span class="pip" onclick="setPalette('indigo')" style="background:var(--indigo)"></span>
     </div>
   </header>
 
@@ -1790,6 +1803,18 @@ Texto do parágrafo aqui.
     try{ drawRoleta(roletaState.rotation); }catch(e){} // a roleta é desenhada em canvas: redesenha com as cores novas
   }
   updateThemeToggle();
+
+  // Opção secreta: tocar num dos 4 pontinhos do topo tinge o site com aquela cor (claro e escuro).
+  // Tocar de novo no mesmo pontinho volta ao tema original.
+  const PALETTE_KEY = "catalogo-paleta";
+  function setPalette(name){
+    const root = document.documentElement;
+    const off = root.dataset.palette === name;
+    if(off) delete root.dataset.palette; else root.dataset.palette = name;
+    try{ off ? localStorage.removeItem(PALETTE_KEY) : localStorage.setItem(PALETTE_KEY, name); }catch(e){}
+    playSfx(off ? "unpick" : "pick");
+    try{ drawRoleta(roletaState.rotation); }catch(e){}
+  }
 
   // ---------- EFEITOS SONOROS (gerados pelo navegador, estilo 8-bit; sem arquivos) ----------
   const SOUND_KEY = "catalogo-som";

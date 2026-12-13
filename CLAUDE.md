@@ -28,6 +28,7 @@ O site lê `dados/catalogo.json` ao abrir e carrega as fotos só quando aparecem
 - Abas (nesta ordem): Catálogo, Votação, Votados da vez, Lista de desejos, Sorteador, Roleta, Bombônus.
 - Link direto: `?aba=catalogo|votacao|votados|desejos|sorteador|roleta|bombonus` (ou `#hash`). Combina com o editor.
 - **Modo escuro:** botão 🌙/☀️ no canto superior esquerdo (lembrado no navegador; padrão claro). As cores ficam nas variáveis CSS de `:root` e são trocadas em `html[data-theme="dark"]`; ao criar estilos novos, use as variáveis (`--paper`, `--ink`, `--field`, `rgba(var(--shade),…)`) em vez de cores fixas.
+- **Temas secretos:** tocar num dos 4 pontinhos coloridos do topo (`.suit-row .pip`) tinge o site de vermelho, verde, amarelo ou azul, com versão clara e escura (`html[data-palette=...]`); tocar de novo no mesmo volta ao original. Lembrado no navegador (`catalogo-paleta`).
 - **Sons** (8-bit, gerados pelo navegador com Web Audio, sem arquivos): tique e fanfarra na Roleta, rufar de tambor no Sorteador (atrasa o resultado em 1,4 s), "plim" ao marcar/desmarcar e som de confirmação/erro ao enviar voto, fanfarra ao abrir Votados da vez. Botão flutuante 🔊/🔇 (lembrado no navegador; padrão ligado). Funções `SFX`/`playSfx()` no `index.html`.
 
 ## 2. Modelo de dados (`dados/catalogo.json`)
