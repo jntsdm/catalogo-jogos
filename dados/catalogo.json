@@ -870,6 +870,22 @@
       "bombonus": "—",
       "expansionName": "",
       "expansionThumb": ""
+    },
+    {
+      "id": "naruto-rank-ninja",
+      "name": "Naruto Shippuden: Rank Ninja — Elka",
+      "category": "Cartas, Tabuleiro, Combate, Sorte",
+      "color": "preto",
+      "chips": [
+        "👥 2–4 jogadores",
+        "⏱️ ~20 min",
+        "🎯 6+",
+        "📦 54 cartas"
+      ],
+      "thumb": "img/naruto-rank-ninja-desejo-d60d70e2.jpg",
+      "rules": "## Componentes\n54 cartas, 1 tabuleiro, 16 moedas, 1 regra e adesivos.\n\nCada carta traz um personagem de Naruto com cinco atributos, que são comparados a cada rodada:\n- **Ninjutsu:** conhecimento sobre técnicas ninjas.\n- **Genjutsu:** conhecimento sobre técnicas mentais.\n- **Taijutsu:** conhecimento sobre técnicas de combate corporal.\n- **Chakra:** resistência e quantidade de energia do chakra.\n- **Inteligência:** inteligência e QI do personagem.\n\n> O jogo tem dois modos: **Conquista Ninja** (cartas e moedas, a partir de 2 jogadores) e **Disputa Ninja** (cartas, moedas e tabuleiro, 2 jogadores).\n\n## Conquista Ninja — cartas e moedas\n\n### Objetivo\nConquistar o maior número de cartas ao longo do jogo.\n\n### Preparação\n- Cole os adesivos nas moedas. Distribua as moedas entre os jogadores com o verso para baixo (durante o jogo elas podem ficar viradas para cima). Cada jogador deve ter o mesmo número de moedas: 2 jogadores, 8 moedas para cada; 3 jogadores, 5 moedas para cada (sai 1 moeda do jogo); 4 jogadores, 4 moedas para cada.\n- Embaralhe as cartas e distribua igualmente entre os jogadores. Elas ficam com o verso virado para cima, sem que os jogadores vejam as cartas que receberam.\n- O jogador à esquerda de quem distribuiu as cartas será o primeiro a jogar.\n\n### Como jogar\nA cada rodada, o jogador da vez vira a primeira carta do seu monte e escolhe um atributo (o que tenha maior valor e possa vencer os demais jogadores). Em seguida, ele fala aos demais o atributo escolhido e o seu valor.\n\nCada jogador vira também a primeira carta do seu monte e diz o valor do atributo escolhido pelo jogador da vez.\n\nO jogador que tiver o maior valor ganha a rodada e recebe as cartas dos oponentes. As cartas conquistadas devem formar um monte à parte, sem misturar com o monte que os jogadores têm em mãos.\n\n**Empate:** as cartas permanecem no centro da mesa. Os jogadores que empataram viram a próxima carta do seu monte e comparam o valor do mesmo atributo escolhido na rodada empatada. Quem tiver o valor mais alto leva todas as cartas da mesa (as acumuladas e as atuais).\n\n### Moedas\n- **Moedas Shuriken (Estrela Ninja):** somam 100 pontos no atributo escolhido na carta. A moeda tem que ter a mesma cor da carta que está na batalha. Podem ser usadas a qualquer momento e depois são descartadas do jogo.\n- **Moeda Sharingan (Poder Ocular):** troca uma carta, na hora da batalha, pela do outro jogador. Há apenas uma moeda desse tipo no jogo. Pode ser usada a qualquer momento e depois é descartada (não pode ser reutilizada).\n\nO jogo segue dessa forma até acabarem todas as cartas de todos os jogadores. As cartas conquistadas devem sempre ficar num monte separado das cartas da mão.\n\n### Fim do jogo\nAo acabarem as cartas, os jogadores contam as cartas conquistadas. Quem tiver o maior número de cartas é o vencedor!\n\n## Disputa Ninja — cartas, moedas e tabuleiro (2 jogadores)\n\n### Objetivo\nConquistar o maior número de cartas ao longo do jogo.\n\n### Preparação\n- Embaralhe as cartas e distribua igualmente entre os jogadores, com o verso virado para cima, sem que os jogadores vejam as cartas que receberam.\n- Distribua 8 moedas para cada jogador com o verso para baixo (durante o jogo elas podem ficar viradas para cima).\n- Posicione o tabuleiro entre os dois jogadores.\n\n### Como jogar\nOs jogadores pegam as cinco primeiras cartas do topo dos seus montes e as colocam no tabuleiro; cada jogador escolhe qual carta fica em cada espaço, obedecendo o maior valor de atributo.\n\nA cada rodada, um jogador escolhe um dos atributos das cartas para comparar com o do oponente e batalhar. Cada jogador coloca a carta do atributo escolhido, virada para cima, no campo central do tabuleiro.\n\nO jogador que tiver o maior valor ganha a rodada e recebe a carta do oponente. As cartas conquistadas ficam num monte separado para a contagem final.\n\n**Empate:** as duas cartas permanecem no centro da mesa. Os jogadores comparam as próximas cartas com outro atributo até desempatar. O ganhador leva as cartas acumuladas no centro da mesa.\n\nNa disputa, cada jogador pode usar as moedas que recebeu no início do jogo, com a mesma regra do Conquista Ninja.\n\nA cada rodada, os jogadores escolhem um atributo que ainda não foi comparado, até batalharem todas as cartas que foram separadas. Ao acabarem as cartas do tabuleiro, cada jogador separa mais cinco cartas do topo do seu monte e as distribui novamente nos espaços assinalados, até que todas as cartas tenham \"batalhado\".\n\n### Fim do jogo\nAo acabarem as cartas, os jogadores contam as cartas conquistadas. Quem tiver o maior número será o vencedor!",
+      "weight": 1,
+      "bombonus": "—"
     }
   ],
   "wishlist": [
@@ -1272,11 +1288,6 @@
       "id": "kingdomino-desejo",
       "name": "Kingdomino — Papergames",
       "thumb": "img/kingdomino-desejo-2416e058.jpg"
-    },
-    {
-      "id": "naruto-rank-ninja-desejo",
-      "name": "Naruto Shippuden: Rank Ninja — Elka",
-      "thumb": "img/naruto-rank-ninja-desejo-d60d70e2.jpg"
     },
     {
       "id": "naruto-batalha-ninja-desejo",
