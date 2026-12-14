@@ -1902,6 +1902,40 @@ Texto do parágrafo aqui.
   function readAsDataURL(file){
     return new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => fail(r.error); r.readAsDataURL(file); });
   }
+  // Compressão no navegador: decodifica o áudio e regrava em MP3 96 kbps (lamejs, carregado só quando precisa).
+  const LAME_URL = "https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js";
+  let lameLoading = null;
+  function loadLame(){
+    if(window.lamejs) return Promise.resolve();
+    if(!lameLoading) lameLoading = new Promise((ok, fail) => {
+      const s = document.createElement("script"); s.src = LAME_URL; s.onload = ok;
+      s.onerror = () => { lameLoading = null; fail(new Error("não consegui carregar o compressor")); };
+      document.head.appendChild(s);
+    });
+    return lameLoading;
+  }
+  async function compressAudioFile(file, kbps = 96){
+    await loadLame();
+    const buf = await file.arrayBuffer();
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    let ctx; try{ ctx = new Ctx({ sampleRate: 44100 }); }catch(e){ ctx = new Ctx(); }
+    let audio;
+    try{ audio = await new Promise((ok, fail) => ctx.decodeAudioData(buf.slice(0), ok, fail)); }
+    finally{ try{ ctx.close(); }catch(e){} }
+    const rate = audio.sampleRate, ch = Math.min(2, audio.numberOfChannels);
+    const enc = new lamejs.Mp3Encoder(ch, rate, kbps);
+    const toInt16 = f => { const o = new Int16Array(f.length); for(let i = 0; i < f.length; i++){ const s = Math.max(-1, Math.min(1, f[i])); o[i] = s < 0 ? s * 0x8000 : s * 0x7FFF; } return o; };
+    const L = toInt16(audio.getChannelData(0)), R = ch > 1 ? toInt16(audio.getChannelData(1)) : null;
+    const parts = [], STEP = 1152;
+    for(let i = 0; i < L.length; i += STEP){
+      const out = R ? enc.encodeBuffer(L.subarray(i, i + STEP), R.subarray(i, i + STEP)) : enc.encodeBuffer(L.subarray(i, i + STEP));
+      if(out.length) parts.push(new Uint8Array(out));
+      if(i % (STEP * 400) === 0) await new Promise(r => setTimeout(r, 0)); // não trava a tela
+    }
+    const end = enc.flush(); if(end.length) parts.push(new Uint8Array(end));
+    return new Blob(parts, { type: "audio/mpeg" });
+  }
+
   async function saveSecretAudio(){
     const tema = document.getElementById("saTema").value;
     const modo = document.getElementById("saModo").value;
@@ -1910,18 +1944,33 @@ Texto do parágrafo aqui.
     const file = document.getElementById("saArquivo").files[0];
     const editing = secretEditing !== null ? SECRET_AUDIOS[secretEditing] : null;
     if(!file && !editing){ alert("Escolha o arquivo de áudio."); return; }
-    if(file && file.size > 1.5 * 1024 * 1024){ alert("Esse áudio tem " + (file.size / 1048576).toFixed(1) + " MB. Use um de até 1,5 MB (ou mande pelo chat que eu comprimo)."); return; }
+    if(file && file.size > 25 * 1024 * 1024){ alert("Esse arquivo é grande demais (" + (file.size / 1048576).toFixed(1) + " MB). Use um áudio menor."); return; }
     // mesma letra, mesmo tema e modos que se cruzam = conflito (só um tocaria)
     const clash = SECRET_AUDIOS.findIndex((s, i) => i !== secretEditing && s.tema === tema && s.letra === letra && (!s.modo || !modo || s.modo === modo));
     if(clash >= 0 && !confirm("Já existe um áudio nessa letra e tema. Substituir o antigo?")) return;
-    const arquivo = file ? await readAsDataURL(file) : editing.arquivo;
+    let arquivo = editing ? editing.arquivo : "", info = "";
+    if(file){
+      const hint = document.getElementById("saHint"), btns = document.querySelectorAll("#secretForm button");
+      btns.forEach(b => b.disabled = true);
+      hint.textContent = "Comprimindo o áudio...";
+      let final = file;
+      try{
+        const mp3 = await compressAudioFile(file);
+        if(mp3.size && mp3.size < file.size){ final = mp3; info = "Comprimido: " + Math.round(file.size / 1024) + " KB → " + Math.round(mp3.size / 1024) + " KB. "; }
+        else info = "Já estava leve (" + Math.round(file.size / 1024) + " KB). ";
+      }catch(err){
+        info = "Não deu para comprimir (" + err.message + "); vai o arquivo original (" + Math.round(file.size / 1024) + " KB). ";
+      }finally{ btns.forEach(b => b.disabled = false); }
+      if(final.size > 1.5 * 1024 * 1024){ hint.textContent = ""; alert("Mesmo comprimido o áudio ficou com " + (final.size / 1048576).toFixed(1) + " MB. Use um áudio mais curto (até ~1,5 MB)."); return; }
+      arquivo = await readAsDataURL(final);
+    }
     const item = { tema, letra, arquivo };
     if(modo) item.modo = modo;
     if(nome) item.nome = nome;
     if(editing) SECRET_AUDIOS[secretEditing] = item; else SECRET_AUDIOS.push(item);
     if(clash >= 0) SECRET_AUDIOS.splice(clash, 1);
     resetSecretForm(); markDirty(); renderSecretTab();
-    document.getElementById("saHint").textContent = "Áudio salvo nesta página. Clique em 💾 Salvar no GitHub (na aba Catálogo) para publicar.";
+    document.getElementById("saHint").textContent = info + "Áudio salvo nesta página. Clique em 💾 Salvar no GitHub (na aba Catálogo) para publicar.";
   }
 
   let votedCycleTimer = null;
