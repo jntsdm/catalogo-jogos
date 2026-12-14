@@ -1191,6 +1191,7 @@ Texto do parágrafo aqui.
 
   // ---------- DATA (carregada de dados/catalogo.json) ----------
   let GAMES = [];
+  let CATALOG_LOADED = false; // vira true quando dados/catalogo.json termina de carregar
   let WISHLIST = [];
 
   const SUITS = ["♠","♥","♣","♦"];
@@ -2878,7 +2879,7 @@ Texto do parágrafo aqui.
         '<span class="vote-weight">⚖️ ' + ptLabel(w) + '</span>' +
         '<button class="btn small' + (picked ? "" : " ghost") + '" data-vote-id="' + g.id + '"' + (blocked ? " disabled" : "") + '>' +
         (picked ? "Remover" : "Votar") + '</button></div>';
-    }).join("") || '<p style="color:var(--ink-soft); font-size:13px; padding:10px 0;">Nenhum jogo encontrado.</p>';
+    }).join("") || '<p style="color:var(--ink-soft); font-size:13px; padding:10px 0;">' + (CATALOG_LOADED ? "Nenhum jogo encontrado." : "Carregando jogos...") + '</p>';
 
     document.getElementById("voteCopyHint").textContent = "";
   }
@@ -3013,7 +3014,7 @@ Texto do parágrafo aqui.
         '<div class="vote-name"><strong>' + escHtml(g.name) + '</strong>' +
         '<div class="bonus-rule' + (rule === "—" ? " empty" : "") + '">' + escHtml(rule).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>") + '</div></div>' +
         '<button class="btn ghost small" data-editor-only="" data-bonus-edit="' + g.id + '">editar</button></div>';
-    }).join("") || '<p style="color:var(--ink-soft); font-size:13px; padding:10px 0;">Nenhum jogo encontrado.</p>';
+    }).join("") || '<p style="color:var(--ink-soft); font-size:13px; padding:10px 0;">' + (CATALOG_LOADED ? "Nenhum jogo encontrado." : "Carregando jogos...") + '</p>';
   }
 
   document.getElementById("bonusList").addEventListener("click", e => {
@@ -3414,10 +3415,16 @@ Texto do parágrafo aqui.
       empty.style.display = "block";
       return;
     }
+    CATALOG_LOADED = true;
     render();
     renderWishlist();
     renderVoted();
     openTabFromLink();
+    // se a pessoa abriu outra aba antes de os jogos chegarem, atualiza essa aba agora
+    const on = id => document.getElementById(id).classList.contains("active");
+    if(on("voteSection")) renderVote();
+    if(on("bonusSection")) renderBonus();
+    if(on("roletaSection")) renderRoleta();
   }
 
   // Abre direto numa aba por link: ?aba=votacao (ou #votacao). Sem isso, abre o Catálogo.
