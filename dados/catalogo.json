@@ -1433,6 +1433,12 @@
       "letra": 1,
       "arquivo": "sons/secreto-crimson-forest-1.mp3",
       "nome": "Cafééé"
+    },
+    {
+      "tema": "crimson-ochre",
+      "letra": 5,
+      "arquivo": "sons/secreto-crimson-ochre-5-cf24e262.mp3",
+      "nome": "Passada, Chocada mds"
     }
   ]
 }
