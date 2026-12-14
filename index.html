@@ -509,6 +509,9 @@
   .rules-foot{display:flex; justify-content:center; margin-top:24px; padding-top:16px; border-top:1px dashed var(--rule);}
   .grid > .rules{grid-column:1 / -1; margin-top:0; scroll-margin-top:12px;}
   .card{scroll-margin-top:12px;}
+  /* animação do card se expandindo nas regras (e o contrário ao fechar) */
+  .morph-ghost{position:fixed; z-index:35; box-sizing:border-box; background:var(--paper-2); border:1.5px solid var(--ink); border-radius:16px; overflow:hidden; box-shadow:4px 4px 0 rgba(var(--shade),0.18); pointer-events:none;}
+  .morph-ghost .card{position:absolute; top:-1.5px; left:-1.5px; margin:0; box-sizing:border-box; box-shadow:none; transform:none; transition:none;}
   @keyframes reveal{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
   .rules-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; border-bottom:1px dashed var(--rule); padding-bottom:16px; margin-bottom:18px;}
   .rules-head h2{font-family:"Fraunces", serif; font-size:28px; margin:0 0 6px;}
@@ -1240,6 +1243,33 @@ Texto do parágrafo aqui.
     const detail = document.getElementById("detail");
     document.querySelectorAll(".rules.open").forEach(p => { p.classList.remove("open"); detail.appendChild(p); });
   }
+  const prefersReducedMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // "Fantasma" com a cara do card que viaja/estica entre o card e o painel de regras.
+  function morphCard(card, from, to, mode){
+    const ghost = document.createElement("div");
+    ghost.className = "morph-ghost";
+    const clone = card.cloneNode(true);
+    clone.removeAttribute("data-target"); clone.removeAttribute("tabindex"); clone.removeAttribute("role");
+    clone.style.width = card.offsetWidth + "px";
+    clone.style.height = card.offsetHeight + "px";
+    clone.style.visibility = "visible";
+    ghost.appendChild(clone);
+    document.body.appendChild(ghost);
+    const box = r => ({ top: r.top + "px", left: r.left + "px", width: r.width + "px", height: r.height + "px" });
+    const timing = { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" };
+    const anim = ghost.animate([box(from), box(to)], timing);
+    clone.animate(mode === "open" ? [{opacity: 1}, {opacity: 0}] : [{opacity: 0}, {opacity: 1}],
+                  { ...timing, duration: 240, delay: mode === "open" ? 60 : 140 });
+    const done = () => ghost.remove();
+    return anim.finished.then(done, done);
+  }
+  function visibleRect(el, minHeight){
+    const r = el.getBoundingClientRect();
+    const top = Math.max(r.top, 0);
+    const bottom = Math.min(r.bottom, window.innerHeight);
+    return { top, left: r.left, width: r.width, height: Math.max(bottom - top, minHeight) };
+  }
+
   function toggleRules(id){
     const panel = document.getElementById(id);
     if(panel.classList.contains("open")){ closeRules(id); return; }
@@ -1253,9 +1283,22 @@ Texto do parágrafo aqui.
         if(el.offsetTop !== card.offsetTop) break;
         last = el;
       }
+      if(prefersReducedMotion() || !card.animate){
+        last.after(panel);
+        panel.classList.add("open");
+        card.scrollIntoView({behavior:"smooth", block:"start"});
+        return;
+      }
+      const from = card.getBoundingClientRect();      // onde o card estava na tela
       last.after(panel);
       panel.classList.add("open");
-      card.scrollIntoView({behavior:"smooth", block:"start"});
+      card.scrollIntoView({behavior:"instant", block:"start"});
+      const to = visibleRect(panel, from.height);      // onde as regras aparecem
+      panel.style.visibility = "hidden"; // (visibility, não opacity: a animação CSS "reveal" passaria por cima)
+      morphCard(card, from, to, "open").then(() => {
+        panel.style.visibility = "";
+        panel.animate([{opacity: 0}, {opacity: 1}], {duration: 160, easing: "ease-out"});
+      });
     } else {
       // jogo escondido pela busca/filtro: mostra no fim, como antes
       panel.classList.add("open");
@@ -1267,12 +1310,17 @@ Texto do parágrafo aqui.
     const inGrid = panel && panel.parentElement && panel.parentElement.id === "grid";
     const card = document.querySelector(`.card[data-target="${CSS.escape(id)}"]`);
     const before = inGrid && card ? card.getBoundingClientRect().top : null;
+    const from = inGrid && card ? visibleRect(panel, card.offsetHeight) : null;
     hideOpenRules();
     if(before === null) return;
     // Mantém a linha do jogo onde estava; se a pessoa tinha rolado para dentro das regras
     // (ex.: fechou pelo botão do fim), traz a linha de volta para o topo da tela.
     const target = before < 0 ? 12 : before;
     window.scrollBy({top: card.getBoundingClientRect().top - target, behavior: "instant"});
+    if(prefersReducedMotion() || !card.animate) return;
+    // animação reversa: as regras encolhem de volta para o card
+    morphCard(card, from, card.getBoundingClientRect(), "close").then(() => { card.style.visibility = ""; });
+    card.style.visibility = "hidden";
   }
 
   // ---------- TABS ----------
@@ -1520,7 +1568,7 @@ Texto do parágrafo aqui.
     hideOpenRules(); // a grade vai mudar: fecha as regras abertas
     const q = document.getElementById("search").value.trim().toLowerCase();
     let visible = 0;
-    document.querySelectorAll(".card").forEach(card => {
+    document.querySelectorAll("#grid .card").forEach(card => {
       const matchText = card.dataset.name.includes(q);
       const matchCategory = activeCategory === "all" || card.dataset.category.split("|").includes(activeCategory.toLowerCase());
       const match = matchText && matchCategory;
