@@ -2067,11 +2067,11 @@ Texto do parágrafo aqui.
   }
   // Toque em UM pontinho = tema da cor. Toque em DOIS ao mesmo tempo (ou um logo depois do outro,
   // em menos de meio segundo) = combinação das duas cores ("crimson-forest" etc.).
-  // ---------- ÁUDIO ESPECIAL DO ARCO-ÍRIS (sons/arco-iris.mp3, ~5 s; 50% das vezes) ----------
+  // ---------- ÁUDIO ESPECIAL DO ARCO-ÍRIS (sons/arco-iris.mp3, ~1,6 s; 50% das vezes) ----------
   let rainbowSpecialChance = 0.5, rainbowAudio = null;
   function prepRainbowSpecial(){
     if(rainbowAudio) return rainbowAudio;
-    try{ rainbowAudio = new Audio("sons/arco-iris.mp3"); rainbowAudio.preload = "auto"; rainbowAudio.load(); }catch(e){ rainbowAudio = null; }
+    try{ rainbowAudio = new Audio("sons/arco-iris.mp3?v=2"); rainbowAudio.preload = "auto"; rainbowAudio.load(); }catch(e){ rainbowAudio = null; }
     return rainbowAudio;
   }
   function playRainbowSpecial(){
