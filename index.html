@@ -301,6 +301,31 @@
     line-height:1.3;
     max-width:140px;
   }
+  /* Votados da vez em círculo: cada jogo é um círculo em volta do centro; quanto mais jogos, menores.
+     Posição e tamanho em % (--x, --y, --d) calculados em renderVoted(); o centro mostra o nome do jogo em destaque. */
+  .voted-orbit{position:relative; width:min(100%, 540px); aspect-ratio:1/1; margin:26px auto 0; container-type:inline-size;}
+  .voted-orbit .voted-card{
+    position:absolute; left:var(--x); top:var(--y); width:var(--d); aspect-ratio:1/1;
+    transform:translate(-50%, -50%); gap:0; -webkit-tap-highlight-color:transparent;
+    animation:orbit-in .5s cubic-bezier(.2,.8,.2,1) both; animation-delay:var(--delay, 0s);
+  }
+  @keyframes orbit-in{ from{ opacity:0; transform:translate(-50%, -50%) scale(.4); } }
+  .voted-orbit .voted-ring{width:100%; height:100%; padding:max(2px, calc(var(--df) * 2.2cqw)); transition:transform .3s ease, box-shadow .3s ease;}
+  .voted-orbit .voted-ring img, .voted-orbit .voted-ring .voted-fallback{border-width:max(2px, calc(var(--df) * 1.3cqw));}
+  .voted-orbit .voted-ring .voted-fallback{font-size:max(7px, calc(var(--df) * 5cqw)); padding:10%;}
+  .voted-orbit .voted-crown{font-size:calc(var(--df) * 19cqw); top:-6%; right:-4%;}
+  .voted-orbit .voted-card.is-current .voted-ring{transform:scale(1.1); box-shadow:0 0 0 3px var(--paper), 0 0 0 calc(3px + max(2px, calc(var(--df) * 1.6cqw))) var(--card-color, var(--ochre)), 4px 6px 14px rgba(var(--shade),0.25);}
+  .voted-orbit .voted-card:hover .voted-ring{transform:scale(1.06);}
+  .voted-center{
+    position:absolute; left:50%; top:50%; transform:translate(-50%, -50%);
+    width:var(--cw); display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; pointer-events:none;
+  }
+  .voted-center .voted-center-trophy{font-size:clamp(22px, 9cqw, 44px); line-height:1;}
+  .voted-center .voted-name{max-width:none; font-size:clamp(13px, 5cqw, 22px); line-height:1.25; transition:opacity .25s ease;}
+  .voted-center .voted-name.fading{opacity:0;}
+  .voted-center .voted-center-count{font-family:"IBM Plex Mono", monospace; font-size:clamp(10px, 2.8cqw, 13px); color:var(--ink-soft);}
+  .voted-orbit.single .voted-center{top:72%; transform:translateX(-50%);}
+  @media (prefers-reduced-motion: reduce){ .voted-orbit .voted-card{animation:none;} }
   .voted-check-row{
     display:flex;
     align-items:center;
@@ -839,7 +864,7 @@
       <button class="btn" onclick="openVotedModal()" data-editor-only="">Selecionar votados</button>
     </div>
 
-    <div class="voted-grid" id="votedGrid"></div>
+    <div class="voted-orbit" id="votedGrid"></div>
     <p class="empty-wish" id="emptyVoted" style="display: none;">Nenhum jogo votado ainda.</p>
   </div>
 
@@ -1633,28 +1658,71 @@ Texto do parágrafo aqui.
   }
 
   // ---------- VOTED RENDER ----------
+  let votedCycleTimer = null;
   function renderVoted(){
     const grid = document.getElementById("votedGrid");
     grid.innerHTML = "";
 
     const votedGames = VOTED.map(id => GAMES.find(g => g.id === id)).filter(Boolean);
 
-    votedGames.forEach(game => {
+    // Geometria do círculo (frações da largura W): diâmetro d de cada jogo e raio R da órbita.
+    // Vizinhos ficam a 2R·sen(π/N); d ≈ 82% disso, sem passar de 34% da largura.
+    const N = votedGames.length;
+    const s = Math.sin(Math.PI / Math.max(N, 2));
+    // com poucos jogos os círculos ficam menores, para sobrar espaço para o nome no centro
+    const d = N === 1 ? 0.5 : Math.min(N <= 4 ? 0.24 : 0.3, 0.82 * s / (1 + 0.951 * s));
+    const R = N === 1 ? 0 : 0.5 - d * 0.58;
+    grid.classList.toggle("single", N === 1);
+    grid.style.setProperty("--df", d);
+    const cards = [];
+    clearInterval(votedCycleTimer);
+
+    votedGames.forEach((game, i) => {
       const card = document.createElement("div");
       card.className = "voted-card";
+      const ang = -Math.PI / 2 + (2 * Math.PI * i) / Math.max(N, 1);
+      card.style.setProperty("--x", ((0.5 + R * Math.cos(ang)) * 100).toFixed(2) + "%");
+      card.style.setProperty("--y", ((N === 1 ? 0.42 : 0.5 + R * Math.sin(ang)) * 100).toFixed(2) + "%");
+      card.style.setProperty("--d", (d * 100).toFixed(2) + "%");
+      card.style.setProperty("--delay", (i * 0.05).toFixed(2) + "s");
+      card.style.setProperty("--card-color", `var(--${game.color})`);
+      card.title = game.name;
       card.innerHTML = `
         <div class="voted-ring" style="--card-color: var(--${game.color})">
           <span class="voted-crown">🏆</span>
           ${game.thumb ? `<img loading="lazy" decoding="async" src="${game.thumb}" alt="${game.name}">` : `<div class="voted-fallback">${game.name}</div>`}
         </div>
-        <div class="voted-name">${game.name}</div>
       `;
+      cards.push(card);
       card.addEventListener("click", () => {
         switchTab("catalog");
         setTimeout(() => toggleRules(game.id), 50);
       });
       grid.appendChild(card);
     });
+
+    // centro: nome do jogo em destaque; passa sozinho de um jogo para o outro, em volta do círculo
+    if(N){
+      const center = document.createElement("div");
+      center.className = "voted-center";
+      center.style.setProperty("--cw", (N === 1 ? 90 : Math.min(N <= 4 ? 34 : 60, Math.max(28, (R - d / 2) * 2 * 0.9 * 100))).toFixed(1) + "%");
+      center.innerHTML = `${N > 1 ? '<span class="voted-center-trophy">🏆</span>' : ""}<span class="voted-name"></span>${N > 1 ? `<span class="voted-center-count">${N} jogos escolhidos</span>` : ""}`;
+      grid.appendChild(center);
+      const nameEl = center.querySelector(".voted-name");
+      let cur = -1;
+      const show = k => {
+        cur = k;
+        cards.forEach((c, j) => c.classList.toggle("is-current", j === k && N > 1));
+        nameEl.classList.add("fading");
+        setTimeout(() => { nameEl.textContent = votedGames[k].name; nameEl.classList.remove("fading"); }, cur === k && nameEl.textContent ? 200 : 0);
+      };
+      nameEl.textContent = votedGames[0].name; show(0);
+      if(N > 1) votedCycleTimer = setInterval(() => {
+        if(!document.getElementById("votedSection").classList.contains("active") || document.hidden) return;
+        show((cur + 1) % N);
+      }, 2200);
+      cards.forEach((c, k) => c.addEventListener("pointerenter", () => show(k)));
+    }
 
     document.getElementById("emptyVoted").style.display = votedGames.length === 0 ? "block" : "none";
   }
