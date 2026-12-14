@@ -20,6 +20,8 @@ dados/catalogo.json   {"games": [...], "wishlist": [...], "voted": [...], "confi
 img/<id>-<hash>.jpg   fotos comprimidas; o hash (8 hex do SHA-256) muda quando a foto muda
 sons/                 áudios do dono usados pelo site (MP3 comprimido)
 ferramentas/catalogo.py  funções para editar dados e imagens
+android/               app Android que só abre o site (Custom Tab do Chrome); ícone em android/res, chave de assinatura android/release.keystore (não trocar, senão o celular não atualiza)
+app/catalogo-jogos.apk APK gerado sozinho pelo GitHub Actions (.github/workflows/apk.yml) a cada mudança em android/; baixa em <site>/app/catalogo-jogos.apk; se falhar, o log vai para app/erro-build.txt
 ferramentas/votacao-apps-script.gs  código do Apps Script da planilha (com a chave TROCADA por um marcador; a real fica só no script do dono)
 ```
 
