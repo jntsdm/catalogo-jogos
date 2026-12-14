@@ -138,6 +138,18 @@
     border:1.5px solid var(--ink); border-radius:999px;
     background:var(--paper); font-size:14px; color:var(--ink); outline:none;
   }
+  .search-bar:has(.mic-btn) input{padding-right:52px;}
+  .mic-btn{position:absolute; right:6px; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:50%;
+    border:none; background:transparent; font-size:18px; line-height:1; cursor:pointer; padding:0; -webkit-tap-highlight-color:transparent;}
+  .mic-btn.on{background:var(--crimson); animation:mic-pulse 1.4s ease-out infinite;}
+  @keyframes mic-pulse{0%{box-shadow:0 0 0 0 rgba(181,48,42,.55);} 100%{box-shadow:0 0 0 14px rgba(181,48,42,0);}}
+  .no-voice .mic-btn{display:none;}
+  .voice-toast{position:fixed; left:50%; bottom:84px; transform:translate(-50%, 20px); opacity:0; pointer-events:none; z-index:450;
+    max-width:min(92vw, 420px); padding:10px 16px; border-radius:999px; background:var(--ink); color:var(--paper);
+    font-size:14px; text-align:center; transition:opacity .2s, transform .2s;}
+  .voice-toast.show{opacity:1; transform:translate(-50%, 0);}
+  .voice-flash{animation:voice-flash 2s ease-out;}
+  @keyframes voice-flash{0%,30%{box-shadow:0 0 0 4px var(--crimson);} 100%{box-shadow:0 0 0 4px transparent;}}
   .search-bar input:focus{box-shadow:0 0 0 3px rgba(var(--shade),0.12);}
   .search-bar::before{content:"⌕"; position:absolute; left:16px; top:50%; transform:translateY(-50%); font-size:16px; color:var(--ink-soft);}
 
@@ -736,6 +748,7 @@
     <div class="toolbar">
       <div class="search-bar">
         <input type="text" id="search" placeholder="Buscar jogo pelo nome..." autocomplete="off">
+        <button type="button" class="mic-btn" onclick="toggleVoice()" aria-label="Buscar por voz">🎤</button>
       </div>
       <button class="btn" onclick="openModal()" data-editor-only="">+ Novo jogo</button>
     </div>
@@ -782,6 +795,7 @@
     <div class="toolbar">
       <div class="search-bar">
         <input type="text" id="wishSearch" placeholder="Buscar na lista de desejos..." autocomplete="off">
+        <button type="button" class="mic-btn" onclick="toggleVoice()" aria-label="Buscar por voz">🎤</button>
       </div>
       <button class="btn" onclick="openWishModal()" data-editor-only="">+ Adicionar desejo</button>
     </div>
@@ -837,7 +851,7 @@
     <p class="vote-intro">Cada jogo pode ter uma <strong>condição especial</strong> que rende um bombom extra: o <strong>bombônus</strong>, parecido com a alma bônus do <em>Four Souls</em>. Onde aparece "—", o jogo ainda não tem condição definida.</p>
     <p class="vote-intro"><strong>Premiação de cada jogo:</strong> ao final do jogo premiado, o <strong>1º lugar 🥇</strong> ganha <strong>3 bombons</strong>, o <strong>2º lugar 🥈</strong> ganha <strong>2 bombons</strong> e todos os demais ganham <strong>1 bombom</strong>. O bombônus é um extra, além dessa premiação.</p>
     <div class="vote-name-row">
-      <div class="search-bar"><input type="text" id="bonusSearch" placeholder="Buscar jogo..." autocomplete="off"></div>
+      <div class="search-bar"><input type="text" id="bonusSearch" placeholder="Buscar jogo..." autocomplete="off"><button type="button" class="mic-btn" onclick="toggleVoice()" aria-label="Buscar por voz">🎤</button></div>
     </div>
     <div class="vote-list" id="bonusList"></div>
   </div>
@@ -2182,6 +2196,140 @@ Texto do parágrafo aqui.
   }
   updateSoundToggle();
 
+  // ---------- BUSCA POR VOZ ("abrir" + nome do jogo) ----------
+  // Botão 🎤 nas buscas do Catálogo, Lista de desejos e Bombônus. Ligado, fica ouvindo (religa sozinho quando
+  // o navegador corta por silêncio) até tocar de novo. Só reage a "abrir <jogo>" (ou "abre <jogo>"):
+  // no Catálogo abre as regras; nos Desejos e no Bombônus rola até o item e destaca.
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let voiceRec = null, voiceOn = false;
+  const NUM_WORDS = { um:"1", uma:"1", dois:"2", duas:"2", tres:"3", quatro:"4", cinco:"5", seis:"6", sete:"7", oito:"8", nove:"9", dez:"10" };
+  function normVoice(s){
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/&/g, " e ").replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean)
+      .map(w => NUM_WORDS[w] || w).join(" ");
+  }
+  function bigrams(s){ const t = s.replace(/ /g, ""); const out = []; for(let i = 0; i < t.length - 1; i++) out.push(t.slice(i, i + 2)); return out; }
+  function similarity(a, b){
+    if(!a || !b) return 0;
+    if(a === b) return 1;
+    if(b.startsWith(a + " ") || a.startsWith(b + " ")) return 0.92; // "ticket" ~ "ticket to ride"
+    const A = bigrams(a), B = bigrams(b); if(!A.length || !B.length) return 0;
+    const m = new Map(); B.forEach(x => m.set(x, (m.get(x) || 0) + 1));
+    let hit = 0; A.forEach(x => { const c = m.get(x); if(c){ hit++; m.set(x, c - 1); } });
+    return 2 * hit / (A.length + B.length);
+  }
+  // nome curto (antes do " — editora", sem "(...)") e nome completo; vale a melhor nota
+  function nameKeys(name){
+    const full = normVoice(name);
+    const short = normVoice(String(name).split(/\s+[—–-]\s+/)[0].replace(/\(.*?\)/g, ""));
+    return [...new Set([short, full])];
+  }
+  function findByVoice(spoken, list){
+    const q = normVoice(spoken);
+    let best = null, bestScore = 0;
+    list.forEach(item => nameKeys(item.name).forEach(k => {
+      const s = similarity(q, k);
+      if(s > bestScore){ bestScore = s; best = item; }
+    }));
+    return bestScore >= 0.55 ? best : null;
+  }
+  function voiceToast(msg){
+    let el = document.getElementById("voiceToast");
+    if(!el){ el = document.createElement("div"); el.id = "voiceToast"; el.className = "voice-toast"; document.body.appendChild(el); }
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+  function flashItem(el){
+    if(!el) return;
+    el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+    el.classList.remove("voice-flash"); void el.offsetWidth; el.classList.add("voice-flash");
+    setTimeout(() => el.classList.remove("voice-flash"), 2200);
+  }
+  function currentTab(){
+    const s = document.querySelector(".section.active");
+    return s ? s.id.replace("Section", "") : "catalog";
+  }
+  function runVoiceCommand(spoken){
+    const tab = currentTab();
+    if(tab === "wish"){
+      const item = findByVoice(spoken, WISHLIST);
+      if(!item) return voiceToast(`Não achei “${spoken}” nos desejos`);
+      const input = document.getElementById("wishSearch"); input.value = ""; applyWishSearchFilter();
+      const idx = WISHLIST.indexOf(item);
+      flashItem(document.querySelectorAll("#wishGrid .wish-card")[idx]);
+      voiceToast("🎤 " + item.name); playSfx("pick");
+      return;
+    }
+    const game = findByVoice(spoken, GAMES);
+    if(!game) return voiceToast(`Não achei “${spoken}”`);
+    playSfx("pick");
+    voiceToast("🎤 " + game.name);
+    if(tab === "bonus"){
+      document.getElementById("bonusSearch").value = ""; renderBonus();
+      flashItem(document.querySelector(`#bonusList .vote-row[data-id="${CSS.escape(game.id)}"]`));
+      return;
+    }
+    // Catálogo (e qualquer outra aba): vai para o Catálogo e abre as regras do jogo
+    if(tab !== "catalog") switchTab("catalog");
+    const search = document.getElementById("search");
+    if(search.value){ search.value = ""; applySearchFilter(); }
+    const panel = document.getElementById(game.id);
+    if(panel && panel.classList.contains("open")){ flashItem(panel); return; }
+    hideOpenRules();
+    const card = document.querySelector(`#grid .card[data-target="${CSS.escape(game.id)}"]`);
+    if(card) card.scrollIntoView({ behavior: "instant", block: "center" });
+    toggleRules(game.id);
+  }
+  function handleVoiceText(text){
+    if("speechSynthesis" in window && speechSynthesis.speaking) return; // não ouvir a própria voz do Sorteador
+    const m = normVoice(text).match(/(?:^| )(?:abrir|abre|abri|abra)\s+(.+)$/);
+    if(m) runVoiceCommand(m[1]);
+  }
+  function setVoiceUi(){
+    document.querySelectorAll(".mic-btn").forEach(b => {
+      b.classList.toggle("on", voiceOn);
+      b.title = b.ariaLabel = voiceOn ? "Parar de ouvir" : "Buscar por voz: diga “abrir” + nome do jogo";
+    });
+  }
+  function startVoice(){
+    if(!SpeechRec) return;
+    voiceRec = new SpeechRec();
+    voiceRec.lang = "pt-BR";
+    voiceRec.continuous = true;
+    voiceRec.interimResults = false;
+    voiceRec.maxAlternatives = 3;
+    voiceRec.onresult = e => {
+      for(let i = e.resultIndex; i < e.results.length; i++){
+        const r = e.results[i];
+        if(!r.isFinal) continue;
+        // usa a primeira alternativa que tenha o comando "abrir"
+        const alt = [...r].map(a => a.transcript).find(t => /\b(abrir|abre|abri|abra)\b/i.test(t)) || r[0].transcript;
+        handleVoiceText(alt);
+      }
+    };
+    voiceRec.onerror = e => {
+      if(e.error === "not-allowed" || e.error === "service-not-allowed"){
+        voiceOn = false; setVoiceUi();
+        voiceToast("Microfone bloqueado. Libere o microfone para este site nas configurações do navegador.");
+      }
+    };
+    voiceRec.onend = () => { if(voiceOn) setTimeout(() => { try{ voiceRec.start(); }catch(e){} }, 250); }; // religa sozinho
+    try{ voiceRec.start(); }catch(e){}
+  }
+  function toggleVoice(){
+    voiceOn = !voiceOn;
+    setVoiceUi();
+    if(voiceOn){
+      startVoice();
+      voiceToast("🎤 Ouvindo: diga “abrir” + nome do jogo");
+    } else if(voiceRec){
+      try{ voiceRec.abort(); }catch(e){}
+      voiceRec = null;
+    }
+  }
+  if(!SpeechRec) document.documentElement.classList.add("no-voice");
+  document.addEventListener("visibilitychange", () => { if(document.hidden && voiceOn) toggleVoice(); });
+
   // ---------- VOTAÇÃO COM PESO ----------
   const VOTE_BUDGET = 8; // pontos que cada votante pode distribuir (1 ponto ≈ 30 min de jogo, contando a explicação)
   const VOTE_STORAGE_KEY = "votacao-pesos-v1";
@@ -2408,7 +2556,7 @@ Texto do parágrafo aqui.
       .filter(g => !q || g.name.toLowerCase().includes(q));
     list.innerHTML = games.map(g => {
       const rule = (g.bombonus || "").trim() || "—";
-      return '<div class="vote-row">' +
+      return '<div class="vote-row" data-id="' + g.id + '">' +
         (g.thumb ? '<img loading="lazy" decoding="async" src="' + g.thumb + '" alt="">' : '<div class="vote-fallback"></div>') +
         '<div class="vote-name"><strong>' + escHtml(g.name) + '</strong>' +
         '<div class="bonus-rule' + (rule === "—" ? " empty" : "") + '">' + escHtml(rule).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>") + '</div></div>' +
