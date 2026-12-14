@@ -1244,6 +1244,7 @@ Texto do parágrafo aqui.
     document.querySelectorAll(".rules.open").forEach(p => {
       p.getAnimations().forEach(a => a.cancel());
       p.style.animation = "";
+      p.style.clipPath = "";
       p._closing = false;
       p.classList.remove("open");
       detail.appendChild(p);
@@ -1335,20 +1336,44 @@ Texto do parágrafo aqui.
     const visTop = Math.max(0, -pr.top);
     const visBottom = Math.min(pr.height, window.innerHeight - pr.top);
     // o recorte encolhe até o lugar da tela onde o card estava antes de abrir (é onde ele vai reaparecer)
-    const targetY = saved.from.top - pr.top;
-    const anim = panel.animate([
-      { clipPath: inset(visTop, 0, Math.max(pr.height - visBottom, 0), 0, 16) },
-      { clipPath: inset(targetY, pr.width - cb.x - cb.w, pr.height - targetY - cb.h, cb.x, 14) }
-    ], { duration: 300, easing: RULES_EASE, fill: "forwards" });
-    // o card pequeno reaparece por cima no fim do encolhimento
-    const snap = cardSnapshot(card, { left: pr.left + cb.x, top: pr.top + targetY, width: cb.w, height: cb.h });
+    // Se a pessoa rolou dentro das regras, a página desliza de volta suavemente junto com o encolhimento
+    // (quanto mais longe, um pouco mais longa a animação). O recorte é calculado na tela a cada quadro:
+    // ele vai da área visível das regras até o lugar onde o card vai reaparecer, enquanto a página rola por baixo.
+    const startY = window.scrollY;
+    const dist = saved.scrollY - startY;
+    const scrolling = Math.abs(dist) >= 4;
+    const duration = scrolling ? Math.min(750, 340 + Math.abs(dist) * 0.25) : 300;
+    const fromScr = { top: pr.top + visTop, bottom: pr.top + visBottom, left: pr.left, right: pr.right, r: 16 };
+    const toScr = { top: saved.from.top, bottom: saved.from.top + cb.h, left: saved.from.left, right: saved.from.left + cb.w, r: 14 };
+    const easeOut = x => 1 - Math.pow(1 - x, 3);
+    const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const t0 = performance.now();
+    panel.style.animation = "none";
+    const anim = new Promise(resolve => {
+      (function step(now){
+        const x = Math.min(1, (now - t0) / duration);
+        if(scrolling) window.scrollTo({ top: startY + dist * easeInOut(x), behavior: "instant" });
+        const k = scrolling ? easeInOut(x) : easeOut(x);
+        const p = panel.getBoundingClientRect();
+        const top = lerp(fromScr.top, toScr.top, k) - p.top;
+        const bottom = p.bottom - lerp(fromScr.bottom, toScr.bottom, k);
+        const left = lerp(fromScr.left, toScr.left, k) - p.left;
+        const right = p.right - lerp(fromScr.right, toScr.right, k);
+        panel.style.clipPath = inset(top, right, bottom, left, lerp(fromScr.r, toScr.r, k));
+        if(x < 1) requestAnimationFrame(step); else resolve();
+      })(t0);
+    });
+    // o card pequeno reaparece por cima no fim do encolhimento, já no lugar final da tela
+    const snap = cardSnapshot(card, { left: saved.from.left, top: saved.from.top, width: cb.w, height: cb.h });
     snap.style.opacity = "0";
-    snap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: 110, easing: "ease-in", fill: "forwards" });
+    snap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: duration - 190, easing: "ease-in", fill: "forwards" });
     // Deixa a fotografia decodificada antes de trocar a cópia pelo card de verdade (evita o pisca no fim).
     const realImgs = [...card.querySelectorAll("img")];
     realImgs.forEach(img => { img.loading = "eager"; });
     const ready = Promise.all(realImgs.map(img => img.decode ? img.decode().catch(() => {}) : null));
-    anim.finished.then(() => {
+    anim.then(() => {
+      panel.style.clipPath = "";
       finish();
       // a cópia fica por cima até o card real estar pintado (2 quadros), aí some
       ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => snap.remove())));
