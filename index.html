@@ -2742,7 +2742,8 @@ Texto do parágrafo aqui.
     const voice = pickPtVoice();
     const cards = document.querySelectorAll("#sorteioResults .team-card");
     teams.forEach((team, i) => {
-      const u = new SpeechSynthesisUtterance(`Time ${i + 1}: ${joinNames(team)}.`);
+      // "time" escrito do jeito que se fala em português ("tími"); senão a voz lê como a palavra em inglês
+      const u = new SpeechSynthesisUtterance(`Tími ${i + 1}: ${joinNames(team)}.`);
       u.lang = voice ? voice.lang : "pt-BR";
       if(voice) u.voice = voice;
       u.rate = 0.95; u.pitch = 1;
