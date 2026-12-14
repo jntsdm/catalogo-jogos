@@ -1469,7 +1469,7 @@ Texto do parágrafo aqui.
     document.getElementById("roletaSection").classList.toggle("active", tab === "roleta");
     document.getElementById("tabRoleta").classList.toggle("active", tab === "roleta");
     if(typeof hideRoletaPopup === "function") hideRoletaPopup();
-    if(tab === "roleta") renderRoleta();
+    if(tab === "roleta"){ renderRoleta(); loadRoletaSpecial(); }
     if(tab === "voted"){ renderVoted(); if(VOTED.length) playSfx("trophy"); }
     if(tab === "vote") renderVote();
     if(tab === "bonus") renderBonus();
@@ -2126,6 +2126,43 @@ Texto do parágrafo aqui.
       tone(784, 0.34, 0.5, { type: "triangle", vol: 0.05 });
     }
   };
+  // ---------- SONS ESPECIAIS DA ROLETA (arquivos em sons/; 10% dos giros) ----------
+  // Em 10% dos giros, no lugar do "tec-tec" toca sons/roleta-giro.mp3 (6 s, do tamanho do giro)
+  // e no lugar da fanfarra toca sons/roleta-resultado.mp3 inteiro (~14 s).
+  let roletaSpecialChance = 0.10;
+  const ROLETA_SPECIAL_FILES = { spin: "sons/roleta-giro.mp3", win: "sons/roleta-resultado.mp3" };
+  const roletaSpecialBuf = {};
+  let roletaSpecialLoading = null, roletaSpecialPlaying = [];
+  function rawAudioCtx(){
+    try{ if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); return audioCtx; }catch(e){ return null; }
+  }
+  // Carrega e decodifica os dois arquivos uma vez (ao abrir a aba Roleta), para tocarem na hora certa.
+  function loadRoletaSpecial(){
+    if(roletaSpecialLoading) return roletaSpecialLoading;
+    const c = rawAudioCtx(); if(!c) return Promise.resolve();
+    roletaSpecialLoading = Promise.all(Object.entries(ROLETA_SPECIAL_FILES).map(([k, url]) =>
+      fetch(url).then(r => { if(!r.ok) throw new Error(url); return r.arrayBuffer(); })
+        .then(b => new Promise((ok, fail) => c.decodeAudioData(b, ok, fail)))
+        .then(buf => { roletaSpecialBuf[k] = buf; })
+    )).catch(() => { roletaSpecialLoading = null; });
+    return roletaSpecialLoading;
+  }
+  function playRoletaSpecial(name){
+    const c = audio(), buf = roletaSpecialBuf[name];
+    if(!c || !buf) return false;
+    const src = c.createBufferSource(); src.buffer = buf;
+    const g = c.createGain(); g.gain.value = 0.9;
+    src.connect(g).connect(c.destination);
+    src.start();
+    roletaSpecialPlaying.push(src);
+    src.onended = () => { roletaSpecialPlaying = roletaSpecialPlaying.filter(s => s !== src); };
+    return true;
+  }
+  function stopRoletaSpecial(){
+    roletaSpecialPlaying.forEach(s => { try{ s.stop(); }catch(e){} });
+    roletaSpecialPlaying = [];
+  }
+
   function playSfx(name, ...args){ try{ if(soundOn && SFX[name]) SFX[name](...args); }catch(e){} }
 
   function updateSoundToggle(){
@@ -2136,6 +2173,7 @@ Texto do parágrafo aqui.
   }
   function toggleSound(){
     soundOn = !soundOn;
+    if(!soundOn) stopRoletaSpecial();
     try{ localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); }catch(e){}
     updateSoundToggle();
     playSfx("pick");
@@ -2533,6 +2571,9 @@ Texto do parágrafo aqui.
     const to = from + (5 + Math.floor(roletaRandom(3))) * TAU + delta;
     const duration = 6000;
     roletaState.spinning = true;
+    stopRoletaSpecial(); // se o áudio especial do giro anterior ainda estiver tocando, para
+    const special = soundOn && roletaSpecialBuf.spin && roletaSpecialBuf.win && Math.random() < roletaSpecialChance;
+    if(special) playRoletaSpecial("spin");
     document.querySelector(".roleta-stage").classList.add("spinning");
     document.getElementById("roletaResult").classList.remove("show");
     document.getElementById("roletaSpinBtn").disabled = true;
@@ -2546,7 +2587,7 @@ Texto do parágrafo aqui.
       roletaState.rotation = from + (to - from) * ease(x);
       drawRoleta(roletaState.rotation);
       const s = sliceAtPointer(roletaState.rotation);
-      if(s !== lastSlice && now - lastTick > 45){ playSfx("tick"); lastTick = now; } // limite p/ não virar chiado com muitos jogos
+      if(!special && s !== lastSlice && now - lastTick > 45){ playSfx("tick"); lastTick = now; } // limite p/ não virar chiado com muitos jogos
       lastSlice = s;
       if(x < 1){ requestAnimationFrame(frame); return; }
       roletaState.spinning = false;
@@ -2554,7 +2595,7 @@ Texto do parágrafo aqui.
       document.querySelector(".roleta-stage").classList.remove("spinning");
       rainbowBurst();
       showRoletaPopup(pool[winner]);
-      playSfx("win");
+      if(special) playRoletaSpecial("win"); else playSfx("win");
       renderRoleta();
     }
     requestAnimationFrame(frame);
