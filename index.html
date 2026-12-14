@@ -311,6 +311,15 @@
     border-top:26px solid var(--ink);
     filter:drop-shadow(0 2px 0 rgba(0,0,0,0.2));
   }
+  .roleta-stage::before{content:""; position:absolute; inset:-14px; border-radius:50%; z-index:-1; display:none;
+    background:conic-gradient(#ff3b3b,#ff9a1f,#ffe81f,#3bd16f,#2fa3ff,#8a4dff,#ff3b3b); filter:blur(14px); opacity:.45;
+    animation:halo-spin 6s linear infinite; will-change:transform;}
+  html[data-palette="rainbow"] .roleta-stage{isolation:isolate;}
+  html[data-palette="rainbow"] .roleta-stage::before{display:block;}
+  html[data-palette="rainbow"] .roleta-stage.spinning::before{opacity:.95; animation-duration:.7s; transition:opacity .3s;}
+  html[data-palette="rainbow"] .roleta-pointer{border-top-color:#ff3b3b; filter:drop-shadow(0 0 6px rgba(255,255,255,.7));}
+  @keyframes halo-spin{to{transform:rotate(360deg);}}
+  .rainbow-confetti{position:fixed; z-index:400; width:10px; height:14px; border-radius:2px; pointer-events:none;}
   .roleta-note{font-size:12.5px; color:var(--ink-soft); margin:14px 0 0;}
   .roleta-wrap .btn{margin-top:22px; font-size:15px; padding:13px 26px;}
   .roleta-wrap .btn:disabled{opacity:.5; cursor:not-allowed;}
@@ -2435,6 +2444,7 @@ Texto do parágrafo aqui.
       return;
     }
     const a = Math.PI*2 / n;
+    const rainbow = document.documentElement.dataset.palette === "rainbow";
     const fs = Math.min(26, 0.7 * a * (R*0.66));
     const showText = fs >= 17;
     let prev = -1;
@@ -2445,7 +2455,8 @@ Texto do parágrafo aqui.
       prev = ci;
       const start = -Math.PI/2 + rot + i*a;
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, start, start + a); ctx.closePath();
-      ctx.fillStyle = col(ROLETA_COLORS[ci]); ctx.fill();
+      // no tema arco-íris as fatias percorrem o arco-íris inteiro em volta da roleta
+      ctx.fillStyle = rainbow ? `hsl(${Math.round(i * 360 / n)}, 88%, 56%)` : col(ROLETA_COLORS[ci]); ctx.fill();
       ctx.lineWidth = n > 60 ? 1 : 3; ctx.strokeStyle = col("--paper"); ctx.stroke();
       if(showText){
         ctx.save();
@@ -2460,11 +2471,16 @@ Texto do parágrafo aqui.
         ctx.restore();
       }
     });
+    let ring = col("--ink");
+    if(rainbow && ctx.createConicGradient){
+      ring = ctx.createConicGradient(-rot, cx, cy); // a borda de arco-íris gira junto com a roleta
+      ["#ff3b3b","#ff9a1f","#ffe81f","#3bd16f","#2fa3ff","#8a4dff","#ff3b3b"].forEach((c, k, arr) => ring.addColorStop(k / (arr.length - 1), c));
+    }
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2);
-    ctx.lineWidth = 8; ctx.strokeStyle = col("--ink"); ctx.stroke();
+    ctx.lineWidth = 8; ctx.strokeStyle = ring; ctx.stroke();
     ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI*2);
     ctx.fillStyle = col("--paper"); ctx.fill();
-    ctx.lineWidth = 6; ctx.strokeStyle = col("--ink"); ctx.stroke();
+    ctx.lineWidth = 6; ctx.strokeStyle = ring; ctx.stroke();
   }
 
   function roletaRandom(max){
@@ -2473,6 +2489,27 @@ Texto do parágrafo aqui.
       return buf[0] / 4294967296 * max;
     }
     return Math.random() * max;
+  }
+
+  // Tema arco-íris: explosão de confete colorido saindo do centro da roleta quando ela para.
+  function rainbowBurst(){
+    if(document.documentElement.dataset.palette !== "rainbow" || prefersReducedMotion()) return;
+    const r = document.querySelector(".roleta-stage").getBoundingClientRect();
+    const colors = ["#ff3b3b","#ff9a1f","#ffe81f","#3bd16f","#2fa3ff","#8a4dff"];
+    for(let k = 0; k < 42; k++){
+      const s = document.createElement("span");
+      s.className = "rainbow-confetti";
+      s.style.background = colors[k % colors.length];
+      s.style.left = (r.left + r.width / 2) + "px"; s.style.top = (r.top + r.height / 2) + "px";
+      document.body.appendChild(s); // por cima de tudo, inclusive do aviso do jogo sorteado
+      const ang = Math.random() * Math.PI * 2, dist = 140 + Math.random() * 120;
+      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
+      s.animate([
+        { transform: "translate(-50%,-50%) translate(0,0) rotate(0deg) scale(1)", opacity: 1 },
+        { transform: `translate(-50%,-50%) translate(${dx}px,${dy + 60}px) rotate(${Math.random() * 720 - 360}deg) scale(.6)`, opacity: 0 }
+      ], { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.15,.7,.3,1)", fill: "forwards" })
+        .finished.then(() => s.remove(), () => s.remove());
+    }
   }
 
   function spinRoleta(){
@@ -2489,6 +2526,7 @@ Texto do parágrafo aqui.
     const to = from + (5 + Math.floor(roletaRandom(3))) * TAU + delta;
     const duration = 6000;
     roletaState.spinning = true;
+    document.querySelector(".roleta-stage").classList.add("spinning");
     document.getElementById("roletaResult").classList.remove("show");
     document.getElementById("roletaSpinBtn").disabled = true;
     document.querySelectorAll(".roleta-chip").forEach(b => b.disabled = true);
@@ -2506,6 +2544,8 @@ Texto do parágrafo aqui.
       if(x < 1){ requestAnimationFrame(frame); return; }
       roletaState.spinning = false;
       showRoletaResult(pool[winner]);
+      document.querySelector(".roleta-stage").classList.remove("spinning");
+      rainbowBurst();
       showRoletaPopup(pool[winner]);
       playSfx("win");
       renderRoleta();
