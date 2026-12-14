@@ -72,7 +72,15 @@
   .rainbow-trail i + i{-webkit-mask-image:repeating-linear-gradient(90deg,transparent 0 28px,#000 28px 56px); mask-image:repeating-linear-gradient(90deg,transparent 0 28px,#000 28px 56px); animation-delay:-.18s;}
   html[data-palette="rainbow"] header h1{background:var(--rainbow); background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:rainbow-slide 3s linear infinite;}
   html[data-palette="rainbow"] .tab-btn.active{background:var(--rainbow); background-size:200% auto; color:#1d1a2e; animation:rainbow-slide 3s linear infinite;}
+  /* botões "cheios" (escuros) viram o mesmo degradê animado da aba ativa; o vermelho de "Zerar" continua vermelho */
+  html[data-palette="rainbow"] .btn:not(.ghost):not(.danger),
+  html[data-palette="rainbow"] .filter-chip.active,
+  html[data-palette="rainbow"] .roleta-chip.active,
+  html[data-palette="rainbow"] .team-size-btn.active{background:var(--rainbow); background-size:200% auto; border-color:transparent; color:#1d1a2e; animation:rainbow-slide 3s linear infinite;}
+  html[data-palette="rainbow"] .voted-title{background:var(--rainbow); background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:rainbow-slide 3s linear infinite; font-weight:600;}
   html[data-palette="rainbow"] .card,
+  html[data-palette="rainbow"] .wish-card,
+  html[data-palette="rainbow"] .voted-card,
   html[data-palette="rainbow"] .rules{border-color:transparent; border-width:2px; background:linear-gradient(var(--paper-2),var(--paper-2)) padding-box, var(--rainbow) border-box;}
   html[data-palette="rainbow"] .theme-toggle,
   html[data-palette="rainbow"] .sound-toggle{border-color:transparent; border-width:2px; background:linear-gradient(var(--paper),var(--paper)) padding-box, var(--rainbow) border-box;}
@@ -787,7 +795,7 @@
   <!-- LISTA DE DESEJOS -->
   <div class="section" id="votedSection">
     <div class="toolbar">
-      <span class="sort-label" style="margin:0;">🏆 Jogos escolhidos na última votação do grupo</span>
+      <span class="sort-label" style="margin:0;">🏆 <span class="voted-title">Jogos escolhidos na última votação do grupo</span></span>
       <button class="btn" onclick="openVotedModal()" data-editor-only="">Selecionar votados</button>
     </div>
 
