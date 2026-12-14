@@ -2202,17 +2202,43 @@ Texto do parágrafo aqui.
   // no Catálogo abre as regras; nos Desejos e no Bombônus rola até o item e destaca.
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let voiceRec = null, voiceOn = false;
-  const NUM_WORDS = { um:"1", uma:"1", dois:"2", duas:"2", tres:"3", quatro:"4", cinco:"5", seis:"6", sete:"7", oito:"8", nove:"9", dez:"10" };
+  const NUM_WORDS = { um:"1", uma:"1", dois:"2", duas:"2", tres:"3", quatro:"4", cinco:"5", seis:"6", sete:"7", oito:"8", nove:"9", dez:"10",
+    one:"1", two:"2", three:"3", five:"5", six:"6", seven:"7", eight:"8", nine:"9", ten:"10" };
   function normVoice(s){
     return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
       .replace(/&/g, " e ").replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(Boolean)
       .map(w => NUM_WORDS[w] || w).join(" ");
   }
+  // "Chave de som": aproxima a escrita em inglês e o jeito que o reconhecedor em pt-BR escreve o que ouviu
+  // (ex.: "trial by trolley" ≈ "traiou bai troli", "liar's uno" ≈ "laias uno", "hitster" ≈ "ritster").
+  function phonKey(s){
+    return normVoice(s).split(" ").map(w => {
+      if(/^\d+$/.test(w)) return w;
+      w = w.replace(/^h/, "r")                       // h inicial do inglês soa como r ("hitster" → "ritster")
+        .replace(/ph/g, "f").replace(/th/g, "t").replace(/sh|ch/g, "x").replace(/lh/g, "l").replace(/nh/g, "n")
+        .replace(/ck/g, "k").replace(/qu/g, "k").replace(/c(?=[ei])/g, "s").replace(/c/g, "k").replace(/g(?=[ei])/g, "j")
+        .replace(/w/g, "u").replace(/y/g, "i").replace(/z/g, "s").replace(/h/g, "")
+        .replace(/r(?=s?$)/, "")                        // r/rs final quase não se ouve ("liars" ~ "laias")
+        .replace(/[ei]/g, "i").replace(/[ou]/g, "u")    // e/i e o/u se confundem entre inglês e português
+        .replace(/(.)\1+/g, "$1");                     // letras repetidas
+      return w;
+    }).join(" ");
+  }
+  // "Esqueleto" só com consoantes (surdas e sonoras juntas: d=t, b=p, g=k, v=f): pega casos em que as vogais
+  // saem bem diferentes ("traio bai troli" ~ "trial by trolley", "de maind" ~ "the mind", "laires" ~ "liars").
+  function skelKey(s){
+    return normVoice(s).split(" ").map(w => /^\d+$/.test(w) ? w : w.replace(/^h/, "r")
+      .replace(/ph/g, "f").replace(/th/g, "t").replace(/sh|ch/g, "x").replace(/lh/g, "l").replace(/nh/g, "n")
+      .replace(/ck/g, "k").replace(/qu/g, "k").replace(/c(?=[ei])/g, "s").replace(/c/g, "k").replace(/g(?=[ei])/g, "j")
+      .replace(/h/g, "").replace(/d/g, "t").replace(/b/g, "p").replace(/g/g, "k").replace(/v/g, "f").replace(/z/g, "s").replace(/j/g, "x")
+      .replace(/[aeiouwy]/g, "")).join("").replace(/(.)\1+/g, "$1");
+  }
   function bigrams(s){ const t = s.replace(/ /g, ""); const out = []; for(let i = 0; i < t.length - 1; i++) out.push(t.slice(i, i + 2)); return out; }
   function similarity(a, b){
     if(!a || !b) return 0;
     if(a === b) return 1;
-    if(b.startsWith(a + " ") || a.startsWith(b + " ")) return 0.92; // "ticket" ~ "ticket to ride"
+    if(b.startsWith(a + " ")) return 0.92;                       // "ticket" ~ "ticket to ride"
+    if(a.length >= 6 && (" " + b + " ").includes(" " + a + " ")) return 0.9; // "four souls" dentro do nome completo
     const A = bigrams(a), B = bigrams(b); if(!A.length || !B.length) return 0;
     const m = new Map(); B.forEach(x => m.set(x, (m.get(x) || 0) + 1));
     let hit = 0; A.forEach(x => { const c = m.get(x); if(c){ hit++; m.set(x, c - 1); } });
@@ -2224,14 +2250,28 @@ Texto do parágrafo aqui.
     const short = normVoice(String(name).split(/\s+[—–-]\s+/)[0].replace(/\(.*?\)/g, ""));
     return [...new Set([short, full])];
   }
-  function findByVoice(spoken, list){
-    const q = normVoice(spoken);
+  // nota do quanto o que foi dito parece com o nome: pela escrita ou pelo som (o que for maior)
+  function voiceScore(spoken, item){
+    const q = normVoice(spoken), qp = phonKey(spoken);
+    let best = 0;
+    nameKeys(item.name).forEach(k => {
+      best = Math.max(best, similarity(q, k), 0.97 * similarity(qp, phonKey(k)));
+      const qs = skelKey(spoken), ks = skelKey(k);
+      if(qs.length >= 3 && ks.length >= 3){
+        const sk = similarity(qs, ks);
+        if(sk >= 0.7) best = Math.max(best, 0.85 * sk); // só conta quando o esqueleto bate bem (evita falsos acertos)
+      }
+    });
+    return best;
+  }
+  function bestVoiceMatch(spoken, list){
     let best = null, bestScore = 0;
-    list.forEach(item => nameKeys(item.name).forEach(k => {
-      const s = similarity(q, k);
-      if(s > bestScore){ bestScore = s; best = item; }
-    }));
-    return bestScore >= 0.55 ? best : null;
+    list.forEach(item => { const s = voiceScore(spoken, item); if(s > bestScore){ bestScore = s; best = item; } });
+    return { item: best, score: bestScore };
+  }
+  function findByVoice(spoken, list){
+    const r = bestVoiceMatch(spoken, list);
+    return r.score >= 0.55 ? r.item : null;
   }
   function voiceToast(msg){
     let el = document.getElementById("voiceToast");
@@ -2280,11 +2320,21 @@ Texto do parágrafo aqui.
     if(card) card.scrollIntoView({ behavior: "instant", block: "center" });
     toggleRules(game.id);
   }
-  function handleVoiceText(text){
-    if("speechSynthesis" in window && speechSynthesis.speaking) return; // não ouvir a própria voz do Sorteador
-    const m = normVoice(text).match(/(?:^| )(?:abrir|abre|abri|abra)\s+(.+)$/);
-    if(m) runVoiceCommand(m[1]);
+  function voiceCommandPart(text){
+    const m = normVoice(text).match(/(?:^| )(?:abrir|abre|abri|abra|open)\s+(.+)$/);
+    return m ? m[1] : null;
   }
+  // O reconhecedor devolve até 3 "palpites" do que ouviu; testa todos e fica com o que mais parece um jogo.
+  function handleVoiceAlternatives(texts){
+    if("speechSynthesis" in window && speechSynthesis.speaking) return; // não ouvir a própria voz do Sorteador
+    const cmds = texts.map(voiceCommandPart).filter(Boolean);
+    if(!cmds.length) return;
+    const list = currentTab() === "wish" ? WISHLIST : GAMES;
+    let pick = cmds[0], top = -1;
+    cmds.forEach(c => { const s = bestVoiceMatch(c, list).score; if(s > top){ top = s; pick = c; } });
+    runVoiceCommand(pick);
+  }
+  function handleVoiceText(text){ handleVoiceAlternatives([text]); }
   function setVoiceUi(){
     document.querySelectorAll(".mic-btn").forEach(b => {
       b.classList.toggle("on", voiceOn);
@@ -2297,14 +2347,12 @@ Texto do parágrafo aqui.
     voiceRec.lang = "pt-BR";
     voiceRec.continuous = true;
     voiceRec.interimResults = false;
-    voiceRec.maxAlternatives = 3;
+    voiceRec.maxAlternatives = 5;
     voiceRec.onresult = e => {
       for(let i = e.resultIndex; i < e.results.length; i++){
         const r = e.results[i];
         if(!r.isFinal) continue;
-        // usa a primeira alternativa que tenha o comando "abrir"
-        const alt = [...r].map(a => a.transcript).find(t => /\b(abrir|abre|abri|abra)\b/i.test(t)) || r[0].transcript;
-        handleVoiceText(alt);
+        handleVoiceAlternatives([...r].map(a => a.transcript));
       }
     };
     voiceRec.onerror = e => {
