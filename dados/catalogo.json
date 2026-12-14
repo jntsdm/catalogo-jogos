@@ -1445,6 +1445,12 @@
       "letra": 10,
       "arquivo": "sons/secreto-crimson-10-b9410f21.mp3",
       "nome": "Ja acabou jessica"
+    },
+    {
+      "tema": "indigo",
+      "letra": 8,
+      "arquivo": "sons/secreto-indigo-8-56b2bc80.mp3",
+      "nome": "Que deselegante"
     }
   ]
 }
