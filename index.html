@@ -509,6 +509,7 @@
   .rules-foot{display:flex; justify-content:center; margin-top:24px; padding-top:16px; border-top:1px dashed var(--rule);}
   .grid > .rules{grid-column:1 / -1; margin-top:0; scroll-margin-top:12px;}
   .card{scroll-margin-top:12px;}
+  #grid .card.is-expanded{display:none;}
   /* animação do card se expandindo nas regras (e o contrário ao fechar) */
   .morph-ghost{position:fixed; z-index:35; box-sizing:border-box; background:var(--paper-2); border:1.5px solid var(--ink); border-radius:16px; overflow:hidden; box-shadow:4px 4px 0 rgba(var(--shade),0.18); pointer-events:none;}
   .morph-ghost .card{position:absolute; top:-1.5px; left:-1.5px; margin:0; box-sizing:border-box; box-shadow:none; transform:none; transition:none;}
@@ -1242,6 +1243,7 @@ Texto do parágrafo aqui.
   function hideOpenRules(){
     const detail = document.getElementById("detail");
     document.querySelectorAll(".rules.open").forEach(p => { p.classList.remove("open"); detail.appendChild(p); });
+    document.querySelectorAll("#grid .card.is-expanded").forEach(c => c.classList.remove("is-expanded"));
   }
   const prefersReducedMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   // "Fantasma" com a cara do card que viaja/estica entre o card e o painel de regras.
@@ -1250,8 +1252,10 @@ Texto do parágrafo aqui.
     ghost.className = "morph-ghost";
     const clone = card.cloneNode(true);
     clone.removeAttribute("data-target"); clone.removeAttribute("tabindex"); clone.removeAttribute("role");
-    clone.style.width = card.offsetWidth + "px";
-    clone.style.height = card.offsetHeight + "px";
+    const cardBox = mode === "open" ? from : to; // (ao abrir o card já está escondido: usa a medida tirada antes)
+    clone.classList.remove("is-expanded");
+    clone.style.width = cardBox.width + "px";
+    clone.style.height = cardBox.height + "px";
     clone.style.visibility = "visible";
     ghost.appendChild(clone);
     document.body.appendChild(ghost);
@@ -1276,23 +1280,23 @@ Texto do parágrafo aqui.
     hideOpenRules();
     const card = document.querySelector(`.card[data-target="${CSS.escape(id)}"]`);
     if(card && card.style.display !== "none"){
-      // último card visível da mesma linha do card tocado
-      let last = card;
-      for(let el = card.nextElementSibling; el; el = el.nextElementSibling){
+      // O card "vira" as regras: o painel ocupa a linha do card (os outros jogos da linha descem
+      // para baixo dele) e o card pequeno some enquanto as regras estão abertas.
+      let first = card;
+      for(let el = card.previousElementSibling; el; el = el.previousElementSibling){
         if(!el.classList.contains("card") || el.style.display === "none") continue;
         if(el.offsetTop !== card.offsetTop) break;
-        last = el;
-      }
-      if(prefersReducedMotion() || !card.animate){
-        last.after(panel);
-        panel.classList.add("open");
-        card.scrollIntoView({behavior:"smooth", block:"start"});
-        return;
+        first = el;
       }
       const from = card.getBoundingClientRect();      // onde o card estava na tela
-      last.after(panel);
+      first.before(panel);
+      card.classList.add("is-expanded");
       panel.classList.add("open");
-      card.scrollIntoView({behavior:"instant", block:"start"});
+      if(prefersReducedMotion() || !card.animate){
+        panel.scrollIntoView({behavior:"smooth", block:"start"});
+        return;
+      }
+      panel.scrollIntoView({behavior:"instant", block:"start"});
       const to = visibleRect(panel, from.height);      // onde as regras aparecem
       panel.style.visibility = "hidden"; // (visibility, não opacity: a animação CSS "reveal" passaria por cima)
       morphCard(card, from, to, "open").then(() => {
@@ -1309,7 +1313,7 @@ Texto do parágrafo aqui.
     const panel = document.getElementById(id);
     const inGrid = panel && panel.parentElement && panel.parentElement.id === "grid";
     const card = document.querySelector(`.card[data-target="${CSS.escape(id)}"]`);
-    const before = inGrid && card ? card.getBoundingClientRect().top : null;
+    const before = inGrid && card ? panel.getBoundingClientRect().top : null; // o card volta para onde o painel começa
     const from = inGrid && card ? visibleRect(panel, card.offsetHeight) : null;
     hideOpenRules();
     if(before === null) return;
