@@ -2504,6 +2504,8 @@ Texto do parágrafo aqui.
   function voteProblem(){
     if(!document.getElementById("voteName").value.trim()) return "Informe seu nome para enviar o voto.";
     if(!validMyVotes().length) return "Escolha pelo menos um jogo.";
+    const used = votePointsUsed();
+    if(used > VOTE_BUDGET) return "Seu voto tem " + used + " pontos, acima do limite de " + VOTE_BUDGET + ". Remova algum jogo.";
     return "";
   }
 
