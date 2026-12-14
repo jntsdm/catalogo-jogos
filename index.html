@@ -1182,7 +1182,7 @@ Texto do parágrafo aqui.
           </div>
         </div>
         <div class="rules-body">${mdToHtml(game.rules)}</div>
-        <div class="rules-foot"><button class="btn ghost small" onclick="closeRules('${game.id}')">fechar ✕</button></div>
+        <div class="rules-foot"><button class="btn ghost small" onclick="closeRules('${game.id}', 'fade')">fechar ✕</button></div>
       `;
       detail.appendChild(panel);
     });
@@ -1300,7 +1300,6 @@ Texto do parágrafo aqui.
       return;
     }
     panel.scrollIntoView({behavior:"instant", block:"start"});
-    panel._openedScrollY = window.scrollY; // para saber, ao fechar, se a pessoa rolou dentro das regras
     const pr = panel.getBoundingClientRect();
     const box = { x: from.left - pr.left, y: from.top - pr.top, w: from.width, h: from.height };
     panel._cardBox = { x: box.x, w: box.w, h: box.h };
@@ -1316,7 +1315,8 @@ Texto do parágrafo aqui.
       .finished.then(() => snap.remove(), () => snap.remove());
   }
 
-  function closeRules(id){
+  // mode: "fade" (botão fechar do fim das regras) ou padrão = encolher de volta ao card (botão de cima / tocar no card)
+  function closeRules(id, mode){
     const panel = document.getElementById(id);
     if(!panel || panel._closing) return;
     const inGrid = panel.parentElement && panel.parentElement.id === "grid";
@@ -1343,9 +1343,8 @@ Texto do parágrafo aqui.
     const startY = window.scrollY;
     const dist = saved.scrollY - startY;
     const scrolling = Math.abs(dist) >= 4;
-    const userScrolled = Math.abs(window.scrollY - (panel._openedScrollY ?? window.scrollY)) >= 4;
-    if(userScrolled){
-      // A pessoa rolou dentro das regras (ex.: fechou pelo botão do fim): em vez de encolher e rolar,
+    if(mode === "fade"){
+      // Botão "fechar" do fim das regras: em vez de encolher e rolar,
       // as regras somem rápido, a lista volta para a posição de antes por trás do fade e o card pequeno aparece.
       const imgs = [...card.querySelectorAll("img")];
       imgs.forEach(img => { img.loading = "eager"; });
