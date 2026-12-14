@@ -510,9 +510,8 @@
   .grid > .rules{grid-column:1 / -1; margin-top:0; scroll-margin-top:12px;}
   .card{scroll-margin-top:12px;}
   #grid .card.is-expanded{display:none;}
-  /* animação do card se expandindo nas regras (e o contrário ao fechar) */
-  .morph-ghost{position:fixed; z-index:35; box-sizing:border-box; background:var(--paper-2); border:1.5px solid var(--ink); border-radius:16px; overflow:hidden; box-shadow:4px 4px 0 rgba(var(--shade),0.18); pointer-events:none;}
-  .morph-ghost .card{position:absolute; top:-1.5px; left:-1.5px; margin:0; box-sizing:border-box; box-shadow:none; transform:none; transition:none;}
+  /* animação card ⇄ regras: cópia do card pequeno que some/aparece por cima (só opacity) */
+  .card-snapshot{position:fixed !important; z-index:35; margin:0; box-sizing:border-box; pointer-events:none; transform:none !important; transition:none; will-change:opacity;}
   @keyframes reveal{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
   .rules-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; border-bottom:1px dashed var(--rule); padding-bottom:16px; margin-bottom:18px;}
   .rules-head h2{font-family:"Fraunces", serif; font-size:28px; margin:0 0 6px;}
@@ -1242,36 +1241,31 @@ Texto do parágrafo aqui.
   // Ao fechar, o painel só recolhe: a linha do jogo fica onde estava e os demais jogos sobem logo abaixo dela.
   function hideOpenRules(){
     const detail = document.getElementById("detail");
-    document.querySelectorAll(".rules.open").forEach(p => { p.classList.remove("open"); detail.appendChild(p); });
+    document.querySelectorAll(".rules.open").forEach(p => {
+      p.getAnimations().forEach(a => a.cancel());
+      p.style.animation = "";
+      p._closing = false;
+      p.classList.remove("open");
+      detail.appendChild(p);
+    });
     document.querySelectorAll("#grid .card.is-expanded").forEach(c => c.classList.remove("is-expanded"));
   }
   const prefersReducedMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  // "Fantasma" com a cara do card que viaja/estica entre o card e o painel de regras.
-  function morphCard(card, from, to, mode){
-    const ghost = document.createElement("div");
-    ghost.className = "morph-ghost";
-    const clone = card.cloneNode(true);
-    clone.removeAttribute("data-target"); clone.removeAttribute("tabindex"); clone.removeAttribute("role");
-    const cardBox = mode === "open" ? from : to; // (ao abrir o card já está escondido: usa a medida tirada antes)
-    clone.classList.remove("is-expanded");
-    clone.style.width = cardBox.width + "px";
-    clone.style.height = cardBox.height + "px";
-    clone.style.visibility = "visible";
-    ghost.appendChild(clone);
-    document.body.appendChild(ghost);
-    const box = r => ({ top: r.top + "px", left: r.left + "px", width: r.width + "px", height: r.height + "px" });
-    const timing = { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" };
-    const anim = ghost.animate([box(from), box(to)], timing);
-    clone.animate(mode === "open" ? [{opacity: 1}, {opacity: 0}] : [{opacity: 0}, {opacity: 1}],
-                  { ...timing, duration: 240, delay: mode === "open" ? 60 : 140 });
-    const done = () => ghost.remove();
-    return anim.finished.then(done, done);
-  }
-  function visibleRect(el, minHeight){
-    const r = el.getBoundingClientRect();
-    const top = Math.max(r.top, 0);
-    const bottom = Math.min(r.bottom, window.innerHeight);
-    return { top, left: r.left, width: r.width, height: Math.max(bottom - top, minHeight) };
+
+  // ----- Animação card ⇄ regras -----
+  // Só usa propriedades baratas (clip-path e opacity), sem mexer em layout a cada quadro: roda liso a 60 fps.
+  // Abrir: o painel já está no lugar final e é "recortado" no formato do card; o recorte cresce até a tela toda.
+  // Fechar: o recorte encolhe de volta até o tamanho e a posição do card.
+  const RULES_EASE = "cubic-bezier(.2,.85,.25,1)";
+  const inset = (top, right, bottom, left, r) => `inset(${top}px ${right}px ${bottom}px ${left}px round ${r}px)`;
+  function cardSnapshot(card, rect){
+    const s = card.cloneNode(true);
+    s.classList.remove("is-expanded");
+    s.classList.add("card-snapshot");
+    s.removeAttribute("data-target"); s.removeAttribute("tabindex"); s.removeAttribute("role");
+    Object.assign(s.style, { left: rect.left + "px", top: rect.top + "px", width: rect.width + "px", height: rect.height + "px" });
+    document.body.appendChild(s);
+    return s;
   }
 
   function toggleRules(id){
@@ -1279,52 +1273,79 @@ Texto do parágrafo aqui.
     if(panel.classList.contains("open")){ closeRules(id); return; }
     hideOpenRules();
     const card = document.querySelector(`.card[data-target="${CSS.escape(id)}"]`);
-    if(card && card.style.display !== "none"){
-      // O card "vira" as regras: o painel ocupa a linha do card (os outros jogos da linha descem
-      // para baixo dele) e o card pequeno some enquanto as regras estão abertas.
-      let first = card;
-      for(let el = card.previousElementSibling; el; el = el.previousElementSibling){
-        if(!el.classList.contains("card") || el.style.display === "none") continue;
-        if(el.offsetTop !== card.offsetTop) break;
-        first = el;
-      }
-      const from = card.getBoundingClientRect();      // onde o card estava na tela
-      first.before(panel);
-      card.classList.add("is-expanded");
-      panel.classList.add("open");
-      if(prefersReducedMotion() || !card.animate){
-        panel.scrollIntoView({behavior:"smooth", block:"start"});
-        return;
-      }
-      panel.scrollIntoView({behavior:"instant", block:"start"});
-      const to = visibleRect(panel, from.height);      // onde as regras aparecem
-      panel.style.visibility = "hidden"; // (visibility, não opacity: a animação CSS "reveal" passaria por cima)
-      morphCard(card, from, to, "open").then(() => {
-        panel.style.visibility = "";
-        panel.animate([{opacity: 0}, {opacity: 1}], {duration: 160, easing: "ease-out"});
-      });
-    } else {
+    if(!card || card.style.display === "none"){
       // jogo escondido pela busca/filtro: mostra no fim, como antes
       panel.classList.add("open");
       panel.scrollIntoView({behavior:"smooth", block:"start"});
+      return;
     }
+    // O card "vira" as regras: o painel ocupa a linha do card (os outros jogos da linha descem
+    // para baixo dele) e o card pequeno some enquanto as regras estão abertas.
+    let first = card;
+    for(let el = card.previousElementSibling; el; el = el.previousElementSibling){
+      if(!el.classList.contains("card") || el.style.display === "none") continue;
+      if(el.offsetTop !== card.offsetTop) break;
+      first = el;
+    }
+    const from = card.getBoundingClientRect(); // onde o card estava na tela
+    first.before(panel);
+    card.classList.add("is-expanded");
+    panel.classList.add("open");
+    if(prefersReducedMotion() || !panel.animate){
+      panel.scrollIntoView({behavior:"smooth", block:"start"});
+      return;
+    }
+    panel.scrollIntoView({behavior:"instant", block:"start"});
+    const pr = panel.getBoundingClientRect();
+    const box = { x: from.left - pr.left, y: from.top - pr.top, w: from.width, h: from.height };
+    panel._cardBox = { x: box.x, w: box.w, h: box.h };
+    const visH = Math.min(pr.height, window.innerHeight - pr.top);
+    panel.style.animation = "none"; // desliga o "reveal" do CSS, que brigaria com este
+    panel.animate([
+      { clipPath: inset(box.y, pr.width - box.x - box.w, pr.height - box.y - box.h, box.x, 14) },
+      { clipPath: inset(0, 0, Math.max(pr.height - visH, 0), 0, 16) }
+    ], { duration: 340, easing: RULES_EASE });
+    // a "foto" do card pequeno se desfaz por cima enquanto o painel cresce
+    const snap = cardSnapshot(card, from);
+    snap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: "ease-out", fill: "forwards" })
+      .finished.then(() => snap.remove(), () => snap.remove());
   }
+
   function closeRules(id){
     const panel = document.getElementById(id);
-    const inGrid = panel && panel.parentElement && panel.parentElement.id === "grid";
+    if(!panel || panel._closing) return;
+    const inGrid = panel.parentElement && panel.parentElement.id === "grid";
     const card = document.querySelector(`.card[data-target="${CSS.escape(id)}"]`);
-    const before = inGrid && card ? panel.getBoundingClientRect().top : null; // o card volta para onde o painel começa
-    const from = inGrid && card ? visibleRect(panel, card.offsetHeight) : null;
-    hideOpenRules();
-    if(before === null) return;
-    // Mantém a linha do jogo onde estava; se a pessoa tinha rolado para dentro das regras
-    // (ex.: fechou pelo botão do fim), traz a linha de volta para o topo da tela.
-    const target = before < 0 ? 12 : before;
-    window.scrollBy({top: card.getBoundingClientRect().top - target, behavior: "instant"});
-    if(prefersReducedMotion() || !card.animate) return;
-    // animação reversa: as regras encolhem de volta para o card
-    morphCard(card, from, card.getBoundingClientRect(), "close").then(() => { card.style.visibility = ""; });
-    card.style.visibility = "hidden";
+    if(!inGrid || !card){ hideOpenRules(); return; }
+
+    const finish = () => {
+      const before = panel.getBoundingClientRect().top; // o card volta para onde o painel começa
+      hideOpenRules();
+      // Mantém a linha do jogo onde estava; se a pessoa tinha rolado para dentro das regras
+      // (ex.: fechou pelo botão do fim), traz a linha de volta para o topo da tela.
+      const target = before < 0 ? 12 : before;
+      window.scrollBy({top: card.getBoundingClientRect().top - target, behavior: "instant"});
+    };
+    const cb = panel._cardBox;
+    if(prefersReducedMotion() || !panel.animate || !cb){ finish(); return; }
+
+    panel._closing = true;
+    const pr = panel.getBoundingClientRect();
+    const visTop = Math.max(0, -pr.top);
+    const visBottom = Math.min(pr.height, window.innerHeight - pr.top);
+    const targetY = pr.top >= 0 ? 0 : -pr.top + 12; // onde o card vai reaparecer, nas coordenadas do painel
+    const anim = panel.animate([
+      { clipPath: inset(visTop, 0, Math.max(pr.height - visBottom, 0), 0, 16) },
+      { clipPath: inset(targetY, pr.width - cb.x - cb.w, pr.height - targetY - cb.h, cb.x, 14) }
+    ], { duration: 300, easing: RULES_EASE, fill: "forwards" });
+    // o card pequeno reaparece por cima no fim do encolhimento
+    const snap = cardSnapshot(card, { left: pr.left + cb.x, top: pr.top + targetY, width: cb.w, height: cb.h });
+    snap.style.opacity = "0";
+    snap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: 150, easing: "ease-in", fill: "forwards" });
+    anim.finished.then(() => {
+      finish();
+      requestAnimationFrame(() => snap.remove());
+    }, () => snap.remove());
   }
 
   // ---------- TABS ----------
