@@ -1300,6 +1300,7 @@ Texto do parágrafo aqui.
       return;
     }
     panel.scrollIntoView({behavior:"instant", block:"start"});
+    panel._openedScrollY = window.scrollY; // para saber, ao fechar, se a pessoa rolou dentro das regras
     const pr = panel.getBoundingClientRect();
     const box = { x: from.left - pr.left, y: from.top - pr.top, w: from.width, h: from.height };
     panel._cardBox = { x: box.x, w: box.w, h: box.h };
@@ -1342,6 +1343,22 @@ Texto do parágrafo aqui.
     const startY = window.scrollY;
     const dist = saved.scrollY - startY;
     const scrolling = Math.abs(dist) >= 4;
+    const userScrolled = Math.abs(window.scrollY - (panel._openedScrollY ?? window.scrollY)) >= 4;
+    if(userScrolled){
+      // A pessoa rolou dentro das regras (ex.: fechou pelo botão do fim): em vez de encolher e rolar,
+      // as regras somem rápido, a lista volta para a posição de antes por trás do fade e o card pequeno aparece.
+      const imgs = [...card.querySelectorAll("img")];
+      imgs.forEach(img => { img.loading = "eager"; });
+      const ready = Promise.all(imgs.map(img => img.decode ? img.decode().catch(() => {}) : null));
+      panel.style.animation = "none";
+      panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: "ease-out", fill: "forwards" })
+        .finished.then(() => ready).then(() => {
+          finish();
+          card.animate([{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }],
+                       { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
+        });
+      return;
+    }
     const duration = scrolling ? Math.min(750, 340 + Math.abs(dist) * 0.25) : 300;
     const fromScr = { top: pr.top + visTop, bottom: pr.top + visBottom, left: pr.left, right: pr.right, r: 16 };
     const toScr = { top: saved.from.top, bottom: saved.from.top + cb.h, left: saved.from.left, right: saved.from.left + cb.w, r: 14 };
