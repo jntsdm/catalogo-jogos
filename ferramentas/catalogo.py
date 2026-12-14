@@ -88,6 +88,11 @@ def validar(cat):
     cfg = cat.get("config", {})
     for k in ("voteBudget", "nightPoints"):
         assert k not in cfg or (isinstance(cfg[k], int) and cfg[k] >= 1), f"config.{k} inválido"
+    for sa in cat.get("secretAudios", []):
+        assert isinstance(sa.get("letra"), int) and 1 <= sa["letra"] <= 14, f"secretAudios: letra inválida {sa}"
+        assert isinstance(sa.get("tema"), str) and sa.get("modo") in (None, "claro", "escuro"), f"secretAudios: tema/modo inválido {sa}"
+        arq = sa.get("arquivo") or ""
+        assert arq.startswith("sons/") and os.path.exists(os.path.join(RAIZ, arq)), f"secretAudios: arquivo faltando {arq}"
     res = cat.get("votedResult")
     if res is not None:
         assert isinstance(res.get("ranking"), list), "votedResult.ranking inválido"

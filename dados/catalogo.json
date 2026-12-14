@@ -1414,5 +1414,17 @@
   "config": {
     "voteBudget": 8,
     "nightPoints": 8
-  }
+  },
+  "secretAudios": [
+    {
+      "tema": "rainbow",
+      "letra": 3,
+      "arquivo": "sons/secreto-rainbow-3.mp3"
+    },
+    {
+      "tema": "rainbow",
+      "letra": 13,
+      "arquivo": "sons/secreto-rainbow-13.mp3"
+    }
+  ]
 }

@@ -346,6 +346,28 @@
   .vr-voters{display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;}
   .vr-voter{font-size:12px; padding:2px 9px; border-radius:999px; background:var(--paper); border:1px solid var(--rule);}
   html[data-palette="rainbow"] .vr-row{border-color:transparent; border-left-width:1.5px; background:linear-gradient(var(--paper-2),var(--paper-2)) padding-box, var(--rainbow) border-box;}
+  .secret-head{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:28px;}
+  .secret-title{font-family:"Fraunces", serif; font-size:28px; margin:0;}
+  .secret-help{color:var(--ink-soft); font-size:14px; margin:8px 0 18px;}
+  body.is-editor .secret-form[data-editor-only]{display:block;}
+  .secret-form{background:var(--paper-2); border:1.5px solid var(--ink); border-radius:14px; padding:14px 16px; margin-bottom:18px;}
+  .secret-form h3{font-family:"IBM Plex Mono", monospace; font-size:12px; text-transform:uppercase; letter-spacing:.08em; margin:0 0 10px;}
+  .secret-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px;}
+  .secret-grid label{display:flex; flex-direction:column; gap:4px; font-family:"IBM Plex Mono", monospace; font-size:11px; color:var(--ink-soft);}
+  .secret-grid .wide{grid-column:1 / -1;}
+  .secret-grid input, .secret-grid select{font:inherit; font-size:14px; font-family:"IBM Plex Sans", system-ui, sans-serif; color:var(--ink); background:var(--field, var(--paper)); border:1.5px solid var(--ink); border-radius:10px; padding:8px 10px;}
+  .secret-form-actions{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px;}
+  .secret-form-actions .hint{font-size:12px; color:var(--ink-soft);}
+  .secret-list{display:flex; flex-direction:column; gap:10px;}
+  .sa-row{display:flex; align-items:center; gap:12px; background:var(--paper-2); border:1.5px solid var(--ink); border-radius:12px; padding:10px 12px; box-shadow:3px 3px 0 rgba(var(--shade),0.15);}
+  .sa-play{width:44px; height:44px; border-radius:50%; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font-size:18px; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center;}
+  .sa-play.playing{background:var(--ink); color:var(--paper);}
+  .sa-main{flex:1; min-width:0;}
+  .sa-name{font-weight:600; font-size:15px;}
+  .sa-word{font-family:"Fraunces", serif; font-size:17px; margin-top:2px;}
+  .sa-word b{color:var(--crimson); text-decoration:underline; text-underline-offset:3px;}
+  .sa-meta{font-family:"IBM Plex Mono", monospace; font-size:11.5px; color:var(--ink-soft); margin-top:3px;}
+  .sa-actions{display:flex; flex-direction:column; gap:6px;}
   .voted-popup{position:fixed; inset:0; z-index:60; background:rgba(15,12,30,.55); overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:18px 12px 40px; display:flex; align-items:flex-start; justify-content:center;}
   .voted-popup > .rules{display:block; width:100%; max-width:760px; margin:0; box-shadow:6px 8px 0 rgba(0,0,0,.25);}
   html.popup-open, html.popup-open body{overflow:hidden;}
@@ -1016,6 +1038,31 @@ Sávia</textarea>
     </div>
   </div>
 
+  <!-- ABA SECRETA: abre tocando G-E-L-A-D-O nas letras do título, no tema padrão -->
+  <div class="section" id="secretSection">
+    <div class="secret-head">
+      <h2 class="secret-title">🤫 Áudios secretos</h2>
+      <button class="btn ghost small" onclick="switchTab('catalog')">fechar ✕</button>
+    </div>
+    <p class="secret-help">Cada áudio toca quando alguém toca na letra do título "Coleção de Jogos" com o tema indicado ligado.</p>
+    <div class="secret-form" id="secretForm" data-editor-only="">
+      <h3 id="secretFormTitle">Novo áudio</h3>
+      <div class="secret-grid">
+        <label>Nome<input type="text" id="saNome" placeholder="opcional, ex.: risada do Kayo" autocomplete="off"></label>
+        <label>Tema<select id="saTema"></select></label>
+        <label>Claro / escuro<select id="saModo"><option value="">os dois</option><option value="claro">só claro</option><option value="escuro">só escuro</option></select></label>
+        <label>Letra<select id="saLetra"></select></label>
+        <label class="wide">Áudio (MP3)<input type="file" id="saArquivo" accept="audio/*"></label>
+      </div>
+      <div class="secret-form-actions">
+        <button class="btn small" onclick="saveSecretAudio()">Salvar áudio</button>
+        <button class="btn ghost small" id="saCancel" onclick="resetSecretForm()">cancelar</button>
+        <span class="hint" id="saHint">Depois clique em 💾 Salvar no GitHub (na aba Catálogo) para publicar.</span>
+      </div>
+    </div>
+    <div class="secret-list" id="secretList"></div>
+  </div>
+
   <div class="roleta-popup" id="roletaPopup" onclick="hideRoletaPopup()"></div>
 
   <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙</button>
@@ -1675,6 +1722,8 @@ Texto do parágrafo aqui.
     document.getElementById("tabSorteio").classList.toggle("active", tab === "sorteio");
     document.getElementById("roletaSection").classList.toggle("active", tab === "roleta");
     document.getElementById("tabRoleta").classList.toggle("active", tab === "roleta");
+    document.getElementById("secretSection").classList.toggle("active", tab === "secret");
+    if(tab !== "secret") stopSecretPreview();
     if(typeof hideRoletaPopup === "function") hideRoletaPopup();
     if(tab === "roleta"){ renderRoleta(); loadRoletaSpecial(); }
     if(tab === "voted"){ renderVoted(); if(VOTED.length) playSfx("trophy"); }
@@ -1758,6 +1807,122 @@ Texto do parágrafo aqui.
     const row = e.target.closest(".vr-row");
     if(row) openVotedPopup(row.dataset.id, row);
   });
+
+  // ---------- ABA SECRETA DOS ÁUDIOS ----------
+  const TITLE_LETTERS = [..."ColeçãodeJogos"]; // letra n = TITLE_LETTERS[n-1]
+  const TEMA_NOMES = {
+    padrao: "Padrão (sem cor)", crimson: "Vermelho", forest: "Verde", ochre: "Amarelo", indigo: "Azul",
+    "crimson-indigo": "Roxo (vermelho + azul)", "crimson-ochre": "Laranja (vermelho + amarelo)", "ochre-indigo": "Verde (amarelo + azul)",
+    "crimson-forest": "Marrom (vermelho + verde)", "forest-ochre": "Verde-limão (verde + amarelo)", "forest-indigo": "Azul-petróleo (verde + azul)",
+    rainbow: "🌈 Arco-íris"
+  };
+  let secretEditing = null, secretPreview = null;
+  function letterLabel(n){
+    // mostra a palavra com a letra destacada: "Co<b>l</b>eção"
+    const words = [["Coleção", 1], ["de", 8], ["Jogos", 10]];
+    for(const [w, start] of words){
+      if(n >= start && n < start + w.length){
+        const i = n - start;
+        return escHtml(w.slice(0, i)) + "<b>" + escHtml(w[i]) + "</b>" + escHtml(w.slice(i + 1));
+      }
+    }
+    return "?";
+  }
+  function openSecretTab(){
+    switchTab("secret");
+    try{ document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active")); }catch(e){}
+    renderSecretTab();
+    window.scrollTo({ top: document.getElementById("secretSection").getBoundingClientRect().top + window.scrollY - 12, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }
+  function stopSecretPreview(){
+    if(secretPreview){ try{ secretPreview.pause(); }catch(e){} secretPreview = null; }
+    document.querySelectorAll(".sa-play.playing").forEach(b => { b.classList.remove("playing"); b.textContent = "▶"; });
+  }
+  function renderSecretTab(){
+    const temaSel = document.getElementById("saTema"), letraSel = document.getElementById("saLetra");
+    if(!temaSel.options.length){
+      temaSel.innerHTML = Object.entries(TEMA_NOMES).map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join("");
+      letraSel.innerHTML = TITLE_LETTERS.map((ch, i) => '<option value="' + (i + 1) + '">' + (i + 1) + ' — ' + ch + ' (' + letterLabel(i + 1).replace(/<\/?b>/g, "") + ')</option>').join("");
+    }
+    const list = document.getElementById("secretList");
+    const order = Object.keys(TEMA_NOMES);
+    const items = SECRET_AUDIOS.map((s, i) => ({ s, i })).sort((a, b) => order.indexOf(a.s.tema) - order.indexOf(b.s.tema) || a.s.letra - b.s.letra);
+    list.innerHTML = items.map(({ s, i }) =>
+      '<div class="sa-row">' +
+        '<button class="sa-play" data-sa-play="' + i + '" aria-label="Tocar">▶</button>' +
+        '<div class="sa-main">' +
+          (s.nome ? '<div class="sa-name">' + escHtml(s.nome) + '</div>' : "") +
+          '<div class="sa-word">' + letterLabel(s.letra) + '</div>' +
+          '<div class="sa-meta">' + escHtml(TEMA_NOMES[s.tema] || s.tema) + ' · ' + (s.modo === "claro" ? "só claro" : s.modo === "escuro" ? "só escuro" : "claro e escuro") + ' · letra ' + s.letra + ((s.arquivo || "").startsWith("data:") ? ' · <span style="color:var(--crimson)">não salvo no GitHub</span>' : "") + '</div>' +
+        '</div>' +
+        (isEditor ? '<div class="sa-actions"><button class="btn ghost small" data-sa-edit="' + i + '">editar</button><button class="btn ghost small" data-sa-del="' + i + '">apagar</button></div>' : "") +
+      '</div>'
+    ).join("") || '<p style="color:var(--ink-soft); font-size:14px;">Nenhum áudio secreto ainda.</p>';
+  }
+  document.getElementById("secretList").addEventListener("click", e => {
+    const play = e.target.closest("[data-sa-play]"), edit = e.target.closest("[data-sa-edit]"), del = e.target.closest("[data-sa-del]");
+    if(play){
+      const s = SECRET_AUDIOS[+play.dataset.saPlay];
+      const was = play.classList.contains("playing");
+      stopSecretPreview(); stopSecretAudio();
+      if(was || !s) return;
+      try{
+        secretPreview = new Audio(s.arquivo);
+        secretPreview.onended = () => stopSecretPreview();
+        const pr = secretPreview.play(); if(pr && pr.catch) pr.catch(() => stopSecretPreview());
+        play.classList.add("playing"); play.textContent = "■";
+      }catch(err){}
+    } else if(edit){
+      const i = +edit.dataset.saEdit, s = SECRET_AUDIOS[i];
+      secretEditing = i;
+      document.getElementById("secretFormTitle").textContent = "Editar áudio";
+      document.getElementById("saNome").value = s.nome || "";
+      document.getElementById("saTema").value = s.tema;
+      document.getElementById("saModo").value = s.modo || "";
+      document.getElementById("saLetra").value = s.letra;
+      document.getElementById("saArquivo").value = "";
+      document.getElementById("saHint").textContent = "Para manter o mesmo áudio, deixe o arquivo em branco.";
+      document.getElementById("secretForm").scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if(del){
+      const i = +del.dataset.saDel, s = SECRET_AUDIOS[i];
+      if(!confirm("Apagar o áudio secreto da letra " + s.letra + " (" + (TEMA_NOMES[s.tema] || s.tema) + ")?")) return;
+      stopSecretPreview();
+      SECRET_AUDIOS.splice(i, 1);
+      if(secretEditing === i) resetSecretForm();
+      markDirty(); renderSecretTab();
+    }
+  });
+  function resetSecretForm(){
+    secretEditing = null;
+    document.getElementById("secretFormTitle").textContent = "Novo áudio";
+    ["saNome", "saArquivo"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("saModo").value = "";
+    document.getElementById("saHint").textContent = "Depois clique em 💾 Salvar no GitHub (na aba Catálogo) para publicar.";
+  }
+  function readAsDataURL(file){
+    return new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => fail(r.error); r.readAsDataURL(file); });
+  }
+  async function saveSecretAudio(){
+    const tema = document.getElementById("saTema").value;
+    const modo = document.getElementById("saModo").value;
+    const letra = +document.getElementById("saLetra").value;
+    const nome = document.getElementById("saNome").value.trim();
+    const file = document.getElementById("saArquivo").files[0];
+    const editing = secretEditing !== null ? SECRET_AUDIOS[secretEditing] : null;
+    if(!file && !editing){ alert("Escolha o arquivo de áudio."); return; }
+    if(file && file.size > 1.5 * 1024 * 1024){ alert("Esse áudio tem " + (file.size / 1048576).toFixed(1) + " MB. Use um de até 1,5 MB (ou mande pelo chat que eu comprimo)."); return; }
+    // mesma letra, mesmo tema e modos que se cruzam = conflito (só um tocaria)
+    const clash = SECRET_AUDIOS.findIndex((s, i) => i !== secretEditing && s.tema === tema && s.letra === letra && (!s.modo || !modo || s.modo === modo));
+    if(clash >= 0 && !confirm("Já existe um áudio nessa letra e tema. Substituir o antigo?")) return;
+    const arquivo = file ? await readAsDataURL(file) : editing.arquivo;
+    const item = { tema, letra, arquivo };
+    if(modo) item.modo = modo;
+    if(nome) item.nome = nome;
+    if(editing) SECRET_AUDIOS[secretEditing] = item; else SECRET_AUDIOS.push(item);
+    if(clash >= 0) SECRET_AUDIOS.splice(clash, 1);
+    resetSecretForm(); markDirty(); renderSecretTab();
+    document.getElementById("saHint").textContent = "Áudio salvo nesta página. Clique em 💾 Salvar no GitHub (na aba Catálogo) para publicar.";
+  }
 
   let votedCycleTimer = null;
   function renderVoted(){
@@ -2233,9 +2398,10 @@ Texto do parágrafo aqui.
   }
   const ghRaw = (path, ref) => gh("/contents/" + path.split("/").map(encodeURIComponent).join("/") + "?ref=" + ref, {}, "application/vnd.github.raw+json");
 
-  function catalogJson(games, wish, voted){
+  function catalogJson(games, wish, voted, secretList){
     const data = { games, wishlist: wish, voted, config: { voteBudget: VOTE_BUDGET, nightPoints: NIGHT_POINTS } };
     if(VOTED_RESULT) data.votedResult = VOTED_RESULT;
+    data.secretAudios = secretList || SECRET_AUDIOS;
     return JSON.stringify(data, null, 2) + "\n";
   }
 
@@ -2285,8 +2451,22 @@ Texto do parágrafo aqui.
       }
       for(const g of games){ await upload(g, "thumb", ""); await upload(g, "expansionThumb", "-expansao"); }
       for(const w of wish){ await upload(w, "thumb", ""); }
+      // áudios secretos novos (data:) viram arquivos em sons/
+      const secrets = SECRET_AUDIOS.map(s => ({ ...s }));
+      const uploadedAudio = new Map();
+      for(const s of secrets){
+        if(!(s.arquivo || "").startsWith("data:")) continue;
+        const v = s.arquivo, b64 = v.slice(v.indexOf(",") + 1);
+        const ext = /audio\/(mp4|x-m4a|aac)/.test(v.slice(0, 40)) ? "m4a" : /audio\/ogg/.test(v.slice(0, 40)) ? "ogg" : /audio\/(wav|x-wav)/.test(v.slice(0, 40)) ? "wav" : "mp3";
+        const name = "secreto-" + s.tema + "-" + s.letra + "-" + await shortHash(b64) + "." + ext;
+        setStatus("Enviando áudios... (" + (++uploads) + ")");
+        const blob = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: b64, encoding: "base64" }) });
+        tree.push({ path: GH_DIR + "sons/" + name, mode: "100644", type: "blob", sha: blob.sha });
+        s.arquivo = "sons/" + name;
+        uploadedAudio.set(v, s.arquivo);
+      }
 
-      const text = catalogJson(games, wish, voted);
+      const text = catalogJson(games, wish, voted, secrets);
       if(text !== remoteText) tree.push({ path: GH_DIR + DATA_FILE, mode: "100644", type: "blob", content: text });
 
       // Apaga do repositório as fotos que nenhum jogo/desejo usa mais.
@@ -2295,6 +2475,10 @@ Texto do parágrafo aqui.
       const full = await gh("/git/trees/" + baseTree + "?recursive=1");
       if(!full.truncated){
         full.tree.filter(e => e.type === "blob" && e.path.startsWith(imgDir) && !e.path.slice(imgDir.length).includes("/") && /\.jpe?g$/i.test(e.path) && !used.has(e.path))
+          .forEach(e => tree.push({ path: e.path, mode: "100644", type: "blob", sha: null }));
+        // e os áudios secretos (sons/secreto-*) que saíram da lista
+        const usedAudio = new Set(secrets.map(s => GH_DIR + s.arquivo));
+        full.tree.filter(e => e.type === "blob" && e.path.startsWith(GH_DIR + "sons/secreto-") && !usedAudio.has(e.path))
           .forEach(e => tree.push({ path: e.path, mode: "100644", type: "blob", sha: null }));
       }
 
@@ -2310,6 +2494,8 @@ Texto do parágrafo aqui.
 
       // Fotos novas viraram arquivos: a página passa a usar os caminhos (já estão no cache do navegador como data:, então nada pisca).
       GAMES.concat(WISHLIST).forEach(i => ["thumb", "expansionThumb"].forEach(k => { if(uploaded.has(i[k])) i[k] = uploaded.get(i[k]); }));
+      SECRET_AUDIOS.forEach(s => { if(uploadedAudio.has(s.arquivo)) s.arquivo = uploadedAudio.get(s.arquivo); });
+      if(document.getElementById("secretSection").classList.contains("active")) renderSecretTab();
       dataBaseline = text;
       if(editCount === startedAt){
         dirty = false;
@@ -2378,11 +2564,11 @@ Texto do parágrafo aqui.
   // letra: posição contando só as letras (C=1 o=2 l=3 e=4 ç=5 ã=6 o=7 d=8 e=9 J=10 o=11 g=12 o=13 s=14)
   // tema: "padrao" (sem cor), "crimson", "forest", "ochre", "indigo", misturas ("crimson-indigo"...) ou "rainbow"
   // modo (opcional): "claro" ou "escuro"; sem modo = os dois
-  const SECRET_AUDIOS = [
-    // { tema: "rainbow", modo: "escuro", letra: 10, arquivo: "sons/secreto-exemplo.mp3" },
-    { tema: "rainbow", letra: 3, arquivo: "sons/secreto-rainbow-3.mp3" }, // "l" de Coleção, claro e escuro
-    { tema: "rainbow", letra: 13, arquivo: "sons/secreto-rainbow-13.mp3" }, // 2º "o" de Jogos, claro e escuro
-  ];
+  // A lista fica em dados/catalogo.json ("secretAudios") e é editada na aba secreta (modo editor).
+  let SECRET_AUDIOS = [];
+  // Sequência secreta: no tema padrão, tocar G-E-L-A-D-O nas letras do título abre a aba secreta (sem nenhum efeito visual).
+  const SECRET_WORD = "gelado";
+  let secretSeq = "", secretSeqAt = 0;
   let secretAudio = null;
   (function splitTitle(){
     const h1 = document.querySelector("header h1");
@@ -2393,6 +2579,13 @@ Texto do parágrafo aqui.
       const el = e.target.closest(".t-letter"); if(!el) return;
       const root = document.documentElement;
       const tema = root.dataset.palette || "padrao", modo = root.dataset.theme === "dark" ? "escuro" : "claro";
+      if(tema === "padrao"){
+        const now = Date.now();
+        if(now - secretSeqAt > 4000) secretSeq = "";
+        secretSeqAt = now;
+        secretSeq = (secretSeq + normLetter(el.textContent)).slice(-SECRET_WORD.length);
+        if(secretSeq === SECRET_WORD){ secretSeq = ""; openSecretTab(); return; }
+      }
       const hit = SECRET_AUDIOS.find(s => s.letra === +el.dataset.n && s.tema === tema && (!s.modo || s.modo === modo));
       if(!hit || !soundOn) return;
       try{ if(secretAudio){ secretAudio.pause(); } secretAudio = new Audio(hit.arquivo); const p = secretAudio.play(); if(p && p.catch) p.catch(() => {}); }catch(err){}
@@ -2400,6 +2593,7 @@ Texto do parágrafo aqui.
       clearTimeout(el._hitT); el._hitT = setTimeout(() => el.classList.remove("t-hit"), 480);
     });
   })();
+  function normLetter(ch){ return ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
   function stopSecretAudio(){ if(secretAudio){ try{ secretAudio.pause(); }catch(e){} secretAudio = null; } }
   const PIP_ORDER = ["crimson", "forest", "ochre", "indigo"];
   let lastPip = null, lastPipAt = 0, recentPips = [];
@@ -3436,6 +3630,7 @@ Texto do parágrafo aqui.
       WISHLIST = data.wishlist || [];
       VOTED = data.voted || [];
       VOTED_RESULT = data.votedResult && Array.isArray(data.votedResult.ranking) ? data.votedResult : null;
+      SECRET_AUDIOS = Array.isArray(data.secretAudios) ? data.secretAudios : [];
       const cfg = data.config || {};
       VOTE_BUDGET = Number(cfg.voteBudget) > 0 ? Number(cfg.voteBudget) : 8;
       NIGHT_POINTS = Number(cfg.nightPoints) > 0 ? Number(cfg.nightPoints) : VOTE_BUDGET;
