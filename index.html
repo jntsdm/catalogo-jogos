@@ -3220,8 +3220,21 @@ Texto do parágrafo aqui.
   function hideRoletaPopup(){
     clearTimeout(roletaPopupTimer);
     const pop = document.getElementById("roletaPopup");
+    const wasShown = pop.classList.contains("show");
     pop.classList.remove("show");
     pop.innerHTML = "";
+    // quando o aviso do sorteio some, desce a tela até o cartão "Sorteado" (se ainda estiver na Roleta)
+    if(wasShown) setTimeout(scrollToRoletaResult, 120);
+  }
+  function scrollToRoletaResult(){
+    if(!document.getElementById("roletaSection").classList.contains("active")) return;
+    const box = document.getElementById("roletaResult");
+    if(!box || !box.classList.contains("show")) return;
+    const r = box.getBoundingClientRect(), vh = window.innerHeight;
+    // cartão inteiro na tela, com uma folga embaixo (botão "Girar a roleta" logo acima); se não couber, mostra o topo
+    let target = r.height + vh * 0.12 > vh ? window.scrollY + r.top - 16 : window.scrollY + r.bottom - vh * 0.88;
+    if(target <= window.scrollY + 4) return; // já está à vista: não sobe a tela
+    window.scrollTo({ top: target, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }
 
   function showRoletaResult(it){
