@@ -2269,10 +2269,24 @@ Texto do parágrafo aqui.
     list.forEach(item => { const s = voiceScore(spoken, item); if(s > bestScore){ bestScore = s; best = item; } });
     return { item: best, score: bestScore };
   }
+  // "Disney Coup" é dito "disney cupe/cupi/cup + número da edição" (1 a 5): vai direto na edição pedida.
+  // Devolve o item, null (não é esse caso) ou false (é esse caso, mas a edição ainda não está na lista).
+  const COUP_SAID = /^disn[eiy]+ (?:coup|coupe|cup|cupe|cupi|kup|kupi|kupe|copi|cope|coop|cupim) (?:edicao )?([1-5])$/;
+  function findDisneyCoup(spoken, list){
+    const m = normVoice(spoken).match(COUP_SAID);
+    if(!m) return null;
+    const ed = m[1];
+    return list.find(it => /disney coup/i.test(it.name) && new RegExp("edi[cç][aã]o\\s*" + ed + "\\b", "i").test(it.name)) || false;
+  }
   function findByVoice(spoken, list){
+    const coup = findDisneyCoup(spoken, list);
+    if(coup) return coup;
+    if(coup === false){ lastVoiceMiss = "Disney Coup " + normVoice(spoken).match(COUP_SAID)[1] + " ainda não está aqui"; return null; }
     const r = bestVoiceMatch(spoken, list);
     return r.score >= 0.55 ? r.item : null;
   }
+  let lastVoiceMiss = "";
+  function takeVoiceMiss(){ const m = lastVoiceMiss; lastVoiceMiss = ""; return m; }
   function voiceToast(msg){
     let el = document.getElementById("voiceToast");
     if(!el){ el = document.createElement("div"); el.id = "voiceToast"; el.className = "voice-toast"; document.body.appendChild(el); }
@@ -2293,7 +2307,7 @@ Texto do parágrafo aqui.
     const tab = currentTab();
     if(tab === "wish"){
       const item = findByVoice(spoken, WISHLIST);
-      if(!item) return voiceToast(`Não achei “${spoken}” nos desejos`);
+      if(!item) return voiceToast(takeVoiceMiss() || `Não achei “${spoken}” nos desejos`);
       const input = document.getElementById("wishSearch"); input.value = ""; applyWishSearchFilter();
       const idx = WISHLIST.indexOf(item);
       flashItem(document.querySelectorAll("#wishGrid .wish-card")[idx]);
@@ -2301,7 +2315,7 @@ Texto do parágrafo aqui.
       return;
     }
     const game = findByVoice(spoken, GAMES);
-    if(!game) return voiceToast(`Não achei “${spoken}”`);
+    if(!game) return voiceToast(takeVoiceMiss() || `Não achei “${spoken}”`);
     playSfx("pick");
     voiceToast("🎤 " + game.name);
     if(tab === "bonus"){
@@ -2331,7 +2345,7 @@ Texto do parágrafo aqui.
     if(!cmds.length) return;
     const list = currentTab() === "wish" ? WISHLIST : GAMES;
     let pick = cmds[0], top = -1;
-    cmds.forEach(c => { const s = bestVoiceMatch(c, list).score; if(s > top){ top = s; pick = c; } });
+    cmds.forEach(c => { const s = findDisneyCoup(c, list) ? 2 : bestVoiceMatch(c, list).score; if(s > top){ top = s; pick = c; } });
     runVoiceCommand(pick);
   }
   function handleVoiceText(text){ handleVoiceAlternatives([text]); }
