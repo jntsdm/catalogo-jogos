@@ -1451,6 +1451,12 @@
       "letra": 8,
       "arquivo": "sons/secreto-indigo-8-56b2bc80.mp3",
       "nome": "Que deselegante"
+    },
+    {
+      "tema": "ochre",
+      "letra": 1,
+      "arquivo": "sons/secreto-ochre-1-82461cac.mp3",
+      "nome": "Tô cagado de fome"
     }
   ]
 }
