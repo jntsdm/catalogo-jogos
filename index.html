@@ -39,21 +39,44 @@
   html[data-palette="ochre"][data-theme="dark"]{--paper:#1d180c; --paper-2:#2a2312; --ink:#f1e6c6; --ink-soft:#bba878; --rule:#4d4224;}
   html[data-palette="indigo"]:not([data-theme="dark"]){--paper:#e1e7f0; --paper-2:#cfd8e6; --ink:#141c2b; --ink-soft:#48536a; --rule:#aebbd0;}
   html[data-palette="indigo"][data-theme="dark"]{--paper:#10151f; --paper-2:#18202e; --ink:#dde5f2; --ink-soft:#9aa8c0; --rule:#33405a;}
-  /* combinações secretas: tocar em dois pontinhos ao mesmo tempo (fundo na 1ª cor, cartões na 2ª) */
-  html[data-palette="crimson-forest"]:not([data-theme="dark"]){--paper:#f4e4de; --paper-2:#d3e0cc; --ink:#201b16; --ink-soft:#595246; --rule:#c6bda9; --combo-a:#f4e4de; --combo-b:#e4ecdf;}
-  html[data-palette="crimson-forest"][data-theme="dark"]{--paper:#1f1312; --paper-2:#1a261d; --ink:#e8e4da; --ink-soft:#b0a799; --rule:#443f36; --combo-a:#1f1312; --combo-b:#111a14;}
-  html[data-palette="crimson-ochre"]:not([data-theme="dark"]){--paper:#f4e4de; --paper-2:#ecdfb8; --ink:#2a1b0f; --ink-soft:#6a523a; --rule:#d8bc9b; --combo-a:#f4e4de; --combo-b:#f5ecd2;}
-  html[data-palette="crimson-ochre"][data-theme="dark"]{--paper:#1f1312; --paper-2:#2a2312; --ink:#f2e2cf; --ink-soft:#bea285; --rule:#513c2b; --combo-a:#1f1312; --combo-b:#1d180c;}
-  html[data-palette="crimson-indigo"]:not([data-theme="dark"]){--paper:#f4e4de; --paper-2:#cfd8e6; --ink:#1f181e; --ink-soft:#594e56; --rule:#c3b7bc; --combo-a:#f4e4de; --combo-b:#e1e7f0;}
-  html[data-palette="crimson-indigo"][data-theme="dark"]{--paper:#1f1312; --paper-2:#18202e; --ink:#e8e2e5; --ink-soft:#ada2a9; --rule:#443b46; --combo-a:#1f1312; --combo-b:#10151f;}
-  html[data-palette="forest-ochre"]:not([data-theme="dark"]){--paper:#e4ecdf; --paper-2:#ecdfb8; --ink:#202113; --ink-soft:#595a3f; --rule:#c5c59c; --combo-a:#e4ecdf; --combo-b:#f5ecd2;}
-  html[data-palette="forest-ochre"][data-theme="dark"]{--paper:#111a14; --paper-2:#2a2312; --ink:#e7e7d1; --ink-soft:#adad8b; --rule:#40452f; --combo-a:#111a14; --combo-b:#1d180c;}
-  html[data-palette="forest-indigo"]:not([data-theme="dark"]){--paper:#e4ecdf; --paper-2:#cfd8e6; --ink:#151f22; --ink-soft:#48565a; --rule:#b0c1bd; --combo-a:#e4ecdf; --combo-b:#e1e7f0;}
-  html[data-palette="forest-indigo"][data-theme="dark"]{--paper:#111a14; --paper-2:#18202e; --ink:#dde7e7; --ink-soft:#9cadaf; --rule:#33444a; --combo-a:#111a14; --combo-b:#10151f;}
-  html[data-palette="ochre-indigo"]:not([data-theme="dark"]){--paper:#f5ecd2; --paper-2:#cfd8e6; --ink:#1f1e1b; --ink-soft:#59564e; --rule:#c3bfaf; --combo-a:#f5ecd2; --combo-b:#e1e7f0;}
-  html[data-palette="ochre-indigo"][data-theme="dark"]{--paper:#1d180c; --paper-2:#18202e; --ink:#e7e5dc; --ink-soft:#aaa89c; --rule:#40413f; --combo-a:#1d180c; --combo-b:#10151f;}
-  html[data-palette*="-"] body{background-image:radial-gradient(circle at 1px 1px, rgba(var(--shade),0.06) 1px, transparent 0), linear-gradient(160deg, var(--combo-a), var(--combo-b)); background-size:22px 22px, 100% 100%;}
-  html[data-palette*="-"][data-theme="dark"] body{background-image:radial-gradient(circle at 1px 1px, rgba(237,228,209,0.07) 1px, transparent 0), linear-gradient(160deg, var(--combo-a), var(--combo-b));}
+  /* combinações secretas: tocar em dois pontinhos juntos mistura as cores como tinta
+     (vermelho+azul=roxo, vermelho+amarelo=laranja, amarelo+azul=verde, vermelho+verde=marrom,
+      verde+amarelo=verde-limão, verde+azul=azul-petróleo) */
+  html[data-palette="crimson-forest"]:not([data-theme="dark"]){--paper:#efe7e1; --paper-2:#e3d7cf; --ink:#221b16; --ink-soft:#5c534c; --rule:#cabdb4;} /* marrom */
+  html[data-palette="crimson-forest"][data-theme="dark"]{--paper:#181410; --paper-2:#241e19; --ink:#ece4df; --ink-soft:#b5a9a1; --rule:#493e37;} /* marrom */
+  html[data-palette="crimson-ochre"]:not([data-theme="dark"]){--paper:#f5e7db; --paper-2:#ebd8c6; --ink:#271b11; --ink-soft:#635345; --rule:#d4beab;} /* laranja */
+  html[data-palette="crimson-ochre"][data-theme="dark"]{--paper:#1c140d; --paper-2:#281e15; --ink:#f1e5da; --ink-soft:#bdaa98; --rule:#503f30;} /* laranja */
+  html[data-palette="crimson-indigo"]:not([data-theme="dark"]){--paper:#eaddf3; --paper-2:#dcc8e9; --ink:#1e1226; --ink-soft:#564762; --rule:#c2add2;} /* roxo */
+  html[data-palette="crimson-indigo"][data-theme="dark"]{--paper:#150e1b; --paper-2:#201627; --ink:#e7dbf0; --ink-soft:#ae9abc; --rule:#42314e;} /* roxo */
+  html[data-palette="forest-ochre"]:not([data-theme="dark"]){--paper:#edf3dd; --paper-2:#e1e8c9; --ink:#212613; --ink-soft:#5b6147; --rule:#c8d1ae;} /* verde-limão */
+  html[data-palette="forest-ochre"][data-theme="dark"]{--paper:#171a0e; --paper-2:#232716; --ink:#eaefdc; --ink-soft:#b3bb9b; --rule:#474d32;} /* verde-limão */
+  html[data-palette="forest-indigo"]:not([data-theme="dark"]){--paper:#ddf1f3; --paper-2:#c9e6e8; --ink:#132426; --ink-soft:#475f61; --rule:#aeced1;} /* azul-petróleo */
+  html[data-palette="forest-indigo"][data-theme="dark"]{--paper:#0e191a; --paper-2:#162627; --ink:#dceeef; --ink-soft:#9bb8bb; --rule:#324b4d;} /* azul-petróleo */
+  html[data-palette="ochre-indigo"]:not([data-theme="dark"]){--paper:#ddf3e6; --paper-2:#c9e8d6; --ink:#13261a; --ink-soft:#476152; --rule:#aed1bc;} /* verde */
+  html[data-palette="ochre-indigo"][data-theme="dark"]{--paper:#0e1a13; --paper-2:#16271d; --ink:#dcefe4; --ink-soft:#9bbba8; --rule:#324d3d;} /* verde */
+
+  /* ---------- TEMA ARCO-ÍRIS (o mais secreto: tocar nos 4 pontinhos em sequência rápida) ---------- */
+  :root{--rainbow:linear-gradient(90deg,#ff3b3b,#ff9a1f,#ffe81f,#3bd16f,#2fa3ff,#8a4dff,#ff3b3b);}
+  html[data-palette="rainbow"]:not([data-theme="dark"]){--paper:#fbf8f3; --paper-2:#f4efe8; --ink:#1d1a2e; --ink-soft:#5a5670; --rule:#d9d2e6;}
+  html[data-palette="rainbow"][data-theme="dark"]{--paper:#0f1433; --paper-2:#182050; --ink:#f1efff; --ink-soft:#b3b0d6; --rule:#33397a;}
+  html[data-palette="rainbow"][data-theme="dark"] body{background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,0.22) 1px, transparent 0); background-size:46px 46px;}
+  @keyframes rainbow-slide{from{background-position:0% 50%;} to{background-position:200% 50%;}}
+  @keyframes nyan-bob{0%,49%{transform:translateY(-3px);} 50%,100%{transform:translateY(3px);}}
+  /* rastro do arco-íris estilo Nyan Cat no topo: faixas que sobem e descem em blocos alternados */
+  .rainbow-trail{display:none; position:relative; height:48px; margin:-30px auto 18px; max-width:560px; pointer-events:none;}
+  html[data-palette="rainbow"] .rainbow-trail{display:block;}
+  @media (max-width:700px){ .rainbow-trail{margin-left:72px; margin-right:16px;} } /* não fica embaixo do botão 🌙 */
+  .rainbow-trail i{position:absolute; inset:6px 0; background:linear-gradient(180deg,#ff3b3b 0 16.66%,#ff9a1f 0 33.33%,#ffe81f 0 50%,#3bd16f 0 66.66%,#2fa3ff 0 83.33%,#8a4dff 0);
+    -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 28px,transparent 28px 56px); mask-image:repeating-linear-gradient(90deg,#000 0 28px,transparent 28px 56px);
+    animation:nyan-bob .36s steps(1) infinite; will-change:transform;}
+  .rainbow-trail i + i{-webkit-mask-image:repeating-linear-gradient(90deg,transparent 0 28px,#000 28px 56px); mask-image:repeating-linear-gradient(90deg,transparent 0 28px,#000 28px 56px); animation-delay:-.18s;}
+  html[data-palette="rainbow"] header h1{background:var(--rainbow); background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:rainbow-slide 3s linear infinite;}
+  html[data-palette="rainbow"] .tab-btn.active{background:var(--rainbow); background-size:200% auto; color:#1d1a2e; animation:rainbow-slide 3s linear infinite;}
+  html[data-palette="rainbow"] .card,
+  html[data-palette="rainbow"] .rules{border-color:transparent; border-width:2px; background:linear-gradient(var(--paper-2),var(--paper-2)) padding-box, var(--rainbow) border-box;}
+  html[data-palette="rainbow"] .theme-toggle,
+  html[data-palette="rainbow"] .sound-toggle{border-color:transparent; border-width:2px; background:linear-gradient(var(--paper),var(--paper)) padding-box, var(--rainbow) border-box;}
+  @media (prefers-reduced-motion: reduce){ html[data-palette="rainbow"] *{animation:none !important;} }
   .suit-row .pip{touch-action:none;}
   .suit-row .pip{position:relative; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .15s ease;}
   .suit-row .pip::after{content:""; position:absolute; inset:-9px;} /* área de toque maior que o pontinho */
@@ -667,6 +690,7 @@
 <div class="wrap">
 
   <header>
+    <div class="rainbow-trail" aria-hidden="true"><i></i><i></i></div>
     <h1>Coleção de Jogos</h1>
     <p class="sub">Catálogo dos jogos de tabuleiro e cartas que circulam por aqui. Toque num jogo pra ver as regras completas.</p>
     <div class="suit-row">
@@ -1984,17 +2008,24 @@ Texto do parágrafo aqui.
     const off = root.dataset.palette === name;
     if(off) delete root.dataset.palette; else root.dataset.palette = name;
     try{ off ? localStorage.removeItem(PALETTE_KEY) : localStorage.setItem(PALETTE_KEY, name); }catch(e){}
-    playSfx(off ? "unpick" : combo ? "combo" : "pick");
+    playSfx(off ? "unpick" : combo === "rainbow" ? "rainbow" : combo ? "combo" : "pick");
     try{ drawRoleta(roletaState.rotation); }catch(e){}
   }
   // Toque em UM pontinho = tema da cor. Toque em DOIS ao mesmo tempo (ou um logo depois do outro,
   // em menos de meio segundo) = combinação das duas cores ("crimson-forest" etc.).
   const PIP_ORDER = ["crimson", "forest", "ochre", "indigo"];
-  let lastPip = null, lastPipAt = 0;
+  let lastPip = null, lastPipAt = 0, recentPips = [];
   document.querySelectorAll(".suit-row .pip[data-pip]").forEach(el => {
     el.addEventListener("pointerdown", e => {
       e.preventDefault();
       const name = el.dataset.pip, now = performance.now();
+      // os 4 pontinhos tocados em até 1,5 s (em qualquer ordem, ou 4 dedos juntos) = tema arco-íris
+      recentPips = recentPips.filter(p => now - p.t < 1500).concat({ name, t: now });
+      if(new Set(recentPips.map(p => p.name)).size === 4){
+        recentPips = []; lastPip = null;
+        setPalette("rainbow", "rainbow");
+        return;
+      }
       if(lastPip && lastPip !== name && now - lastPipAt < 450){
         const combo = PIP_ORDER.filter(n => n === name || n === lastPip).join("-");
         lastPip = null;
@@ -2061,6 +2092,7 @@ Texto do parágrafo aqui.
       tone(523, 0.27, 0.5, { type: "triangle", vol: 0.05 });
     },
     pick(){ tone(880, 0, 0.06); tone(1320, 0.05, 0.09); },
+    rainbow(){ [1047, 1175, 1319, 1568, 1319, 1568, 1760, 2093].forEach((f, i) => tone(f, i * 0.07, 0.09, { vol: 0.05 })); },
     combo(){ tone(880, 0, 0.06); tone(1109, 0.05, 0.06); tone(1319, 0.10, 0.06); tone(1760, 0.15, 0.14); },
     unpick(){ tone(660, 0, 0.06); tone(440, 0.05, 0.09); },
     sent(){ [659, 784, 988, 1319].forEach((f, i) => tone(f, i * 0.07, i === 3 ? 0.35 : 0.12, { type: "triangle", vol: 0.09 })); },
