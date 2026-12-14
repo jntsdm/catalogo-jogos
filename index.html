@@ -326,6 +326,9 @@
   .voted-center .voted-center-count{font-family:"IBM Plex Mono", monospace; font-size:clamp(10px, 2.8cqw, 13px); color:var(--ink-soft);}
   .voted-orbit.single .voted-center{top:72%; transform:translateX(-50%);}
   @media (prefers-reduced-motion: reduce){ .voted-orbit .voted-card{animation:none;} }
+  .voted-popup{position:fixed; inset:0; z-index:60; background:rgba(15,12,30,.55); overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:18px 12px 40px; display:flex; align-items:flex-start; justify-content:center;}
+  .voted-popup > .rules{display:block; width:100%; max-width:760px; margin:0; box-shadow:6px 8px 0 rgba(0,0,0,.25);}
+  html.popup-open, html.popup-open body{overflow:hidden;}
   .voted-check-row{
     display:flex;
     align-items:center;
@@ -1658,6 +1661,54 @@ Texto do parágrafo aqui.
   }
 
   // ---------- VOTED RENDER ----------
+  // ---------- POP-UP DAS REGRAS NOS VOTADOS DA VEZ ----------
+  // Tocar num círculo abre as regras do jogo ali mesmo (sem ir para o Catálogo), numa janela por cima.
+  // Fecha pelos botões "fechar ✕" (topo e fim), tocando fora, Esc ou o "voltar" do celular.
+  function openVotedPopup(id, fromEl){
+    const src = document.getElementById(id);
+    if(!src) return;
+    closeVotedPopup(true);
+    const ov = document.createElement("div");
+    ov.className = "voted-popup";
+    ov.id = "votedPopup";
+    const panel = src.cloneNode(true);
+    panel.removeAttribute("id");
+    panel.classList.add("open");
+    panel.style.animation = "none"; panel.style.clipPath = "";
+    panel.querySelectorAll("img").forEach(img => { img.loading = "eager"; });
+    panel.querySelectorAll('button[onclick^="closeRules"]').forEach(b => {
+      b.removeAttribute("onclick");
+      b.addEventListener("click", () => closeVotedPopup());
+    });
+    panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true");
+    ov.appendChild(panel);
+    ov.addEventListener("click", e => { if(e.target === ov) closeVotedPopup(); });
+    document.body.appendChild(ov);
+    document.documentElement.classList.add("popup-open");
+    // a janela "nasce" do círculo tocado
+    if(fromEl && !prefersReducedMotion() && panel.animate){
+      const a = fromEl.getBoundingClientRect(), b = panel.getBoundingClientRect();
+      const dx = (a.left + a.width / 2) - (b.left + b.width / 2), dy = (a.top + a.height / 2) - (b.top + Math.min(b.height, innerHeight) / 2);
+      panel.animate([{ transform: `translate(${dx}px, ${dy}px) scale(.2)`, opacity: 0 }, { transform: "none", opacity: 1 }],
+        { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" });
+      ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+    }
+    try{ history.pushState({ votedPopup: 1 }, ""); }catch(e){}
+    playSfx("pick");
+  }
+  function closeVotedPopup(silent){
+    const ov = document.getElementById("votedPopup");
+    if(!ov) return;
+    ov.id = "";
+    document.documentElement.classList.remove("popup-open");
+    if(!silent && history.state && history.state.votedPopup){ try{ history.back(); }catch(e){} }
+    if(silent || prefersReducedMotion() || !ov.animate){ ov.remove(); return; }
+    ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "ease-in", fill: "forwards" })
+      .finished.then(() => ov.remove(), () => ov.remove());
+  }
+  window.addEventListener("popstate", () => { if(document.getElementById("votedPopup")) closeVotedPopup(true); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && document.getElementById("votedPopup")) closeVotedPopup(); });
+
   let votedCycleTimer = null;
   function renderVoted(){
     const grid = document.getElementById("votedGrid");
@@ -1694,10 +1745,7 @@ Texto do parágrafo aqui.
         </div>
       `;
       cards.push(card);
-      card.addEventListener("click", () => {
-        switchTab("catalog");
-        setTimeout(() => toggleRules(game.id), 50);
-      });
+      card.addEventListener("click", () => openVotedPopup(game.id, card));
       grid.appendChild(card);
     });
 
