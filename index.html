@@ -706,6 +706,7 @@
   .tally-config{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-bottom:6px;}
   .tally-config .sort-label{margin:0;}
   .tally-num{width:70px; padding:8px 10px; border:1.5px solid var(--ink); border-radius:999px; background:var(--paper); font-size:14px; color:var(--ink);}
+  .vote-privacy{font-size:12.5px; color:var(--ink-soft); margin:-6px 0 16px;}
   .tally-help{font-size:12.5px; color:var(--ink-soft); margin:6px 0 12px;}
   .vote-tally textarea{width:100%; min-height:120px; padding:12px 14px; border:1.5px solid var(--ink); border-radius:12px; background:var(--paper); font-size:13px; color:var(--ink); resize:vertical; margin-bottom:10px;}
   .tally-table{width:100%; border-collapse:collapse; font-size:13px; margin-top:12px;}
@@ -811,6 +812,7 @@
   <!-- VOTAÇÃO COM PESO -->
   <div class="section" id="voteSection">
     <p class="vote-intro">Cada jogo custa pontos conforme a duração e a complexidade (1 ponto ≈ 30 minutos de jogo, contando a explicação das regras). Você tem <strong><span class="vote-budget-text">8</span> pontos</strong> para distribuir. Escolha seus jogos, informe seu nome e clique em <strong>Enviar voto</strong>.</p>
+    <p class="vote-privacy">🔒 Para evitar votos duplicados, registramos um código aleatório deste aparelho junto com o voto. Cada aparelho vota com um nome só, e um voto só pode ser alterado pelo mesmo aparelho que o enviou.</p>
 
     <div class="vote-status" id="voteStatus">
       <div class="vote-status-top">
@@ -2479,6 +2481,21 @@ Texto do parágrafo aqui.
     catch(e){ throw new Error("A planilha não respondeu como esperado. Confira o endereço do script."); }
   }
 
+  // Código aleatório do aparelho (fica só neste navegador). Vai junto com o voto para a planilha:
+  // um aparelho vota com um nome só, e o voto de alguém só pode ser mudado do mesmo aparelho.
+  const DEVICE_KEY = "catalogo-aparelho";
+  function deviceId(){
+    try{
+      let id = localStorage.getItem(DEVICE_KEY);
+      if(!id){
+        const r = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(16).slice(2) + Date.now().toString(16)).replace(/-/g, "");
+        id = r.slice(0, 4) + "-" + r.slice(4, 8) + "-" + r.slice(8, 12);
+        localStorage.setItem(DEVICE_KEY, id);
+      }
+      return id;
+    }catch(e){ return ""; }
+  }
+
   async function sendVote(){
     const hint = document.getElementById("voteCopyHint");
     const nameInput = document.getElementById("voteName");
@@ -2491,7 +2508,7 @@ Texto do parágrafo aqui.
     const btn = document.getElementById("voteSendBtn");
     btn.disabled = true; hint.textContent = "Enviando...";
     try{
-      const r = await voteApi({ nome: nameInput.value.trim().replace(/\s+/g, " "), jogos: validMyVotes() });
+      const r = await voteApi({ nome: nameInput.value.trim().replace(/\s+/g, " "), jogos: validMyVotes(), aparelho: deviceId() });
       hint.textContent = r.ok ? "Voto confirmado" : "Não foi possível enviar: " + r.erro;
       playSfx(r.ok ? "sent" : "error");
     }catch(e){

@@ -215,7 +215,7 @@ function configurar() {
   let votos = ss.getSheetByName(ABA_VOTOS);
   if (!votos) {
     votos = ss.insertSheet(ABA_VOTOS);
-    votos.appendRow(['Data', 'Nome', 'Pontos', 'Jogos (ids)', 'Jogos']);
+    votos.appendRow(['Data', 'Nome', 'Pontos', 'Jogos (ids)', 'Jogos', 'Aparelho']);
     votos.setFrozenRows(1);
   }
   let pesos = ss.getSheetByName(ABA_PESOS);
@@ -363,12 +363,25 @@ function doPost(e) {
     lock.waitLock(10000);
     try {
       const sh = SpreadsheetApp.getActive().getSheetByName(ABA_VOTOS);
+      if (String(sh.getRange(1, 6).getValue()) !== 'Aparelho') sh.getRange(1, 6).setValue('Aparelho'); // planilhas antigas
       const linhas = sh.getDataRange().getValues();
+      const aparelho = String(dados.aparelho || '').trim().slice(0, 40);
       let alvo = -1; // mesma pessoa (ignora maiúsculas): o voto novo substitui o anterior
       for (let i = 1; i < linhas.length; i++) {
-        if (String(linhas[i][1]).trim().toLowerCase() === nome.toLowerCase()) { alvo = i + 1; break; }
+        const nomeLinha = String(linhas[i][1]).trim();
+        const aparelhoLinha = String(linhas[i][5] || '').trim();
+        if (nomeLinha.toLowerCase() === nome.toLowerCase()) {
+          // só o mesmo aparelho pode mudar o voto de alguém (votos antigos, sem aparelho, podem ser assumidos)
+          if (aparelhoLinha && aparelho && aparelhoLinha !== aparelho) {
+            throw new Error('Já existe um voto de ' + nomeLinha + ' enviado de outro aparelho. Só dá para mudar esse voto pelo mesmo aparelho. Se for você em outro celular, peça ao organizador para apagar seu voto.');
+          }
+          alvo = i + 1;
+        } else if (aparelho && aparelhoLinha === aparelho) {
+          // um aparelho vota com um nome só
+          throw new Error('Este aparelho já votou como ' + nomeLinha + '. Para mudar esse voto, envie de novo com o nome ' + nomeLinha + '.');
+        }
       }
-      const linha = [new Date(), nome, pontos, ids.join(','), ids.map(function (id) { return pesos[id].nome; }).join(' | ')];
+      const linha = [new Date(), nome, pontos, ids.join(','), ids.map(function (id) { return pesos[id].nome; }).join(' | '), aparelho];
       if (alvo > 0) sh.getRange(alvo, 1, 1, linha.length).setValues([linha]);
       else sh.appendRow(linha);
       try { atualizarRanking(); } catch (e) { /* o ranking não deve impedir o voto de ser gravado */ }

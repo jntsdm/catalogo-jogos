@@ -157,7 +157,8 @@ Botão **💾 Salvar no GitHub**: envia fotos novas como arquivos, grava `dados/
 ## 9. Votação + planilha (Google Sheets + Apps Script)
 
 - O site faz POST (`text/plain`) `{nome, jogos:[ids]}` na URL do Apps Script (`VOTE_API_URL` no `index.html`, termina em `/exec`). O voto cai na aba **Votos**; uma linha por nome (sem diferenciar maiúsculas), votar de novo substitui.
-- Servidor: nome obrigatório; ids desconhecidos rejeitados; acima de 8 pontos rejeitado.
+- Servidor: nome obrigatório; ids desconhecidos rejeitados; acima do limite de pontos rejeitado.
+- **Código do aparelho:** o site manda `aparelho` (código aleatório guardado no navegador, `catalogo-aparelho`, `deviceId()`), gravado na coluna F "Aparelho" da aba Votos. Regras no script: um aparelho vota com um nome só ("Este aparelho já votou como X"), e o voto de um nome só pode ser alterado pelo mesmo aparelho (votos antigos sem aparelho podem ser assumidos). Aba anônima/limpar dados gera código novo (não é à prova de fraude). Aviso para o votante em `.vote-privacy`. Se alguém trocar de celular, o organizador apaga a linha dele na planilha.
 - Abas: **Votos**, **Pesos** (alimentada por "Enviar pesos para a planilha": `{acao:'pesos', chave, jogos:[{id,nome,peso}]}`), **Ranking** (Jogo | Votos | Peso).
 - Ranking: mais votos → menor soma dos horários → voto individual mais antigo → nome.
 - Ferramentas do editor na Votação: campos **Pontos por votante** e **Pontos da noite**; botões Buscar votos da planilha, Marcar como Votados da vez, Enviar pesos para a planilha (manda também `maxPontos`) e **Zerar votos da planilha** (`{acao:'zerar', chave}` apaga as linhas da aba Votos, mantém o cabeçalho; pede confirmação).
