@@ -1263,6 +1263,8 @@ Texto do parágrafo aqui.
     s.classList.remove("is-expanded");
     s.classList.add("card-snapshot");
     s.removeAttribute("data-target"); s.removeAttribute("tabindex"); s.removeAttribute("role");
+    // a cópia tem que mostrar a foto no mesmo quadro (sem "lazy"/"async"), senão pisca em branco
+    s.querySelectorAll("img").forEach(img => { img.loading = "eager"; img.decoding = "sync"; });
     Object.assign(s.style, { left: rect.left + "px", top: rect.top + "px", width: rect.width + "px", height: rect.height + "px" });
     document.body.appendChild(s);
     return s;
@@ -1341,10 +1343,15 @@ Texto do parágrafo aqui.
     // o card pequeno reaparece por cima no fim do encolhimento
     const snap = cardSnapshot(card, { left: pr.left + cb.x, top: pr.top + targetY, width: cb.w, height: cb.h });
     snap.style.opacity = "0";
-    snap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: 150, easing: "ease-in", fill: "forwards" });
+    snap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, delay: 110, easing: "ease-in", fill: "forwards" });
+    // Deixa a fotografia decodificada antes de trocar a cópia pelo card de verdade (evita o pisca no fim).
+    const realImgs = [...card.querySelectorAll("img")];
+    realImgs.forEach(img => { img.loading = "eager"; });
+    const ready = Promise.all(realImgs.map(img => img.decode ? img.decode().catch(() => {}) : null));
     anim.finished.then(() => {
       finish();
-      requestAnimationFrame(() => snap.remove());
+      // a cópia fica por cima até o card real estar pintado (2 quadros), aí some
+      ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => snap.remove())));
     }, () => snap.remove());
   }
 
