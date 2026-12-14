@@ -1419,12 +1419,14 @@
     {
       "tema": "rainbow",
       "letra": 3,
-      "arquivo": "sons/secreto-rainbow-3.mp3"
+      "arquivo": "sons/secreto-rainbow-3.mp3",
+      "nome": "Louhane"
     },
     {
       "tema": "rainbow",
       "letra": 13,
-      "arquivo": "sons/secreto-rainbow-13.mp3"
+      "arquivo": "sons/secreto-rainbow-13.mp3",
+      "nome": "Oração da Inês brasil"
     }
   ]
 }
