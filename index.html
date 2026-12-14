@@ -2278,7 +2278,18 @@ Texto do parágrafo aqui.
     const ed = m[1];
     return list.find(it => /disney coup/i.test(it.name) && new RegExp("edi[cç][aã]o\\s*" + ed + "\\b", "i").test(it.name)) || false;
   }
+  // Apelidos de como o grupo fala certos jogos (texto já normalizado: minúsculo, sem acento).
+  const VOICE_SHORTCUTS = [
+    { re: /^uno (?:.* )?nou? m[eu]r?[sc][iy]$/, id: "uno-show-em-no-mercy" } // "uno no merci", "uno nou murci", "uno no mercy"
+  ];
+  function findShortcut(spoken, list){
+    const q = normVoice(spoken);
+    const s = VOICE_SHORTCUTS.find(x => x.re.test(q));
+    return s ? list.find(it => it.id === s.id) || null : null;
+  }
   function findByVoice(spoken, list){
+    const short = findShortcut(spoken, list);
+    if(short) return short;
     const coup = findDisneyCoup(spoken, list);
     if(coup) return coup;
     if(coup === false){ lastVoiceMiss = "Disney Coup " + normVoice(spoken).match(COUP_SAID)[1] + " ainda não está aqui"; return null; }
@@ -2345,7 +2356,7 @@ Texto do parágrafo aqui.
     if(!cmds.length) return;
     const list = currentTab() === "wish" ? WISHLIST : GAMES;
     let pick = cmds[0], top = -1;
-    cmds.forEach(c => { const s = findDisneyCoup(c, list) ? 2 : bestVoiceMatch(c, list).score; if(s > top){ top = s; pick = c; } });
+    cmds.forEach(c => { const s = (findShortcut(c, list) || findDisneyCoup(c, list)) ? 2 : bestVoiceMatch(c, list).score; if(s > top){ top = s; pick = c; } });
     runVoiceCommand(pick);
   }
   function handleVoiceText(text){ handleVoiceAlternatives([text]); }
