@@ -1290,6 +1290,7 @@ Texto do parágrafo aqui.
       first = el;
     }
     const from = card.getBoundingClientRect(); // onde o card estava na tela
+    panel._restore = { scrollY: window.scrollY, from }; // ao fechar, a lista volta exatamente para cá
     first.before(panel);
     card.classList.add("is-expanded");
     panel.classList.add("open");
@@ -1320,22 +1321,21 @@ Texto do parágrafo aqui.
     const card = document.querySelector(`.card[data-target="${CSS.escape(id)}"]`);
     if(!inGrid || !card){ hideOpenRules(); return; }
 
+    const saved = panel._restore;
     const finish = () => {
-      const before = panel.getBoundingClientRect().top; // o card volta para onde o painel começa
       hideOpenRules();
-      // Mantém a linha do jogo onde estava; se a pessoa tinha rolado para dentro das regras
-      // (ex.: fechou pelo botão do fim), traz a linha de volta para o topo da tela.
-      const target = before < 0 ? 12 : before;
-      window.scrollBy({top: card.getBoundingClientRect().top - target, behavior: "instant"});
+      // A lista volta exatamente para a posição de antes de tocar no jogo.
+      if(saved) window.scrollTo({top: saved.scrollY, behavior: "instant"});
     };
     const cb = panel._cardBox;
-    if(prefersReducedMotion() || !panel.animate || !cb){ finish(); return; }
+    if(prefersReducedMotion() || !panel.animate || !cb || !saved){ finish(); return; }
 
     panel._closing = true;
     const pr = panel.getBoundingClientRect();
     const visTop = Math.max(0, -pr.top);
     const visBottom = Math.min(pr.height, window.innerHeight - pr.top);
-    const targetY = pr.top >= 0 ? 0 : -pr.top + 12; // onde o card vai reaparecer, nas coordenadas do painel
+    // o recorte encolhe até o lugar da tela onde o card estava antes de abrir (é onde ele vai reaparecer)
+    const targetY = saved.from.top - pr.top;
     const anim = panel.animate([
       { clipPath: inset(visTop, 0, Math.max(pr.height - visBottom, 0), 0, 16) },
       { clipPath: inset(targetY, pr.width - cb.x - cb.w, pr.height - targetY - cb.h, cb.x, 14) }
