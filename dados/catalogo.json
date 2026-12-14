@@ -1427,6 +1427,12 @@
       "letra": 13,
       "arquivo": "sons/secreto-rainbow-13.mp3",
       "nome": "Oração da Inês brasil"
+    },
+    {
+      "tema": "crimson-forest",
+      "letra": 1,
+      "arquivo": "sons/secreto-crimson-forest-1-52f0c671.mp3",
+      "nome": "Cafééé"
     }
   ]
 }
