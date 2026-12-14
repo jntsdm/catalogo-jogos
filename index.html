@@ -129,6 +129,9 @@
   header{padding:56px 20px 40px; text-align:center;}
   header .eyebrow{font-family:"IBM Plex Mono", monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft);}
   header h1{font-family:"Fraunces", serif; font-weight:700; font-size:clamp(38px, 7vw, 64px); margin:8px 0 6px; letter-spacing:-0.01em;}
+  header h1 .t-letter{-webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none;}
+  header h1 .t-letter.t-hit{display:inline-block; animation:t-hop .45s cubic-bezier(.3,1.6,.5,1);}
+  @keyframes t-hop{ 40%{ transform:translateY(-.22em) scale(1.15); } }
   header p.sub{color:var(--ink-soft); font-size:15px; max-width:480px; margin:0 auto;}
   .suit-row{display:flex; justify-content:center; gap:10px; margin-top:22px;}
   .pip{width:9px;height:9px;border-radius:50%; opacity:.9;}
@@ -2368,6 +2371,31 @@ Texto do parágrafo aqui.
     try{ a.currentTime = 0; const p = a.play(); if(p && p.catch) p.catch(() => {}); return true; }catch(e){ return false; }
   }
   function stopRainbowSpecial(){ if(rainbowAudio){ try{ rainbowAudio.pause(); rainbowAudio.currentTime = 0; }catch(e){} } }
+  // ---------- ÁUDIOS SECRETOS NAS LETRAS DO TÍTULO ----------
+  // Tocar numa letra de "Coleção de Jogos" toca um áudio do dono, só no tema indicado.
+  // letra: posição contando só as letras (C=1 o=2 l=3 e=4 ç=5 ã=6 o=7 d=8 e=9 J=10 o=11 g=12 o=13 s=14)
+  // tema: "padrao" (sem cor), "crimson", "forest", "ochre", "indigo", misturas ("crimson-indigo"...) ou "rainbow"
+  // modo (opcional): "claro" ou "escuro"; sem modo = os dois
+  const SECRET_AUDIOS = [
+    // { tema: "rainbow", modo: "escuro", letra: 10, arquivo: "sons/secreto-exemplo.mp3" },
+  ];
+  let secretAudio = null;
+  (function splitTitle(){
+    const h1 = document.querySelector("header h1");
+    if(!h1) return;
+    let n = 0;
+    h1.innerHTML = [...h1.textContent].map(ch => ch === " " ? " " : `<span class="t-letter" data-n="${++n}">${ch}</span>`).join("");
+    h1.addEventListener("click", e => {
+      const el = e.target.closest(".t-letter"); if(!el) return;
+      const root = document.documentElement;
+      const tema = root.dataset.palette || "padrao", modo = root.dataset.theme === "dark" ? "escuro" : "claro";
+      const hit = SECRET_AUDIOS.find(s => s.letra === +el.dataset.n && s.tema === tema && (!s.modo || s.modo === modo));
+      if(!hit || !soundOn) return;
+      try{ if(secretAudio){ secretAudio.pause(); } secretAudio = new Audio(hit.arquivo); const p = secretAudio.play(); if(p && p.catch) p.catch(() => {}); }catch(err){}
+      el.classList.remove("t-hit"); void el.offsetWidth; el.classList.add("t-hit");
+    });
+  })();
+  function stopSecretAudio(){ if(secretAudio){ try{ secretAudio.pause(); }catch(e){} secretAudio = null; } }
   const PIP_ORDER = ["crimson", "forest", "ochre", "indigo"];
   let lastPip = null, lastPipAt = 0, recentPips = [];
   document.querySelectorAll(".suit-row .pip[data-pip]").forEach(el => {
@@ -2513,7 +2541,7 @@ Texto do parágrafo aqui.
   }
   function toggleSound(){
     soundOn = !soundOn;
-    if(!soundOn){ stopRoletaSpecial(); stopAnnounce(); stopRainbowSpecial(); }
+    if(!soundOn){ stopRoletaSpecial(); stopAnnounce(); stopRainbowSpecial(); stopSecretAudio(); }
     try{ localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); }catch(e){}
     updateSoundToggle();
     playSfx("pick");
