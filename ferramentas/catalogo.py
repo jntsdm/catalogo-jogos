@@ -88,6 +88,11 @@ def validar(cat):
     cfg = cat.get("config", {})
     for k in ("voteBudget", "nightPoints"):
         assert k not in cfg or (isinstance(cfg[k], int) and cfg[k] >= 1), f"config.{k} inválido"
+    res = cat.get("votedResult")
+    if res is not None:
+        assert isinstance(res.get("ranking"), list), "votedResult.ranking inválido"
+        for r in res["ranking"]:
+            assert isinstance(r.get("id"), str) and isinstance(r.get("votes"), int), "votedResult: linha inválida"
     for item in cat["games"] + cat["wishlist"]:
         for k in ("thumb", "expansionThumb"):
             v = item.get(k) or ""

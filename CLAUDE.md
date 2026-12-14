@@ -16,7 +16,7 @@ Responda sempre em **português do Brasil**. Este repositório é o site do cat�
 
 ```
 index.html            código do site (HTML + CSS + JS), sem dados (~100 KB)
-dados/catalogo.json   {"games": [...], "wishlist": [...], "voted": [...], "config": {"voteBudget": 8, "nightPoints": 8}}
+dados/catalogo.json   {"games": [...], "wishlist": [...], "voted": [...], "config": {"voteBudget": 8, "nightPoints": 8}, "votedResult": {...}}
 img/<id>-<hash>.jpg   fotos comprimidas; o hash (8 hex do SHA-256) muda quando a foto muda
 sons/                 áudios do dono usados pelo site (MP3 comprimido)
 ferramentas/catalogo.py  funções para editar dados e imagens
@@ -60,6 +60,9 @@ O site lê `dados/catalogo.json` ao abrir e carrega as fotos só quando aparecem
 
 ### Configuração (`config`)
 `voteBudget` = pontos por votante (padrão 8); `nightPoints` = "Pontos da noite" usados em "Marcar como Votados da vez". O editor muda nos campos da apuração (aba Votação) e grava com **Salvar no GitHub**; `voteBudget` também vai para a planilha em **Enviar pesos para a planilha**.
+
+### Resultado da votação (`votedResult`, opcional)
+`{"date": "AAAA-MM-DD", "voters": N, "nightPoints": N, "ranking": [{"id", "votes", "weight", "fits", "voters": ["nome", ...]}]}`. Gravado pelo botão "Marcar como Votados da vez" (junto com `voted`) e publicado com **Salvar no GitHub**; mostrado embaixo do círculo nos Votados da vez (`renderVotedResult`: 🥇🥈🥉/4º…, jogo, votos, peso, quem votou; "ficou de fora" esmaecido; tocar abre o pop-up). `voters` só vem se o Apps Script devolver `nomes` por jogo (versão de dez/2026). Ids que não existem mais são ignorados na tela.
 
 ### Votados da vez (`voted`)
 Lista de ids de `games`, qualquer quantidade (inclusive 0), sem repetir, na ordem pedida.
@@ -163,6 +166,7 @@ Botão **💾 Salvar no GitHub**: envia fotos novas como arquivos, grava `dados/
 - O site faz POST (`text/plain`) `{nome, jogos:[ids]}` na URL do Apps Script (`VOTE_API_URL` no `index.html`, termina em `/exec`). O voto cai na aba **Votos**; uma linha por nome (sem diferenciar maiúsculas), votar de novo substitui.
 - Servidor: nome obrigatório; ids desconhecidos rejeitados; acima do limite de pontos rejeitado.
 - **Código do aparelho:** o site manda `aparelho` (código aleatório guardado no navegador, `catalogo-aparelho`, `deviceId()`), gravado na coluna F "Aparelho" da aba Votos. Regras no script: um aparelho vota com um nome só ("Este aparelho já votou como X"), e o voto de um nome só pode ser alterado pelo mesmo aparelho (votos antigos sem aparelho podem ser assumidos). Aba anônima/limpar dados gera código novo (não é à prova de fraude). Sem aviso na tela (o dono preferiu não mostrar). Se alguém trocar de celular, o organizador apaga a linha dele na planilha.
+- O `doGet` devolve o ranking com `nomes` (quem votou em cada jogo), usado no Resultado da votação.
 - Abas: **Votos**, **Pesos** (alimentada por "Enviar pesos para a planilha": `{acao:'pesos', chave, jogos:[{id,nome,peso}]}`), **Ranking** (Jogo | Votos | Peso).
 - Ranking: mais votos → menor soma dos horários → voto individual mais antigo → nome.
 - Ferramentas do editor na Votação: campos **Pontos por votante** e **Pontos da noite**; botões Buscar votos da planilha, Marcar como Votados da vez, Enviar pesos para a planilha (manda também `maxPontos`) e **Zerar votos da planilha** (`{acao:'zerar', chave}` apaga as linhas da aba Votos, mantém o cabeçalho; pede confirmação).

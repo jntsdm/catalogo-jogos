@@ -251,8 +251,9 @@ function calcularRanking_() {
     let t = r[0] instanceof Date ? r[0].getTime() : new Date(r[0]).getTime();
     if (isNaN(t)) t = Date.now();
     String(r[3]).split(',').map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (id) {
-      const j = jogos[id] || (jogos[id] = { id: id, votos: 0, soma: 0, primeiro: Infinity });
+      const j = jogos[id] || (jogos[id] = { id: id, votos: 0, soma: 0, primeiro: Infinity, nomes: [] });
       j.votos++;
+      j.nomes.push(String(r[1]).trim());
       j.soma += t;
       if (t < j.primeiro) j.primeiro = t;
     });
@@ -260,7 +261,7 @@ function calcularRanking_() {
   const lista = Object.keys(jogos).map(function (id) {
     const j = jogos[id];
     const p = pesos[id] || { nome: id, peso: 1 };
-    return { id: id, nome: p.nome, peso: p.peso, votos: j.votos, soma: j.soma, primeiro: j.primeiro };
+    return { id: id, nome: p.nome, peso: p.peso, votos: j.votos, soma: j.soma, primeiro: j.primeiro, nomes: j.nomes };
   });
   lista.sort(function (a, b) {
     return b.votos - a.votos || a.soma - b.soma || a.primeiro - b.primeiro || a.nome.localeCompare(b.nome);
@@ -397,6 +398,6 @@ function doPost(e) {
 /** Devolve a apuração: votantes e ranking (já na ordem de desempate por horário). */
 function doGet() {
   const r = calcularRanking_();
-  const ranking = r.lista.map(function (x) { return { id: x.id, nome: x.nome, votos: x.votos, peso: x.peso }; });
+  const ranking = r.lista.map(function (x) { return { id: x.id, nome: x.nome, votos: x.votos, peso: x.peso, nomes: x.nomes }; });
   return resposta_({ ok: true, maxPontos: getMaxPontos_(), votantes: r.votantes, ranking: ranking });
 }

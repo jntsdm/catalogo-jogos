@@ -326,6 +326,21 @@
   .voted-center .voted-center-count{font-family:"IBM Plex Mono", monospace; font-size:clamp(10px, 2.8cqw, 13px); color:var(--ink-soft);}
   .voted-orbit.single .voted-center{top:72%; transform:translateX(-50%);}
   @media (prefers-reduced-motion: reduce){ .voted-orbit .voted-card{animation:none;} }
+  .voted-result{max-width:640px; margin:30px auto 0;}
+  .voted-result-title{font-family:"Fraunces", serif; font-size:22px; margin:0; text-align:center;}
+  .voted-result-meta{font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--ink-soft); text-align:center; margin:4px 0 14px;}
+  .voted-result-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;}
+  .vr-row{display:flex; align-items:flex-start; gap:12px; background:var(--paper-2); border:1.5px solid var(--ink); border-left:6px solid var(--card-color, var(--ochre)); border-radius:12px; padding:10px 12px; cursor:pointer; box-shadow:3px 3px 0 rgba(var(--shade),0.15); -webkit-tap-highlight-color:transparent;}
+  .vr-row.out{opacity:.6; border-style:dashed; border-left-style:solid;}
+  .vr-pos{font-family:"IBM Plex Mono", monospace; font-weight:600; font-size:15px; min-width:30px; text-align:center; padding-top:12px;}
+  .vr-row img, .vr-thumb-fallback{width:48px; height:48px; border-radius:50%; object-fit:cover; flex-shrink:0; border:2.5px solid var(--card-color, var(--ochre)); background:var(--paper);}
+  .vr-main{flex:1; min-width:0;}
+  .vr-name{font-family:"Fraunces", serif; font-weight:600; font-size:16px; line-height:1.25;}
+  .vr-stats{display:flex; flex-wrap:wrap; gap:4px 12px; font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--ink-soft); margin-top:4px;}
+  .vr-out{color:var(--crimson);}
+  .vr-voters{display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;}
+  .vr-voter{font-size:12px; padding:2px 9px; border-radius:999px; background:var(--paper); border:1px solid var(--rule);}
+  html[data-palette="rainbow"] .vr-row{border-color:transparent; border-left-width:1.5px; background:linear-gradient(var(--paper-2),var(--paper-2)) padding-box, var(--rainbow) border-box;}
   .voted-popup{position:fixed; inset:0; z-index:60; background:rgba(15,12,30,.55); overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:18px 12px 40px; display:flex; align-items:flex-start; justify-content:center;}
   .voted-popup > .rules{display:block; width:100%; max-width:760px; margin:0; box-shadow:6px 8px 0 rgba(0,0,0,.25);}
   html.popup-open, html.popup-open body{overflow:hidden;}
@@ -869,6 +884,7 @@
 
     <div class="voted-orbit" id="votedGrid"></div>
     <p class="empty-wish" id="emptyVoted" style="display: none;">Nenhum jogo votado ainda.</p>
+    <div class="voted-result" id="votedResult"></div>
   </div>
 
   <div class="section" id="wishSection">
@@ -1180,6 +1196,7 @@ Texto do parágrafo aqui.
   const SUITS = ["♠","♥","♣","♦"];
 
   let VOTED = [];
+  let VOTED_RESULT = null; // resultado completo da última votação (ranking com votantes), salvo em dados/catalogo.json
 
   const COLOR_HEX = {
     crimson:"#b23a2e", forest:"#35603d", ochre:"#c08a1f", indigo:"#2b4570",
@@ -1709,6 +1726,33 @@ Texto do parágrafo aqui.
   window.addEventListener("popstate", () => { if(document.getElementById("votedPopup")) closeVotedPopup(true); });
   document.addEventListener("keydown", e => { if(e.key === "Escape" && document.getElementById("votedPopup")) closeVotedPopup(); });
 
+  // Resultado completo da votação (embaixo do círculo): posição, jogo, peso, votos e quem votou.
+  function renderVotedResult(){
+    const box = document.getElementById("votedResult");
+    const res = VOTED_RESULT;
+    const rows = res ? res.ranking.filter(r => GAMES.some(g => g.id === r.id)) : [];
+    if(!rows.length){ box.innerHTML = ""; return; }
+    const medal = i => i < 3 ? ["🥇", "🥈", "🥉"][i] : (i + 1) + "º";
+    const dt = res.date ? res.date.split("-").reverse().join("/") : "";
+    box.innerHTML = '<h3 class="voted-result-title">Resultado da votação</h3>' +
+      '<p class="voted-result-meta">' + [dt, res.voters ? res.voters + (res.voters === 1 ? " votante" : " votantes") : "", res.nightPoints ? res.nightPoints + " pontos na noite" : ""].filter(Boolean).join(" · ") + '</p>' +
+      '<ol class="voted-result-list">' + rows.map((r, i) => {
+        const g = GAMES.find(x => x.id === r.id);
+        const names = Array.isArray(r.voters) && r.voters.length
+          ? '<div class="vr-voters">' + r.voters.map(n => '<span class="vr-voter">' + escHtml(n) + '</span>').join("") + '</div>' : "";
+        return '<li class="vr-row' + (r.fits ? " fits" : " out") + '" data-id="' + r.id + '" style="--card-color: var(--' + g.color + ')">' +
+          '<span class="vr-pos">' + medal(i) + '</span>' +
+          (g.thumb ? '<img loading="lazy" decoding="async" src="' + g.thumb + '" alt="">' : '<span class="vr-thumb-fallback"></span>') +
+          '<div class="vr-main"><div class="vr-name">' + escHtml(g.name) + '</div>' +
+          '<div class="vr-stats"><span>🗳️ ' + r.votes + (r.votes === 1 ? " voto" : " votos") + '</span><span>⚖️ ' + ptLabel(r.weight) + '</span>' +
+          (r.fits ? '' : '<span class="vr-out">ficou de fora</span>') + '</div>' + names + '</div></li>';
+      }).join("") + '</ol>';
+  }
+  document.getElementById("votedResult").addEventListener("click", e => {
+    const row = e.target.closest(".vr-row");
+    if(row) openVotedPopup(row.dataset.id, row);
+  });
+
   let votedCycleTimer = null;
   function renderVoted(){
     const grid = document.getElementById("votedGrid");
@@ -1773,6 +1817,7 @@ Texto do parágrafo aqui.
     }
 
     document.getElementById("emptyVoted").style.display = votedGames.length === 0 ? "block" : "none";
+    renderVotedResult();
   }
 
   // ---------- VOTED MODAL ----------
@@ -2183,7 +2228,9 @@ Texto do parágrafo aqui.
   const ghRaw = (path, ref) => gh("/contents/" + path.split("/").map(encodeURIComponent).join("/") + "?ref=" + ref, {}, "application/vnd.github.raw+json");
 
   function catalogJson(games, wish, voted){
-    return JSON.stringify({ games, wishlist: wish, voted, config: { voteBudget: VOTE_BUDGET, nightPoints: NIGHT_POINTS } }, null, 2) + "\n";
+    const data = { games, wishlist: wish, voted, config: { voteBudget: VOTE_BUDGET, nightPoints: NIGHT_POINTS } };
+    if(VOTED_RESULT) data.votedResult = VOTED_RESULT;
+    return JSON.stringify(data, null, 2) + "\n";
   }
 
   async function shortHash(b64){
@@ -2851,11 +2898,12 @@ Texto do parágrafo aqui.
   // Apuração (modo editor)
   let tallyRanking = [];
   let lastTally = null; // para recalcular quando mudarem os pontos da noite
+  let tallyNames = {}, tallyVoters = 0; // quem votou em cada jogo (planilha com o Apps Script novo)
   function finishTally(counts, valid, noteText, order){
     lastTally = [counts, valid, noteText, order];
     tallyRanking = Object.keys(counts).filter(id => GAMES.some(g => g.id === id)).map(id => {
       const g = GAMES.find(x => x.id === id);
-      return { id, name: g.name, votes: counts[id], weight: gameWeight(g), fits: false };
+      return { id, name: g.name, votes: counts[id], weight: gameWeight(g), fits: false, voters: tallyNames[id] || null };
     }).sort((a, b) => b.votes - a.votes ||
       (order ? order.indexOf(a.id) - order.indexOf(b.id) : a.weight - b.weight) ||
       a.name.localeCompare(b.name, "pt-BR"));
@@ -2882,7 +2930,8 @@ Texto do parágrafo aqui.
       const r = await voteApi();
       if(!r.ok) throw new Error(r.erro || "erro desconhecido");
       const counts = {};
-      (r.ranking || []).forEach(x => { counts[x.id] = x.votos; });
+      tallyNames = {}; tallyVoters = r.votantes || 0;
+      (r.ranking || []).forEach(x => { counts[x.id] = x.votos; if(Array.isArray(x.nomes)) tallyNames[x.id] = x.nomes; });
       finishTally(counts, r.votantes || 0, "", (r.ranking || []).map(x => x.id)); // mantém o desempate por horário da planilha
     }catch(e){
       box.innerHTML = '<p style="color:var(--crimson); font-size:13px; margin-top:10px;">Não consegui buscar os votos: ' + e.message + '</p>';
@@ -2932,6 +2981,17 @@ Texto do parágrafo aqui.
   function applyTallyToVoted(){
     if(!tallyRanking.length){ alert("Busque os votos da planilha primeiro."); return; }
     VOTED = tallyRanking.filter(r => r.fits).map(r => r.id);
+    // guarda também o resultado completo, mostrado embaixo do círculo nos Votados da vez
+    VOTED_RESULT = {
+      date: new Date().toISOString().slice(0, 10),
+      voters: tallyVoters,
+      nightPoints: Math.max(1, NIGHT_POINTS || VOTE_BUDGET),
+      ranking: tallyRanking.map(r => {
+        const o = { id: r.id, votes: r.votes, weight: r.weight, fits: r.fits };
+        if(r.voters) o.voters = r.voters;
+        return o;
+      })
+    };
     markDirty(); renderVoted();
     alert("Votados da vez atualizados (" + VOTED.length + " jogos). Lembre de clicar em Salvar no GitHub para publicar.");
   }
@@ -3328,6 +3388,7 @@ Texto do parágrafo aqui.
       GAMES = data.games || [];
       WISHLIST = data.wishlist || [];
       VOTED = data.voted || [];
+      VOTED_RESULT = data.votedResult && Array.isArray(data.votedResult.ranking) ? data.votedResult : null;
       const cfg = data.config || {};
       VOTE_BUDGET = Number(cfg.voteBudget) > 0 ? Number(cfg.voteBudget) : 8;
       NIGHT_POINTS = Number(cfg.nightPoints) > 0 ? Number(cfg.nightPoints) : VOTE_BUDGET;
