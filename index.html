@@ -418,6 +418,8 @@
   }
   .team-card ul{margin:0; padding-left:18px;}
   .team-card li{font-size:14.5px; margin-bottom:4px;}
+  .team-card{transition:transform .2s ease, box-shadow .2s ease;}
+  .team-card.speaking{transform:translateY(-3px) scale(1.02); box-shadow:5px 6px 0 rgba(var(--shade),0.28); outline:2px solid var(--ink); outline-offset:2px;}
 
   @media (max-width:720px){
     .sorteio-layout{grid-template-columns:1fr;}
@@ -2173,7 +2175,7 @@ Texto do parágrafo aqui.
   }
   function toggleSound(){
     soundOn = !soundOn;
-    if(!soundOn) stopRoletaSpecial();
+    if(!soundOn){ stopRoletaSpecial(); stopAnnounce(); }
     try{ localStorage.setItem(SOUND_KEY, soundOn ? "on" : "off"); }catch(e){}
     updateSoundToggle();
     playSfx("pick");
@@ -2665,6 +2667,7 @@ Texto do parágrafo aqui.
   }
 
   function sortTeams(){
+    stopAnnounce();
     const raw = document.getElementById("sorteioPeople").value;
     const people = raw.split(/[\n,]/).map(p => p.trim()).filter(Boolean);
     const resultsBox = document.getElementById("sorteioResults");
@@ -2707,7 +2710,46 @@ Texto do parágrafo aqui.
     btn.disabled = true;
     resultsBox.innerHTML = '<p class="empty-wish">🥁 Sorteando...</p>';
     playSfx("drumroll", ROLL_MS);
-    setTimeout(() => { resultsBox.innerHTML = html; btn.disabled = false; }, ROLL_MS);
+    speechUnlock(); // precisa acontecer no toque (iPhone só deixa falar depois de um toque)
+    setTimeout(() => { resultsBox.innerHTML = html; btn.disabled = false; announceTeams(teams); }, ROLL_MS);
+  }
+
+  // ---------- ANÚNCIO DOS TIMES POR VOZ (voz do próprio aparelho, em pt-BR) ----------
+  // Lê "Time 1: Kayo e Jônatas. Time 2: ..." depois do rufar; o card do time que está sendo lido fica destacado.
+  function pickPtVoice(){
+    if(!("speechSynthesis" in window)) return null;
+    const vs = speechSynthesis.getVoices();
+    const pt = vs.filter(v => /^pt[-_]BR/i.test(v.lang));
+    const pool = pt.length ? pt : vs.filter(v => /^pt/i.test(v.lang));
+    // vozes "neurais"/online costumam soar mais humanas
+    const score = v => (/natural|neural|online|google|enhanced|premium|luciana|francisca|thalita|antonio/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
+    return pool.sort((a, b) => score(b) - score(a))[0] || null;
+  }
+  if("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
+  function speechUnlock(){
+    try{ const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }catch(e){}
+  }
+  function stopAnnounce(){
+    try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){}
+    document.querySelectorAll(".team-card.speaking").forEach(c => c.classList.remove("speaking"));
+  }
+  function joinNames(list){
+    return list.length > 1 ? list.slice(0, -1).join(", ") + " e " + list[list.length - 1] : (list[0] || "");
+  }
+  function announceTeams(teams){
+    if(!soundOn || !("speechSynthesis" in window)) return;
+    stopAnnounce();
+    const voice = pickPtVoice();
+    const cards = document.querySelectorAll("#sorteioResults .team-card");
+    teams.forEach((team, i) => {
+      const u = new SpeechSynthesisUtterance(`Time ${i + 1}: ${joinNames(team)}.`);
+      u.lang = voice ? voice.lang : "pt-BR";
+      if(voice) u.voice = voice;
+      u.rate = 0.95; u.pitch = 1;
+      u.onstart = () => { cards.forEach(c => c.classList.remove("speaking")); if(cards[i]) cards[i].classList.add("speaking"); };
+      u.onend = u.onerror = () => { if(cards[i]) cards[i].classList.remove("speaking"); };
+      speechSynthesis.speak(u);
+    });
   }
 
   // ---------- INDICADOR DE ROLAGEM DAS ABAS ----------
