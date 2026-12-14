@@ -838,7 +838,7 @@
     <div class="vote-output">
       <div class="vote-actions">
         <button class="btn" id="voteSendBtn" onclick="sendVote()">Enviar voto</button>
-        <button class="btn ghost" onclick="clearVotes()">Limpar</button>
+        <button class="btn ghost" onclick="clearVotes()">Limpar todos os votos</button>
         <span class="vote-hint" id="voteCopyHint"></span>
       </div>
     </div>
@@ -2466,12 +2466,27 @@ Texto do parágrafo aqui.
     }
     persistVotes();
     renderVote();
+    // completou todos os pontos: rola até o botão "Enviar voto"
+    if(i < 0 && votePointsUsed() >= VOTE_BUDGET){
+      setTimeout(() => {
+        const send = document.getElementById("voteSendBtn");
+        if(send) send.scrollIntoView({behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center"});
+      }, 150);
+    }
   }
 
   function clearVotes(){
     myVotes = [];
     persistVotes();
     renderVote();
+    // volta para o começo da lista (barra de pontos no topo, nome e busca logo abaixo)
+    const row = document.querySelector("#voteSection .vote-name-row");
+    const status = document.getElementById("voteStatus");
+    if(row){
+      const gap = status ? status.offsetHeight + 14 : 0;
+      const y = row.getBoundingClientRect().top + window.scrollY - gap;
+      window.scrollTo({top: Math.max(0, y), behavior: prefersReducedMotion() ? "auto" : "smooth"});
+    }
   }
 
   // ---------- LIGAÇÃO COM A PLANILHA (Google Apps Script) ----------
