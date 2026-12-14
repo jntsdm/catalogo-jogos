@@ -684,6 +684,41 @@
     .card h3{font-size:14px; margin:0; line-height:1.25;}
   }
 
+  /* ---------- ZOOM DA GRADE (botões − / +: quantos cartões por linha) ---------- */
+  .zoom-row{display:flex; justify-content:flex-end; margin-top:18px;}
+  .zoom-row + .grid, .zoom-row + .wish-grid{margin-top:12px;}
+  .zoom-ctrl{display:inline-flex; align-items:center; gap:8px; font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--ink-soft);}
+  .zoom-label{min-width:86px; text-align:center;}
+  .zoom-btn{width:36px; height:36px; border-radius:50%; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font-size:20px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; -webkit-tap-highlight-color:transparent; transition:transform .12s ease, opacity .15s ease;}
+  .zoom-btn:active{transform:scale(.9);}
+  .zoom-btn:disabled{opacity:.3; cursor:default;}
+  html[data-cat-cols] .grid{grid-template-columns:repeat(var(--cat-cols), minmax(0, 1fr));}
+  html[data-wish-cols] .wish-grid{grid-template-columns:repeat(var(--wish-cols), minmax(0, 1fr));}
+  html[data-cat-cols="3"] .grid, html[data-wish-cols="3"] .wish-grid{gap:10px;}
+  html[data-cat-cols="4"] .grid, html[data-wish-cols="4"] .wish-grid{gap:8px;}
+  html[data-cat-cols="5"] .grid, html[data-wish-cols="5"] .wish-grid,
+  html[data-cat-cols="6"] .grid, html[data-wish-cols="6"] .wish-grid,
+  html[data-cat-cols="7"] .grid, html[data-wish-cols="7"] .wish-grid,
+  html[data-cat-cols="8"] .grid, html[data-wish-cols="8"] .wish-grid{gap:6px;}
+  /* cartões estreitos: tudo encolhe junto com a largura do cartão (unidades cqw) */
+  html[data-cat-cols] .card, html[data-wish-cols] .wish-card{container-type:inline-size;}
+  @container (max-width:160px){
+    .card .corner, .card .card-meta, .card .chips{display:none;}
+    .card .thumb-wrap{margin:0 0 6cqw;}
+    .card img.thumb, .card .thumb-fallback{height:60cqw; margin:0; border-radius:6px;}
+    .card h3{font-size:clamp(8px, 9cqw, 14px); margin:0; line-height:1.2; text-align:center; overflow-wrap:anywhere;}
+    .wish-card .wish-thumb{height:80cqw;}
+    .wish-card .wish-name{font-size:clamp(8px, 9cqw, 15px); padding:5cqw 6cqw 7cqw; line-height:1.2; overflow-wrap:anywhere;}
+    .wish-tag{font-size:max(7px, 6.5cqw); top:4px; left:4px; padding:2px 5px;}
+    .wish-card .wish-actions button{width:20px; height:20px; font-size:10px;}
+  }
+  @container (max-width:90px){ .wish-tag{display:none;} }
+  @media (max-width:520px){
+    html[data-cat-cols="3"] .card{padding:6px 6px 8px; border-radius:11px;}
+    html[data-cat-cols="4"] .card, html[data-cat-cols="5"] .card{padding:4px 4px 6px; border-radius:9px; box-shadow:2px 2px 0 rgba(var(--shade),0.18);}
+    html[data-wish-cols="4"] .wish-card, html[data-wish-cols="5"] .wish-card{border-radius:9px; box-shadow:2px 2px 0 rgba(var(--shade),0.18);}
+  }
+
   /* ---------- VOTAÇÃO COM PESO ---------- */
   .vote-intro{color:var(--ink-soft); font-size:14px; margin:0 0 14px; max-width:620px;}
   .vote-status{position:sticky; top:0; z-index:5; background:var(--paper); border:1.5px solid var(--ink); border-radius:14px; padding:12px 16px; margin-bottom:14px; box-shadow:3px 3px 0 rgba(var(--shade),0.15);}
@@ -786,6 +821,13 @@
       <div class="filter-row" id="filterRow"><button class="filter-chip active" onclick="setCategoryFilter('all')">Todos</button><button class="filter-toggle" id="filterToggle" onclick="toggleFilterExpand()">▾ Ver todas categorias</button></div>
     </div>
 
+    <div class="zoom-row">
+      <div class="zoom-ctrl" data-zoom="cat">
+        <button type="button" class="zoom-btn" data-dir="1" aria-label="Diminuir os cartões (mais por linha)">−</button>
+        <span class="zoom-label"></span>
+        <button type="button" class="zoom-btn" data-dir="-1" aria-label="Aumentar os cartões (menos por linha)">+</button>
+      </div>
+    </div>
     <div class="grid" id="grid"></div>
     <p class="empty-state" id="emptyState" style="display: none;">Nenhum jogo encontrado com esse nome.</p>
 
@@ -812,6 +854,13 @@
       <button class="btn" onclick="openWishModal()" data-editor-only="">+ Adicionar desejo</button>
     </div>
 
+    <div class="zoom-row">
+      <div class="zoom-ctrl" data-zoom="wish">
+        <button type="button" class="zoom-btn" data-dir="1" aria-label="Diminuir os cartões (mais por linha)">−</button>
+        <span class="zoom-label"></span>
+        <button type="button" class="zoom-btn" data-dir="-1" aria-label="Aumentar os cartões (menos por linha)">+</button>
+      </div>
+    </div>
     <div class="wish-grid" id="wishGrid"></div>
     <p class="empty-wish" id="emptyWish" style="display:none;">Nenhum desejo encontrado com esse nome.</p>
   </div>
@@ -1339,6 +1388,84 @@ Texto do parágrafo aqui.
     });
     document.querySelectorAll("#grid .card.is-expanded").forEach(c => c.classList.remove("is-expanded"));
   }
+  // ---------- ZOOM DA GRADE: − / + mudam quantos cartões cabem por linha (Catálogo e Desejos) ----------
+  // Celular: 2 (normal) a 5 por linha; tela grande: 2 a 8. Lembrado no navegador, separado por aba.
+  const ZOOM = {
+    cat:  { grid: "grid",     attr: "catCols",  css: "--cat-cols",  item: ".card",      key: "catalogo-colunas-catalogo" },
+    wish: { grid: "wishGrid", attr: "wishCols", css: "--wish-cols", item: ".wish-card", key: "catalogo-colunas-desejos" }
+  };
+  const zoomMax = () => window.innerWidth <= 520 ? 5 : 8;
+  const ZOOM_MIN = 2;
+  function zoomCols(which){
+    const z = ZOOM[which], set = +document.documentElement.dataset[z.attr];
+    if(set) return set;
+    const g = document.getElementById(z.grid);
+    if(!g || !g.offsetWidth) return 2; // grade escondida (outra aba): o normal do celular
+    const n = getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length;
+    return n >= 1 ? n : 2;
+  }
+  function applyZoom(which, n){
+    const z = ZOOM[which], root = document.documentElement;
+    if(n){ root.dataset[z.attr] = n; root.style.setProperty(z.css, n); }
+    else { delete root.dataset[z.attr]; root.style.removeProperty(z.css); }
+    updateZoomUI(which);
+  }
+  function updateZoomUI(which){
+    const ctrl = document.querySelector(`.zoom-ctrl[data-zoom="${which}"]`); if(!ctrl) return;
+    const n = zoomCols(which);
+    ctrl.querySelector(".zoom-label").textContent = `${n} por linha`;
+    ctrl.querySelector('[data-dir="1"]').disabled = n >= zoomMax();
+    ctrl.querySelector('[data-dir="-1"]').disabled = n <= ZOOM_MIN;
+  }
+  function zoomGrid(which, dir){
+    const z = ZOOM[which], grid = document.getElementById(z.grid);
+    const cur = zoomCols(which), next = Math.min(zoomMax(), Math.max(ZOOM_MIN, cur + dir));
+    if(next === cur) return;
+    if(which === "cat") hideOpenRules();
+    playSfx(dir > 0 ? "unpick" : "pick");
+    const animate = !prefersReducedMotion() && grid && grid.animate;
+    // "FLIP": guarda onde cada cartão visível estava, troca a grade e anima de lá até o lugar novo
+    const items = animate ? [...grid.querySelectorAll(z.item)].filter(el => el.style.display !== "none") : [];
+    const before = new Map();
+    let anchor = null, anchorTop = 0;
+    items.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if(r.bottom > -200 && r.top < window.innerHeight + 200) before.set(el, r);
+      if(!anchor && r.bottom > 60){ anchor = el; anchorTop = r.top; }
+    });
+    applyZoom(which, next);
+    try{ localStorage.setItem(z.key, String(next)); }catch(e){}
+    // mantém no mesmo lugar da tela o cartão que estava no topo (zoom "em volta" do que você olhava)
+    if(anchor){
+      const delta = anchor.getBoundingClientRect().top - anchorTop;
+      if(Math.abs(delta) > 1) window.scrollTo({ top: window.scrollY + delta, behavior: "instant" });
+    }
+    if(!animate) return;
+    const vh = window.innerHeight;
+    items.forEach(el => {
+      const b = el.getBoundingClientRect();
+      if(b.bottom < -50 || b.top > vh + 50) return;
+      const a = before.get(el);
+      if(!a){ el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" }); return; }
+      const dx = a.left - b.left, dy = a.top - b.top, sx = a.width / b.width, sy = a.height / b.height;
+      el.animate([
+        { transformOrigin: "0 0", transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+        { transformOrigin: "0 0", transform: "none" }
+      ], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
+    });
+  }
+  document.querySelectorAll(".zoom-ctrl").forEach(ctrl => {
+    const which = ctrl.dataset.zoom;
+    ctrl.querySelectorAll(".zoom-btn").forEach(b => b.addEventListener("click", () => zoomGrid(which, +b.dataset.dir)));
+    let saved = 0;
+    try{ saved = +localStorage.getItem(ZOOM[which].key) || 0; }catch(e){}
+    if(saved) applyZoom(which, Math.min(zoomMax(), Math.max(ZOOM_MIN, saved)));
+    else updateZoomUI(which);
+  });
+  window.addEventListener("resize", () => Object.keys(ZOOM).forEach(w => {
+    const n = +document.documentElement.dataset[ZOOM[w].attr];
+    if(n > zoomMax()) applyZoom(w, zoomMax()); else updateZoomUI(w);
+  }));
   const prefersReducedMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   // ----- Animação card ⇄ regras -----
@@ -1505,6 +1632,7 @@ Texto do parágrafo aqui.
     if(tab === "voted"){ renderVoted(); if(VOTED.length) playSfx("trophy"); }
     if(tab === "vote") renderVote();
     if(tab === "bonus") renderBonus();
+    if(tab === "catalog" || tab === "wish"){ try{ updateZoomUI(tab === "wish" ? "wish" : "cat"); }catch(e){} }
   }
 
   // ---------- VOTED RENDER ----------
