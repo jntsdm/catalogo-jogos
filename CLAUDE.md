@@ -16,10 +16,11 @@ Responda sempre em **português do Brasil**. Este repositório é o site do cat�
 
 ```
 index.html            código do site (HTML + CSS + JS), sem dados (~100 KB)
-dados/catalogo.json   {"games": [...], "wishlist": [...], "voted": [...]}
+dados/catalogo.json   {"games": [...], "wishlist": [...], "voted": [...], "config": {"voteBudget": 8, "nightPoints": 8}}
 img/<id>-<hash>.jpg   fotos comprimidas; o hash (8 hex do SHA-256) muda quando a foto muda
 sons/                 áudios do dono usados pelo site (MP3 comprimido)
 ferramentas/catalogo.py  funções para editar dados e imagens
+ferramentas/votacao-apps-script.gs  código do Apps Script da planilha (com a chave TROCADA por um marcador; a real fica só no script do dono)
 ```
 
 O site lê `dados/catalogo.json` ao abrir e carrega as fotos só quando aparecem na tela. Abrir o `index.html` direto do computador (duplo clique) não funciona: use o link do site ou `python3 -m http.server`.
@@ -52,6 +53,9 @@ O site lê `dados/catalogo.json` ao abrir e carrega as fotos só quando aparecem
 
 ### Desejo (`wishlist`)
 `{"id": "slug-desejo", "name": "...", "thumb": "img/..."}`; o id termina em `-desejo`.
+
+### Configuração (`config`)
+`voteBudget` = pontos por votante (padrão 8); `nightPoints` = "Pontos da noite" usados em "Marcar como Votados da vez". O editor muda nos campos da apuração (aba Votação) e grava com **Salvar no GitHub**; `voteBudget` também vai para a planilha em **Enviar pesos para a planilha**.
 
 ### Votados da vez (`voted`)
 Lista de ids de `games`, qualquer quantidade (inclusive 0), sem repetir, na ordem pedida.
@@ -98,7 +102,7 @@ Alterar `weight` e lembrar de **"Enviar pesos para a planilha"**.
 Preencher `bombonus` com texto curto e claro; sem regra = `"—"`.
 
 ### 3.10 Orçamento de votação
-Hoje **8 pontos**: `VOTE_BUDGET = 8` no `index.html` **e** `MAX_PONTOS = 8` no Apps Script (o texto da aba Votação e o help do campo Peso também citam 8). Para mudar, alterar tudo e avisar que o script precisa ser reimplantado (seção 9).
+Fica em `config.voteBudget` (JSON) e é aplicado na planilha pelo botão "Enviar pesos para a planilha" (o Apps Script guarda em ScriptProperties `MAX_PONTOS`; a constante `MAX_PONTOS` do script é só o padrão). Não precisa mais reimplantar o script para mudar. Os textos do site usam `.vote-budget-text`.
 
 ### 3.11 Interface / textos
 Editar o `index.html` com cuidado (ferramenta de edição de texto, nunca regex no arquivo inteiro). Testar (seção 10).
@@ -156,9 +160,9 @@ Botão **💾 Salvar no GitHub**: envia fotos novas como arquivos, grava `dados/
 - Servidor: nome obrigatório; ids desconhecidos rejeitados; acima de 8 pontos rejeitado.
 - Abas: **Votos**, **Pesos** (alimentada por "Enviar pesos para a planilha": `{acao:'pesos', chave, jogos:[{id,nome,peso}]}`), **Ranking** (Jogo | Votos | Peso).
 - Ranking: mais votos → menor soma dos horários → voto individual mais antigo → nome.
-- Ferramentas do editor na Votação: Buscar votos da planilha, Apurar votos colados (`VOTANTE:`/`VOTO:`), Marcar como Votados da vez, Enviar pesos para a planilha.
+- Ferramentas do editor na Votação: campos **Pontos por votante** e **Pontos da noite**; botões Buscar votos da planilha, Marcar como Votados da vez, Enviar pesos para a planilha (manda também `maxPontos`) e **Zerar votos da planilha** (`{acao:'zerar', chave}` apaga as linhas da aba Votos, mantém o cabeçalho; pede confirmação).
 - **Jogo novo não exige mexer no script**, só "Enviar pesos".
-- Mudar orçamento, critérios, colunas ou chave: alterar o `.gs` (não está neste repositório; peça ao dono) e reimplantar: colar código → salvar → **Implantar → Gerenciar implantações → lápis → Versão: Nova versão → Implantar**. A URL não muda. Depois rodar `configurar` (1ª vez) e/ou `atualizarRanking`.
+- Mudar critérios, colunas ou chave: alterar `ferramentas/votacao-apps-script.gs`, entregar ao dono (ele troca o marcador pela chave dele) e reimplantar: colar código → salvar → **Implantar → Gerenciar implantações → lápis → Versão: Nova versão → Implantar**. A URL não muda. Depois rodar `configurar` (1ª vez) e/ou `atualizarRanking`.
 - O sandbox do Claude não alcança script.google.com: teste com mocks e diga ao dono o que conferir.
 
 ## 10. Testes antes do push

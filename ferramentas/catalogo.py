@@ -2,7 +2,7 @@
 
 Estrutura do site:
   index.html             código do site (sem dados)
-  dados/catalogo.json    {"games": [...], "wishlist": [...], "voted": [...]}
+  dados/catalogo.json    {"games": [...], "wishlist": [...], "voted": [...], "config": {"voteBudget": 8, "nightPoints": 8}}
   img/<id>-<hash>.jpg    fotos comprimidas (o hash muda quando a foto muda, evitando cache velho)
 
 Uso típico:
@@ -85,6 +85,9 @@ def validar(cat):
         assert isinstance(g.get("bombonus"), str), f"bombonus inválido: {g['id']}"
     assert all(v in ids for v in cat["voted"]), "VOTED com id inexistente"
     assert len(cat["voted"]) == len(set(cat["voted"])), "VOTED repetido"
+    cfg = cat.get("config", {})
+    for k in ("voteBudget", "nightPoints"):
+        assert k not in cfg or (isinstance(cfg[k], int) and cfg[k] >= 1), f"config.{k} inválido"
     for item in cat["games"] + cat["wishlist"]:
         for k in ("thumb", "expansionThumb"):
             v = item.get(k) or ""

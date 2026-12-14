@@ -703,6 +703,10 @@
   .vote-output .vote-hint{font-size:12px; color:var(--ink-soft);}
   .vote-tally{display:none; margin-top:30px; padding-top:18px; border-top:2px solid var(--ink);}
   body.is-editor .vote-tally{display:block;}
+  .tally-config{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-bottom:6px;}
+  .tally-config .sort-label{margin:0;}
+  .tally-num{width:70px; padding:8px 10px; border:1.5px solid var(--ink); border-radius:999px; background:var(--paper); font-size:14px; color:var(--ink);}
+  .tally-help{font-size:12.5px; color:var(--ink-soft); margin:6px 0 12px;}
   .vote-tally textarea{width:100%; min-height:120px; padding:12px 14px; border:1.5px solid var(--ink); border-radius:12px; background:var(--paper); font-size:13px; color:var(--ink); resize:vertical; margin-bottom:10px;}
   .tally-table{width:100%; border-collapse:collapse; font-size:13px; margin-top:12px;}
   .tally-table th, .tally-table td{text-align:left; padding:6px 8px; border-bottom:1px solid var(--rule);}
@@ -806,7 +810,7 @@
 
   <!-- VOTAÇÃO COM PESO -->
   <div class="section" id="voteSection">
-    <p class="vote-intro">Cada jogo custa pontos conforme a duração e a complexidade (1 ponto ≈ 30 minutos de jogo, contando a explicação das regras). Você tem <strong>8 pontos</strong> para distribuir. Escolha seus jogos, informe seu nome e clique em <strong>Enviar voto</strong>.</p>
+    <p class="vote-intro">Cada jogo custa pontos conforme a duração e a complexidade (1 ponto ≈ 30 minutos de jogo, contando a explicação das regras). Você tem <strong><span class="vote-budget-text">8</span> pontos</strong> para distribuir. Escolha seus jogos, informe seu nome e clique em <strong>Enviar voto</strong>.</p>
 
     <div class="vote-status" id="voteStatus">
       <div class="vote-status-top">
@@ -832,15 +836,19 @@
     </div>
 
     <div class="vote-tally">
-      <label class="sort-label" for="tallyInput">Apuração (modo editor): cole aqui os votos recebidos</label>
-      <textarea id="tallyInput" placeholder="Cole as mensagens de voto. Cada uma deve ter as linhas VOTANTE: e VOTO:"></textarea>
+      <p class="sort-label" style="margin:0 0 10px;">Apuração e ajustes (modo editor)</p>
+      <div class="tally-config">
+        <label for="cfgVoteBudget" class="sort-label">Pontos por votante:</label>
+        <input type="number" id="cfgVoteBudget" class="tally-num" value="8" min="1" max="99">
+        <label for="tallyNightPts" class="sort-label">Pontos da noite:</label>
+        <input type="number" id="tallyNightPts" class="tally-num" value="8" min="1" max="99">
+      </div>
+      <p class="tally-help">Mudou os pontos? Clique em <strong>Salvar no GitHub</strong> (vale no site para todos) e, se mudou os pontos por votante, também em <strong>Enviar pesos para a planilha</strong> (vale na validação dos votos).</p>
       <div class="vote-actions" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-        <label for="tallyNightPts" class="sort-label" style="margin:0;">Pontos da noite:</label>
-        <input type="number" id="tallyNightPts" value="8" min="1" max="99" style="width:70px; padding:8px 10px; border:1.5px solid var(--ink); border-radius:999px; background:var(--paper); font-size:14px; color:var(--ink);">
         <button class="btn" onclick="loadSheetTally()">Buscar votos da planilha</button>
-        <button class="btn ghost" onclick="tallyVotes()">Apurar votos colados</button>
         <button class="btn ghost" onclick="applyTallyToVoted()">Marcar como Votados da vez</button>
         <button class="btn ghost" onclick="syncWeights()">Enviar pesos para a planilha</button>
+        <button class="btn danger" onclick="resetSheetVotes()">Zerar votos da planilha</button>
       </div>
       <div id="tallyResult"></div>
     </div>
@@ -957,7 +965,7 @@ Sávia</textarea>
     <div class="field">
       <label>Peso na votação (pontos)</label>
       <input type="text" id="fWeight" inputmode="numeric" placeholder="1">
-      <div class="help">1 ponto ≈ 30 min de noite, contando a explicação. Cada votante tem 8 pontos.</div>
+      <div class="help">1 ponto ≈ 30 min de noite, contando a explicação. Cada votante tem <span class="vote-budget-text">8</span> pontos.</div>
     </div>
 
     <div class="field">
@@ -1926,7 +1934,7 @@ Texto do parágrafo aqui.
   const ghRaw = (path, ref) => gh("/contents/" + path.split("/").map(encodeURIComponent).join("/") + "?ref=" + ref, {}, "application/vnd.github.raw+json");
 
   function catalogJson(games, wish, voted){
-    return JSON.stringify({ games, wishlist: wish, voted }, null, 2) + "\n";
+    return JSON.stringify({ games, wishlist: wish, voted, config: { voteBudget: VOTE_BUDGET, nightPoints: NIGHT_POINTS } }, null, 2) + "\n";
   }
 
   async function shortHash(b64){
@@ -2406,7 +2414,16 @@ Texto do parágrafo aqui.
   document.addEventListener("visibilitychange", () => { if(document.hidden && voiceOn) toggleVoice(); });
 
   // ---------- VOTAÇÃO COM PESO ----------
-  const VOTE_BUDGET = 8; // pontos que cada votante pode distribuir (1 ponto ≈ 30 min de jogo, contando a explicação)
+  // Pontos que cada votante pode distribuir e "pontos da noite" (quanto cabe numa noite ao marcar os Votados da vez).
+  // Vêm de dados/catalogo.json ("config"); o editor muda nos campos da apuração e salva com "Salvar no GitHub".
+  let VOTE_BUDGET = 8;
+  let NIGHT_POINTS = 8;
+  function updateBudgetTexts(){
+    document.querySelectorAll(".vote-budget-text").forEach(el => el.textContent = VOTE_BUDGET);
+    const b = document.getElementById("cfgVoteBudget"), n = document.getElementById("tallyNightPts");
+    if(b && document.activeElement !== b) b.value = VOTE_BUDGET;
+    if(n && document.activeElement !== n) n.value = NIGHT_POINTS;
+  }
   const VOTE_STORAGE_KEY = "votacao-pesos-v1";
   let myVotes = [];
   try{
@@ -2533,45 +2550,16 @@ Texto do parágrafo aqui.
 
   // Apuração (modo editor)
   let tallyRanking = [];
-  function tallyVotes(){
-    const raw = document.getElementById("tallyInput").value;
-    const byVoter = {};
-    let currentName = "", over = 0, noName = 0, replaced = 0;
-    raw.split(/\r?\n/).forEach(line => {
-      const mn = line.match(/VOTANTE:\s*(.+)$/i);
-      if(mn){ currentName = mn[1].trim(); return; }
-      const mv = line.match(/VOTO:([a-z0-9,\-]+)/i);
-      if(!mv) return;
-      const name = currentName; currentName = "";
-      const ids = Array.from(new Set(mv[1].split(",").filter(Boolean))).filter(id => GAMES.some(g => g.id === id));
-      if(!ids.length) return;
-      if(!name){ noName++; return; }
-      const pts = ids.reduce((s, id) => s + gameWeight(GAMES.find(g => g.id === id)), 0);
-      if(pts > VOTE_BUDGET){ over++; return; }
-      const key = name.toLowerCase();
-      if(byVoter[key]) replaced++;
-      byVoter[key] = { name, ids };
-    });
-    const counts = {};
-    const voters = Object.keys(byVoter);
-    voters.forEach(k => byVoter[k].ids.forEach(id => { counts[id] = (counts[id] || 0) + 1; }));
-    const valid = voters.length;
-    const notes = [];
-    if(replaced) notes.push(replaced + " voto(s) repetido(s) do mesmo nome (vale o último)");
-    if(noName) notes.push(noName + " sem nome (ignorado(s))");
-    if(over) notes.push(over + " acima de " + VOTE_BUDGET + " pontos (ignorado(s))");
-    const noteText = notes.length ? " (" + notes.join("; ") + ")" : "";
-    finishTally(counts, valid, noteText);
-  }
-
+  let lastTally = null; // para recalcular quando mudarem os pontos da noite
   function finishTally(counts, valid, noteText, order){
+    lastTally = [counts, valid, noteText, order];
     tallyRanking = Object.keys(counts).filter(id => GAMES.some(g => g.id === id)).map(id => {
       const g = GAMES.find(x => x.id === id);
       return { id, name: g.name, votes: counts[id], weight: gameWeight(g), fits: false };
     }).sort((a, b) => b.votes - a.votes ||
       (order ? order.indexOf(a.id) - order.indexOf(b.id) : a.weight - b.weight) ||
       a.name.localeCompare(b.name, "pt-BR"));
-    const nightBudget = Math.max(1, Number(document.getElementById("tallyNightPts").value) || VOTE_BUDGET);
+    const nightBudget = Math.max(1, NIGHT_POINTS || VOTE_BUDGET);
     let used = 0;
     tallyRanking.forEach(r => { if(used + r.weight <= nightBudget){ r.fits = true; used += r.weight; } });
 
@@ -2604,16 +2592,45 @@ Texto do parágrafo aqui.
   async function syncWeights(){
     const box = document.getElementById("tallyResult");
     try{
-      const r = await voteApi({ acao: "pesos", chave: EDITOR_KEY, jogos: GAMES.map(g => ({ id: g.id, nome: g.name, peso: gameWeight(g) })) });
+      const r = await voteApi({ acao: "pesos", chave: EDITOR_KEY, maxPontos: VOTE_BUDGET, jogos: GAMES.map(g => ({ id: g.id, nome: g.name, peso: gameWeight(g) })) });
       if(!r.ok) throw new Error(r.erro || "erro desconhecido");
-      box.innerHTML = '<p style="font-size:13px; margin-top:10px;">Pesos enviados: ' + r.jogos + ' jogos atualizados na planilha.</p>';
+      const aviso = r.maxPontos === undefined ? " (a planilha ainda usa o limite antigo: atualize o Apps Script para ela aceitar os pontos por votante)" : " Limite por votante na planilha: " + r.maxPontos + " pontos.";
+      box.innerHTML = '<p style="font-size:13px; margin-top:10px;">Pesos enviados: ' + r.jogos + ' jogos atualizados na planilha.' + aviso + '</p>';
     }catch(e){
       box.innerHTML = '<p style="color:var(--crimson); font-size:13px; margin-top:10px;">Não consegui enviar os pesos: ' + e.message + '</p>';
     }
   }
 
+  async function resetSheetVotes(){
+    const box = document.getElementById("tallyResult");
+    if(!confirm("Apagar TODOS os votos da planilha? Isso não dá para desfazer.")) return;
+    box.innerHTML = '<p style="font-size:13px; margin-top:10px;">Zerando votos na planilha...</p>';
+    try{
+      const r = await voteApi({ acao: "zerar", chave: EDITOR_KEY });
+      if(!r.ok) throw new Error(r.erro || "erro desconhecido");
+      if(r.apagados === undefined) throw new Error("a planilha ainda não conhece este botão: atualize o Apps Script (nova versão) e tente de novo");
+      tallyRanking = []; lastTally = null;
+      box.innerHTML = '<p style="font-size:13px; margin-top:10px;">Votação zerada: ' + r.apagados + ' voto(s) apagado(s) da planilha.</p>';
+    }catch(e){
+      box.innerHTML = '<p style="color:var(--crimson); font-size:13px; margin-top:10px;">Não consegui zerar: ' + e.message + '</p>';
+    }
+  }
+
+  // Campos de pontos (modo editor): mudam na hora no site e ficam marcados para "Salvar no GitHub".
+  document.getElementById("cfgVoteBudget").addEventListener("change", e => {
+    const v = Math.max(1, Math.min(99, Math.round(Number(e.target.value)) || 8));
+    if(v === VOTE_BUDGET){ e.target.value = v; return; }
+    VOTE_BUDGET = v; markDirty(); updateBudgetTexts(); renderVote();
+  });
+  document.getElementById("tallyNightPts").addEventListener("change", e => {
+    const v = Math.max(1, Math.min(99, Math.round(Number(e.target.value)) || 8));
+    if(v === NIGHT_POINTS){ e.target.value = v; return; }
+    NIGHT_POINTS = v; markDirty(); updateBudgetTexts();
+    if(lastTally) finishTally(...lastTally);
+  });
+
   function applyTallyToVoted(){
-    if(!tallyRanking.length){ alert("Apure os votos primeiro."); return; }
+    if(!tallyRanking.length){ alert("Busque os votos da planilha primeiro."); return; }
     VOTED = tallyRanking.filter(r => r.fits).map(r => r.id);
     markDirty(); renderVoted();
     alert("Votados da vez atualizados (" + VOTED.length + " jogos). Lembre de clicar em Salvar no GitHub para publicar.");
@@ -3011,6 +3028,10 @@ Texto do parágrafo aqui.
       GAMES = data.games || [];
       WISHLIST = data.wishlist || [];
       VOTED = data.voted || [];
+      const cfg = data.config || {};
+      VOTE_BUDGET = Number(cfg.voteBudget) > 0 ? Number(cfg.voteBudget) : 8;
+      NIGHT_POINTS = Number(cfg.nightPoints) > 0 ? Number(cfg.nightPoints) : VOTE_BUDGET;
+      updateBudgetTexts();
       dataBaseline = text;
     }catch(e){
       grid.innerHTML = "";

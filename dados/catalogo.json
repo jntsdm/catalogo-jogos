@@ -1410,5 +1410,9 @@
     "magical-athlete",
     "qual-e-o-seu-meme",
     "hitster-lado-b"
-  ]
+  ],
+  "config": {
+    "voteBudget": 8,
+    "nightPoints": 8
+  }
 }
