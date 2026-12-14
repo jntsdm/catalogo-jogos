@@ -132,6 +132,8 @@
   header h1 .t-letter{-webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none;}
   header h1 .t-letter.t-hit{display:inline-block; animation:t-hop .45s cubic-bezier(.3,1.6,.5,1);}
   @keyframes t-hop{ 40%{ transform:translateY(-.22em) scale(1.15); } }
+  /* no arco-íris o título é texto "vazado"; a letra que pula precisa do próprio degradê para não sumir */
+  html[data-palette="rainbow"] header h1 .t-letter.t-hit{background:var(--rainbow); background-size:600% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:t-hop .45s cubic-bezier(.3,1.6,.5,1), rainbow-slide 3s linear infinite;}
   header p.sub{color:var(--ink-soft); font-size:15px; max-width:480px; margin:0 auto;}
   .suit-row{display:flex; justify-content:center; gap:10px; margin-top:22px;}
   .pip{width:9px;height:9px;border-radius:50%; opacity:.9;}
@@ -2393,6 +2395,7 @@ Texto do parágrafo aqui.
       if(!hit || !soundOn) return;
       try{ if(secretAudio){ secretAudio.pause(); } secretAudio = new Audio(hit.arquivo); const p = secretAudio.play(); if(p && p.catch) p.catch(() => {}); }catch(err){}
       el.classList.remove("t-hit"); void el.offsetWidth; el.classList.add("t-hit");
+      clearTimeout(el._hitT); el._hitT = setTimeout(() => el.classList.remove("t-hit"), 480);
     });
   })();
   function stopSecretAudio(){ if(secretAudio){ try{ secretAudio.pause(); }catch(e){} secretAudio = null; } }
