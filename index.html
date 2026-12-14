@@ -688,7 +688,6 @@
   .zoom-row{display:flex; justify-content:flex-end; margin-top:18px;}
   .zoom-row + .grid, .zoom-row + .wish-grid{margin-top:12px;}
   .zoom-ctrl{display:inline-flex; align-items:center; gap:8px; font-family:"IBM Plex Mono", monospace; font-size:12px; color:var(--ink-soft);}
-  .zoom-label{min-width:86px; text-align:center;}
   .zoom-btn{width:36px; height:36px; border-radius:50%; border:1.5px solid var(--ink); background:var(--paper); color:var(--ink); font-size:20px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; -webkit-tap-highlight-color:transparent; transition:transform .12s ease, opacity .15s ease;}
   .zoom-btn:active{transform:scale(.9);}
   .zoom-btn:disabled{opacity:.3; cursor:default;}
@@ -813,7 +812,7 @@
 
     <div class="sort-row" id="sortRow">
       <span class="sort-label">Ordenar por:</span>
-      <button class="filter-chip active" id="sortRecent" onclick="setSortMode('recent')">Recentemente adicionado</button>
+      <button class="filter-chip active" id="sortRecent" onclick="setSortMode('recent')">Recentes</button>
       <button class="filter-chip" id="sortAlpha" onclick="setSortMode('alpha')">Ordem alfabética</button>
     </div>
 
@@ -824,7 +823,6 @@
     <div class="zoom-row">
       <div class="zoom-ctrl" data-zoom="cat">
         <button type="button" class="zoom-btn" data-dir="1" aria-label="Diminuir os cartões (mais por linha)">−</button>
-        <span class="zoom-label"></span>
         <button type="button" class="zoom-btn" data-dir="-1" aria-label="Aumentar os cartões (menos por linha)">+</button>
       </div>
     </div>
@@ -857,7 +855,6 @@
     <div class="zoom-row">
       <div class="zoom-ctrl" data-zoom="wish">
         <button type="button" class="zoom-btn" data-dir="1" aria-label="Diminuir os cartões (mais por linha)">−</button>
-        <span class="zoom-label"></span>
         <button type="button" class="zoom-btn" data-dir="-1" aria-label="Aumentar os cartões (menos por linha)">+</button>
       </div>
     </div>
@@ -1413,7 +1410,7 @@ Texto do parágrafo aqui.
   function updateZoomUI(which){
     const ctrl = document.querySelector(`.zoom-ctrl[data-zoom="${which}"]`); if(!ctrl) return;
     const n = zoomCols(which);
-    ctrl.querySelector(".zoom-label").textContent = `${n} por linha`;
+    ctrl.title = `${n} por linha`;
     ctrl.querySelector('[data-dir="1"]').disabled = n >= zoomMax();
     ctrl.querySelector('[data-dir="-1"]').disabled = n <= ZOOM_MIN;
   }
