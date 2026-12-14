@@ -2280,7 +2280,9 @@ Texto do parágrafo aqui.
   }
   // Apelidos de como o grupo fala certos jogos (texto já normalizado: minúsculo, sem acento).
   const VOICE_SHORTCUTS = [
-    { re: /^uno (?:.* )?nou? m[eu]r?[sc][iy]$/, id: "uno-show-em-no-mercy" } // "uno no merci", "uno nou murci", "uno no mercy"
+    { re: /^uno (?:.* )?nou? m[eu]r?[sc][iy]$/, id: "uno-show-em-no-mercy" }, // "uno no merci", "uno nou murci", "uno no mercy"
+    // "de baidingui ofi iazek", "the binding of isaac", "bainding of isaque" (com ou sem "four souls" no fim)
+    { re: /^(?:d[eiy]? |the |di )?b(?:a|ai|ay|i|e)n?d\S* (?:o\S* )?\S*[sz]\S*[ckq]\S*(?: .*)?$/, id: "four-souls" }
   ];
   function findShortcut(spoken, list){
     const q = normVoice(spoken);
