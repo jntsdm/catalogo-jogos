@@ -39,6 +39,22 @@
   html[data-palette="ochre"][data-theme="dark"]{--paper:#1d180c; --paper-2:#2a2312; --ink:#f1e6c6; --ink-soft:#bba878; --rule:#4d4224;}
   html[data-palette="indigo"]:not([data-theme="dark"]){--paper:#e1e7f0; --paper-2:#cfd8e6; --ink:#141c2b; --ink-soft:#48536a; --rule:#aebbd0;}
   html[data-palette="indigo"][data-theme="dark"]{--paper:#10151f; --paper-2:#18202e; --ink:#dde5f2; --ink-soft:#9aa8c0; --rule:#33405a;}
+  /* combinações secretas: tocar em dois pontinhos ao mesmo tempo (fundo na 1ª cor, cartões na 2ª) */
+  html[data-palette="crimson-forest"]:not([data-theme="dark"]){--paper:#f4e4de; --paper-2:#d3e0cc; --ink:#201b16; --ink-soft:#595246; --rule:#c6bda9; --combo-a:#f4e4de; --combo-b:#e4ecdf;}
+  html[data-palette="crimson-forest"][data-theme="dark"]{--paper:#1f1312; --paper-2:#1a261d; --ink:#e8e4da; --ink-soft:#b0a799; --rule:#443f36; --combo-a:#1f1312; --combo-b:#111a14;}
+  html[data-palette="crimson-ochre"]:not([data-theme="dark"]){--paper:#f4e4de; --paper-2:#ecdfb8; --ink:#2a1b0f; --ink-soft:#6a523a; --rule:#d8bc9b; --combo-a:#f4e4de; --combo-b:#f5ecd2;}
+  html[data-palette="crimson-ochre"][data-theme="dark"]{--paper:#1f1312; --paper-2:#2a2312; --ink:#f2e2cf; --ink-soft:#bea285; --rule:#513c2b; --combo-a:#1f1312; --combo-b:#1d180c;}
+  html[data-palette="crimson-indigo"]:not([data-theme="dark"]){--paper:#f4e4de; --paper-2:#cfd8e6; --ink:#1f181e; --ink-soft:#594e56; --rule:#c3b7bc; --combo-a:#f4e4de; --combo-b:#e1e7f0;}
+  html[data-palette="crimson-indigo"][data-theme="dark"]{--paper:#1f1312; --paper-2:#18202e; --ink:#e8e2e5; --ink-soft:#ada2a9; --rule:#443b46; --combo-a:#1f1312; --combo-b:#10151f;}
+  html[data-palette="forest-ochre"]:not([data-theme="dark"]){--paper:#e4ecdf; --paper-2:#ecdfb8; --ink:#202113; --ink-soft:#595a3f; --rule:#c5c59c; --combo-a:#e4ecdf; --combo-b:#f5ecd2;}
+  html[data-palette="forest-ochre"][data-theme="dark"]{--paper:#111a14; --paper-2:#2a2312; --ink:#e7e7d1; --ink-soft:#adad8b; --rule:#40452f; --combo-a:#111a14; --combo-b:#1d180c;}
+  html[data-palette="forest-indigo"]:not([data-theme="dark"]){--paper:#e4ecdf; --paper-2:#cfd8e6; --ink:#151f22; --ink-soft:#48565a; --rule:#b0c1bd; --combo-a:#e4ecdf; --combo-b:#e1e7f0;}
+  html[data-palette="forest-indigo"][data-theme="dark"]{--paper:#111a14; --paper-2:#18202e; --ink:#dde7e7; --ink-soft:#9cadaf; --rule:#33444a; --combo-a:#111a14; --combo-b:#10151f;}
+  html[data-palette="ochre-indigo"]:not([data-theme="dark"]){--paper:#f5ecd2; --paper-2:#cfd8e6; --ink:#1f1e1b; --ink-soft:#59564e; --rule:#c3bfaf; --combo-a:#f5ecd2; --combo-b:#e1e7f0;}
+  html[data-palette="ochre-indigo"][data-theme="dark"]{--paper:#1d180c; --paper-2:#18202e; --ink:#e7e5dc; --ink-soft:#aaa89c; --rule:#40413f; --combo-a:#1d180c; --combo-b:#10151f;}
+  html[data-palette*="-"] body{background-image:radial-gradient(circle at 1px 1px, rgba(var(--shade),0.06) 1px, transparent 0), linear-gradient(160deg, var(--combo-a), var(--combo-b)); background-size:22px 22px, 100% 100%;}
+  html[data-palette*="-"][data-theme="dark"] body{background-image:radial-gradient(circle at 1px 1px, rgba(237,228,209,0.07) 1px, transparent 0), linear-gradient(160deg, var(--combo-a), var(--combo-b));}
+  .suit-row .pip{touch-action:none;}
   .suit-row .pip{position:relative; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:transform .15s ease;}
   .suit-row .pip::after{content:""; position:absolute; inset:-9px;} /* área de toque maior que o pontinho */
   .suit-row .pip:active{transform:scale(1.5);}
@@ -654,10 +670,10 @@
     <h1>Coleção de Jogos</h1>
     <p class="sub">Catálogo dos jogos de tabuleiro e cartas que circulam por aqui. Toque num jogo pra ver as regras completas.</p>
     <div class="suit-row">
-      <span class="pip" onclick="setPalette('crimson')" style="background:var(--crimson)"></span>
-      <span class="pip" onclick="setPalette('forest')" style="background:var(--forest)"></span>
-      <span class="pip" onclick="setPalette('ochre')" style="background:var(--ochre)"></span>
-      <span class="pip" onclick="setPalette('indigo')" style="background:var(--indigo)"></span>
+      <span class="pip" data-pip="crimson" style="background:var(--crimson)"></span>
+      <span class="pip" data-pip="forest" style="background:var(--forest)"></span>
+      <span class="pip" data-pip="ochre" style="background:var(--ochre)"></span>
+      <span class="pip" data-pip="indigo" style="background:var(--indigo)"></span>
     </div>
   </header>
 
@@ -1963,14 +1979,32 @@ Texto do parágrafo aqui.
   // Opção secreta: tocar num dos 4 pontinhos do topo tinge o site com aquela cor (claro e escuro).
   // Tocar de novo no mesmo pontinho volta ao tema original.
   const PALETTE_KEY = "catalogo-paleta";
-  function setPalette(name){
+  function setPalette(name, combo){
     const root = document.documentElement;
     const off = root.dataset.palette === name;
     if(off) delete root.dataset.palette; else root.dataset.palette = name;
     try{ off ? localStorage.removeItem(PALETTE_KEY) : localStorage.setItem(PALETTE_KEY, name); }catch(e){}
-    playSfx(off ? "unpick" : "pick");
+    playSfx(off ? "unpick" : combo ? "combo" : "pick");
     try{ drawRoleta(roletaState.rotation); }catch(e){}
   }
+  // Toque em UM pontinho = tema da cor. Toque em DOIS ao mesmo tempo (ou um logo depois do outro,
+  // em menos de meio segundo) = combinação das duas cores ("crimson-forest" etc.).
+  const PIP_ORDER = ["crimson", "forest", "ochre", "indigo"];
+  let lastPip = null, lastPipAt = 0;
+  document.querySelectorAll(".suit-row .pip[data-pip]").forEach(el => {
+    el.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      const name = el.dataset.pip, now = performance.now();
+      if(lastPip && lastPip !== name && now - lastPipAt < 450){
+        const combo = PIP_ORDER.filter(n => n === name || n === lastPip).join("-");
+        lastPip = null;
+        setPalette(combo, true);
+        return;
+      }
+      lastPip = name; lastPipAt = now;
+      setPalette(name);
+    });
+  });
 
   // ---------- EFEITOS SONOROS (gerados pelo navegador, estilo 8-bit; sem arquivos) ----------
   const SOUND_KEY = "catalogo-som";
@@ -2027,6 +2061,7 @@ Texto do parágrafo aqui.
       tone(523, 0.27, 0.5, { type: "triangle", vol: 0.05 });
     },
     pick(){ tone(880, 0, 0.06); tone(1320, 0.05, 0.09); },
+    combo(){ tone(880, 0, 0.06); tone(1109, 0.05, 0.06); tone(1319, 0.10, 0.06); tone(1760, 0.15, 0.14); },
     unpick(){ tone(660, 0, 0.06); tone(440, 0.05, 0.09); },
     sent(){ [659, 784, 988, 1319].forEach((f, i) => tone(f, i * 0.07, i === 3 ? 0.35 : 0.12, { type: "triangle", vol: 0.09 })); },
     error(){ tone(196, 0, 0.18, { type: "sawtooth", vol: 0.05 }); tone(147, 0.16, 0.3, { type: "sawtooth", vol: 0.05 }); },
