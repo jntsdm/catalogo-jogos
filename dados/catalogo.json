@@ -1463,6 +1463,10 @@
     "banco-imobiliario-disney": {
       "avg": 10,
       "count": 1
+    },
+    "qual-e-o-seu-meme": {
+      "avg": 10,
+      "count": 1
     }
   }
 }
