@@ -1458,5 +1458,11 @@
       "arquivo": "sons/secreto-ochre-1-82461cac.mp3",
       "nome": "Tô cagado de fome"
     }
-  ]
+  ],
+  "ratings": {
+    "banco-imobiliario-disney": {
+      "avg": 10,
+      "count": 1
+    }
+  }
 }
