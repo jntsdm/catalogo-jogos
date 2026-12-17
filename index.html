@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head>
+<script>/* Tema de Natal: de 18 a 25 de dezembro o tema padrão (sem cor escolhida) vira natalino; dia 26 volta ao normal. ?natal=1 força, ?natal=0 desliga. */
+try{var d=new Date(),q=new URLSearchParams(location.search).get("natal");if(q==="1"||(q!=="0"&&d.getMonth()===11&&d.getDate()>=18&&d.getDate()<=25))document.documentElement.dataset.season="natal";}catch(e){}</script>
 <script>try{if(localStorage.getItem("catalogo-tema")==="dark")document.documentElement.dataset.theme="dark";var pl=localStorage.getItem("catalogo-paleta");if(pl)document.documentElement.dataset.palette=pl;}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,6 +31,28 @@
     --shade:34,27,20;  /* cor das sombras (r,g,b) */
     --field:#fff;      /* fundo de campos de formulário */
   }
+
+  /* ---------- TEMA DE NATAL (18–25/dez, só no tema padrão; html[data-season="natal"] sem data-palette) ---------- */
+  html[data-season="natal"]:not([data-palette]):not([data-theme="dark"]){--paper:#f7f0e4; --paper-2:#efe2cd; --ink:#1e2b20; --ink-soft:#5c4c3c; --rule:#d8bfa2; --xmas-red:#b3202a; --xmas-green:#1f6b3a;}
+  html[data-season="natal"]:not([data-palette])[data-theme="dark"]{--paper:#0e1d15; --paper-2:#16301f; --ink:#f4ede0; --ink-soft:#c4b79c; --rule:#2e5039; --xmas-red:#e0464f; --xmas-green:#4fae6e;}
+  html[data-season="natal"]:not([data-palette]) header h1{color:var(--xmas-red);}
+  html[data-season="natal"]:not([data-palette]) .tab-btn.active,
+  html[data-season="natal"]:not([data-palette]) .btn:not(.ghost):not(.danger),
+  html[data-season="natal"]:not([data-palette]) .filter-chip.active,
+  html[data-season="natal"]:not([data-palette]) .roleta-chip.active,
+  html[data-season="natal"]:not([data-palette]) .team-size-btn.active{background:var(--xmas-red); border-color:var(--xmas-red); color:#fff;}
+  html[data-season="natal"]:not([data-palette]) .card, html[data-season="natal"]:not([data-palette]) .wish-card{border-color:var(--xmas-green);}
+  html[data-season="natal"]:not([data-palette]) .tabs{border-color:var(--xmas-green);}
+  .xmas-lights{display:none;}
+  html[data-season="natal"]:not([data-palette]) .xmas-lights{display:flex; justify-content:center; gap:14px; height:26px; margin:-8px auto 6px; max-width:360px; position:relative;}
+  html[data-season="natal"]:not([data-palette]) .xmas-lights::before{content:""; position:absolute; left:0; right:0; top:3px; height:14px; border-bottom:2px solid var(--xmas-green); border-radius:0 0 50% 50%;}
+  .xmas-lights i{position:relative; top:12px; width:9px; height:14px; border-radius:50% 50% 45% 45%; background:var(--b); box-shadow:0 0 8px 2px var(--b); animation:xmas-blink 1.6s ease-in-out infinite; animation-delay:var(--d);}
+  .xmas-lights i::before{content:""; position:absolute; top:-4px; left:2px; width:5px; height:5px; background:#6b6b6b; border-radius:1px;}
+  @keyframes xmas-blink{ 0%,100%{ opacity:1; } 50%{ opacity:.35; box-shadow:none; } }
+  .xmas-snow{position:fixed; inset:0; pointer-events:none; z-index:5; overflow:hidden;}
+  .xmas-snow i{position:absolute; top:-12px; left:var(--x); width:var(--s); height:var(--s); border-radius:50%; background:#fff; opacity:.85; box-shadow:0 0 3px rgba(0,0,0,.15); animation:xmas-fall var(--t) linear infinite; animation-delay:var(--d);}
+  @keyframes xmas-fall{ to{ transform:translate(var(--drift), 105vh); } }
+  @media (prefers-reduced-motion: reduce){ .xmas-snow{display:none;} .xmas-lights i{animation:none;} }
 
   /* ---------- TEMAS SECRETOS (toque nos 4 pontinhos do topo; de novo no mesmo volta ao original) ---------- */
   html[data-palette="crimson"]:not([data-theme="dark"]){--paper:#f9d1cd; --paper-2:#f0b3ad; --ink:#2d0f0b; --ink-soft:#713933; --rule:#dd887e;}
@@ -906,6 +930,7 @@
 
   <header>
     <div class="rainbow-trail" aria-hidden="true"><i></i><i></i></div>
+    <div class="xmas-lights" aria-hidden="true"></div>
     <h1>Coleção de Jogos</h1>
     <p class="sub">Catálogo dos jogos de tabuleiro e cartas que circulam por aqui. Toque num jogo pra ver as regras completas.</p>
     <div class="suit-row">
@@ -2748,6 +2773,25 @@ Texto do parágrafo aqui.
   })();
   function normLetter(ch){ return ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
   function stopSecretAudio(){ if(secretAudio){ try{ secretAudio.pause(); }catch(e){} secretAudio = null; } }
+  // ---------- TEMA DE NATAL: pisca-pisca no topo e neve caindo (só aparecem com data-season="natal" e sem cor escolhida) ----------
+  (function xmasDecor(){
+    if(document.documentElement.dataset.season !== "natal") return;
+    const cores = ["#e0343c", "#2fae55", "#f2c230", "#3b82f6", "#e0343c", "#2fae55", "#f2c230", "#3b82f6", "#e0343c", "#2fae55", "#f2c230"];
+    const lights = document.querySelector(".xmas-lights");
+    if(lights) lights.innerHTML = cores.map((c, i) => `<i style="--b:${c}; --d:${(i % 4) * 0.4}s"></i>`).join("");
+    const snow = document.createElement("div");
+    snow.className = "xmas-snow"; snow.setAttribute("aria-hidden", "true");
+    let html = "";
+    for(let i = 0; i < 28; i++){
+      const s = (3 + Math.random() * 5).toFixed(1), t = (9 + Math.random() * 10).toFixed(1);
+      html += `<i style="--x:${(Math.random() * 100).toFixed(1)}%; --s:${s}px; --t:${t}s; --d:-${(Math.random() * t).toFixed(1)}s; --drift:${(Math.random() * 60 - 30).toFixed(0)}px"></i>`;
+    }
+    snow.innerHTML = html;
+    document.body.appendChild(snow);
+    // neve só no tema padrão: some quando alguém escolhe uma cor nos pontinhos
+    const sync = () => { snow.style.display = document.documentElement.dataset.palette ? "none" : ""; };
+    sync(); new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-palette"] });
+  })();
   const PIP_ORDER = ["crimson", "forest", "ochre", "indigo"];
   let lastPip = null, lastPipAt = 0, recentPips = [];
   document.querySelectorAll(".suit-row .pip[data-pip]").forEach(el => {
