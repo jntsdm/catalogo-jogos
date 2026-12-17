@@ -654,6 +654,8 @@
     gap:8px;
     align-items:center;
   }
+  .filter-chip-sel{position:relative; margin-right:6px;}
+  .filter-chip-sel .chip-x{position:absolute; top:-8px; right:-8px; width:20px; height:20px; border-radius:50%; background:var(--crimson); color:#fff; border:2px solid var(--paper); font-size:13px; font-weight:700; line-height:1; display:flex; align-items:center; justify-content:center; font-family:system-ui, sans-serif; box-shadow:0 1px 3px rgba(0,0,0,.25);}
   .filter-toggle{
     padding:6px 16px;
     background:transparent;
@@ -1534,15 +1536,16 @@ Texto do parágrafo aqui.
 
     if(activeCategory !== "all" && !categories.some(c => c.toLowerCase() === activeCategory.toLowerCase())) activeCategory = "all";
 
-    // se o filtro ativo não for "all", mantenha expandido pra mostrar o chip selecionado
-    if(activeCategory !== "all") filterExpanded = true;
-
-    let html = `<button class="filter-chip ${activeCategory === 'all' ? 'active' : ''}" onclick="setCategoryFilter('all')">Todos</button>`;
+    // categoria escolhida ocupa o lugar do "Todos", com um ⓧ no canto: tocar nela volta para "Todos"
+    const sel = activeCategory !== "all" ? (categories.find(c => c.toLowerCase() === activeCategory.toLowerCase()) || activeCategory) : null;
+    let html = sel
+      ? `<button class="filter-chip active filter-chip-sel" onclick="setCategoryFilter('all')" title="Tirar o filtro" aria-label="${sel}: tocar para tirar o filtro">${sel}<span class="chip-x" aria-hidden="true">×</span></button>`
+      : `<button class="filter-chip active" onclick="setCategoryFilter('all')">Todos</button>`;
 
     if(categories.length > 0){
       if(filterExpanded){
-        categories.forEach(cat => {
-          html += `<button class="filter-chip ${activeCategory.toLowerCase() === cat.toLowerCase() ? 'active' : ''}" onclick="setCategoryFilter('${cat.replace(/'/g,"\\'")}')">${cat}</button>`;
+        categories.filter(cat => !sel || cat.toLowerCase() !== sel.toLowerCase()).forEach(cat => {
+          html += `<button class="filter-chip" onclick="setCategoryFilter('${cat.replace(/'/g,"\\'")}')">${cat}</button>`;
         });
         html += `<button class="filter-toggle" id="filterToggle" onclick="toggleFilterExpand()">▴ Ver menos categorias</button>`;
       } else {
@@ -1560,7 +1563,8 @@ Texto do parágrafo aqui.
 
   function setCategoryFilter(cat){
     activeCategory = cat;
-    if(cat === "all") filterExpanded = false;
+    filterExpanded = false; // escolheu (ou tirou) uma categoria: a lista recolhe
+    playSfx(cat === "all" ? "unpick" : "pick");
     renderFilters();
     applySearchFilter();
   }
