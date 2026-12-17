@@ -8,6 +8,7 @@ const MAX_PONTOS = 8;       // limite PADRÃO de pontos por votante; o site mand
 const ABA_VOTOS = 'Votos';
 const ABA_PESOS = 'Pesos';
 const ABA_RANKING = 'Ranking';
+const ABA_AVALIACOES = 'Avaliações';
 const CHAVE_EDITOR = 'TROQUE-PELA-SUA-CHAVE'; // ⚠️ coloque aqui a SUA chave do modo editor (a mesma do link ?editor=...)
 
 // Pesos iniciais (id, nome, peso). Depois de rodar configurar(), edite direto na aba "Pesos".
@@ -225,7 +226,80 @@ function configurar() {
     pesos.getRange(2, 1, PESOS_INICIAIS.length, 3).setValues(PESOS_INICIAIS);
     pesos.setFrozenRows(1);
   }
+  abaAvaliacoes_();
   atualizarRanking();
+}
+
+/** Aba das avaliações (1 a 10 estrelas); criada sozinha na primeira nota. */
+function abaAvaliacoes_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(ABA_AVALIACOES);
+  if (!sh) {
+    sh = ss.insertSheet(ABA_AVALIACOES);
+    sh.appendRow(['Data', 'Nome', 'Jogo (id)', 'Jogo', 'Nota', 'Aparelho']);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+/**
+ * Recebe uma nota: {acao:'avaliar', nome, jogo, nota (1–10), aparelho}.
+ * Uma nota por aparelho por jogo (mandar de novo substitui). Mesmas regras do voto:
+ * um aparelho avalia com um nome só, e a nota de alguém só muda pelo mesmo aparelho.
+ */
+function avaliar_(dados) {
+  const nome = String(dados.nome || '').trim().replace(/\s+/g, ' ');
+  if (!nome) throw new Error('Informe seu nome.');
+  const id = String(dados.jogo || '');
+  const pesos = lerPesos_();
+  if (!pesos[id]) throw new Error('A planilha ainda não conhece este jogo. Peça ao organizador para atualizar os pesos.');
+  const nota = Number(dados.nota);
+  if (!(nota >= 1 && nota <= 10 && Math.round(nota) === nota)) throw new Error('A nota precisa ser de 1 a 10.');
+  const aparelho = String(dados.aparelho || '').trim().slice(0, 40);
+  if (!aparelho) throw new Error('Não deu para identificar o aparelho. Recarregue a página.');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = abaAvaliacoes_();
+    const linhas = sh.getDataRange().getValues();
+    let alvo = -1;
+    for (let i = 1; i < linhas.length; i++) {
+      const nomeLinha = String(linhas[i][1]).trim();
+      const jogoLinha = String(linhas[i][2]);
+      const aparelhoLinha = String(linhas[i][5] || '').trim();
+      if (aparelhoLinha === aparelho && nomeLinha.toLowerCase() !== nome.toLowerCase()) {
+        throw new Error('Este aparelho já avaliou como ' + nomeLinha + '. Use o nome ' + nomeLinha + '.');
+      }
+      if (jogoLinha !== id) continue;
+      if (aparelhoLinha === aparelho) alvo = i + 1;
+      else if (nomeLinha.toLowerCase() === nome.toLowerCase()) {
+        throw new Error(nomeLinha + ' já avaliou este jogo de outro aparelho. Só dá para mudar a nota pelo mesmo aparelho.');
+      }
+    }
+    const linha = [new Date(), nome, id, pesos[id].nome, nota, aparelho];
+    if (alvo > 0) sh.getRange(alvo, 1, 1, linha.length).setValues([linha]);
+    else sh.appendRow(linha);
+  } finally {
+    lock.releaseLock();
+  }
+  return resposta_({ ok: true, nota: nota });
+}
+
+/** Média e quantidade de notas por jogo (para o botão "Buscar estrelas da planilha"). */
+function listarAvaliacoes_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(ABA_AVALIACOES);
+  const soma = {}, total = {};
+  if (sh) {
+    sh.getDataRange().getValues().slice(1).forEach(function (r) {
+      const id = String(r[2]), n = Number(r[4]);
+      if (!id || !(n >= 1 && n <= 10)) return;
+      soma[id] = (soma[id] || 0) + n;
+      total[id] = (total[id] || 0) + 1;
+    });
+  }
+  const lista = Object.keys(total).map(function (id) { return { id: id, media: soma[id] / total[id], total: total[id] }; });
+  return resposta_({ ok: true, avaliacoes: lista });
 }
 
 /** Menu "Votação" na planilha, para atualizar o ranking à mão (ex.: depois de apagar uma linha de teste). */
@@ -346,6 +420,7 @@ function doPost(e) {
     const dados = JSON.parse(e.postData.contents);
     if (dados.acao === 'pesos') return atualizarPesos_(dados);
     if (dados.acao === 'zerar') return zerarVotos_(dados);
+    if (dados.acao === 'avaliar') return avaliar_(dados);
     const nome = String(dados.nome || '').trim().replace(/\s+/g, ' ');
     if (!nome) throw new Error('Informe seu nome.');
 
@@ -396,7 +471,8 @@ function doPost(e) {
 }
 
 /** Devolve a apuração: votantes e ranking (já na ordem de desempate por horário). */
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.tipo === 'avaliacoes') return listarAvaliacoes_();
   const r = calcularRanking_();
   const ranking = r.lista.map(function (x) { return { id: x.id, nome: x.nome, votos: x.votos, peso: x.peso, nomes: x.nomes }; });
   return resposta_({ ok: true, maxPontos: getMaxPontos_(), votantes: r.votantes, ranking: ranking });

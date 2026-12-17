@@ -419,6 +419,24 @@
   .roleta-note{font-size:12.5px; color:var(--ink-soft); margin:14px 0 0;}
   .roleta-wrap .btn{margin-top:22px; font-size:15px; padding:13px 26px;}
   .roleta-wrap .btn:disabled{opacity:.5; cursor:not-allowed;}
+  /* ---------- AVALIAÇÕES (1 a 10 estrelas) ---------- */
+  .rating-badge{display:inline-flex; align-items:center; gap:4px; font-family:"IBM Plex Mono", monospace; font-size:12px; font-weight:600; color:var(--ink); background:var(--paper); border:1px solid var(--rule); border-radius:999px; padding:2px 9px; margin:0 0 8px;}
+  .rating-badge .rb-star{color:#e0a100;}
+  .rating-badge .rb-count{font-weight:400; color:var(--ink-soft);}
+  .rate-box{margin:22px 0 4px; padding:14px 16px; border:1.5px dashed var(--ink); border-radius:14px; background:var(--paper);}
+  .rate-box h4{font-family:"IBM Plex Mono", monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; margin:0 0 4px;}
+  .rate-box .rate-summary{font-size:14px; color:var(--ink-soft); margin:0 0 10px;}
+  .rate-box .rate-summary strong{color:var(--ink);}
+  .rate-stars{display:flex; flex-wrap:nowrap; gap:1px; margin-bottom:10px; max-width:340px;}
+  .rate-star{flex:1 1 0; min-width:0; height:32px; border:none; background:none; padding:0; font-size:clamp(18px, 6.6vw, 28px); line-height:1; cursor:pointer; color:rgba(var(--shade),0.25); -webkit-tap-highlight-color:transparent; transition:transform .1s ease, color .1s ease;}
+  .rate-star.on{color:#f2b400; text-shadow:0 1px 0 rgba(0,0,0,.15);}
+  .rate-star:active{transform:scale(1.25);}
+  .rate-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
+  .rate-row input{flex:1; min-width:150px; padding:9px 14px; border:1.5px solid var(--ink); border-radius:999px; background:var(--field, var(--paper)); color:var(--ink); font-size:14px; outline:none;}
+  .rate-row .rate-val{font-family:"IBM Plex Mono", monospace; font-weight:600; min-width:44px;}
+  .rate-msg{font-size:13px; color:var(--ink-soft); margin-top:8px; min-height:1em;}
+  .rate-msg.ok{color:var(--forest);} .rate-msg.err{color:var(--crimson);}
+  @container (max-width:160px){ .card .rating-badge{font-size:max(8px, 7.5cqw); padding:1px 6px; margin:2cqw auto 0;} }
   .vote-confirm{position:fixed; inset:0; z-index:70; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(15,12,30,.45); animation:vc-fade .2s ease-out;}
   .vote-confirm.closing{animation:vc-fade .2s ease-in reverse forwards;}
   @keyframes vc-fade{ from{ opacity:0; } }
@@ -1021,6 +1039,10 @@
         <button class="btn ghost" onclick="syncWeights()">Enviar pesos para a planilha</button>
         <button class="btn danger" onclick="resetSheetVotes()">Zerar votos da planilha</button>
       </div>
+      <div class="vote-actions" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px;">
+        <button class="btn ghost" onclick="loadSheetRatings()">⭐ Buscar estrelas da planilha</button>
+        <span class="tally-help" id="ratingsStatus" style="margin:0;"></span>
+      </div>
       <div id="tallyResult"></div>
     </div>
   </div>
@@ -1431,6 +1453,7 @@ Texto do parágrafo aqui.
         </div>
         <div class="card-meta">${getCategories(game).map(c => `<span class="category-tag">${c}</span>`).join(" ")}${getCategories(game).length ? "<br>" : ""}</div>
         <h3>${game.name}</h3>
+        ${ratingBadge(game.id)}
         <div class="chips">${game.chips.map(c => `<span class="chip">${c}</span>`).join("")}</div>
       `;
       card.addEventListener("click", () => toggleRules(game.id));
@@ -1460,6 +1483,7 @@ Texto do parágrafo aqui.
           </div>
         </div>
         <div class="rules-body">${mdToHtml(game.rules)}</div>
+        ${rateBoxHtml(game.id)}
         <div class="rules-foot"><button class="btn ghost small" onclick="closeRules('${game.id}', 'fade')">fechar ✕</button></div>
       `;
       detail.appendChild(panel);
@@ -2497,6 +2521,7 @@ Texto do parágrafo aqui.
     const data = { games, wishlist: wish, voted, config: { voteBudget: VOTE_BUDGET, nightPoints: NIGHT_POINTS } };
     if(VOTED_RESULT) data.votedResult = VOTED_RESULT;
     data.secretAudios = secretList || SECRET_AUDIOS;
+    if(Object.keys(RATINGS).length) data.ratings = RATINGS;
     return JSON.stringify(data, null, 2) + "\n";
   }
 
@@ -3147,6 +3172,94 @@ Texto do parágrafo aqui.
     }catch(e){ return ""; }
   }
 
+  // ---------- AVALIAÇÕES: nota de 1 a 10 por jogo ----------
+  // Cada nota vai para a aba "Avaliações" da planilha (mesmo código do aparelho da votação: uma nota por aparelho
+  // por jogo; mandar de novo substitui). O editor puxa as médias ("Buscar estrelas da planilha") e salva no GitHub.
+  let RATINGS = {}; // { id: { avg, count } }, vem de dados/catalogo.json
+  const MY_RATINGS_KEY = "catalogo-minhas-notas";
+  function myRatings(){ try{ return JSON.parse(localStorage.getItem(MY_RATINGS_KEY) || "{}"); }catch(e){ return {}; } }
+  const fmtAvg = n => (Math.round(n * 10) / 10).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  function ratingBadge(id){
+    const r = RATINGS[id];
+    if(!r || !r.count) return "";
+    return '<div><span class="rating-badge" title="' + r.count + (r.count === 1 ? " avaliação" : " avaliações") + '"><span class="rb-star">★</span>' + fmtAvg(r.avg) + '<span class="rb-count">(' + r.count + ')</span></span></div>';
+  }
+  function rateSummary(id){
+    const r = RATINGS[id];
+    return r && r.count ? 'Média do grupo: <strong>★ ' + fmtAvg(r.avg) + '/10</strong> · ' + r.count + (r.count === 1 ? " avaliação" : " avaliações") : "Ainda sem avaliações. Seja o primeiro!";
+  }
+  function rateBoxHtml(id){
+    const mine = myRatings()[id] || 0;
+    let stars = "";
+    for(let i = 1; i <= 10; i++) stars += '<button type="button" class="rate-star' + (i <= mine ? " on" : "") + '" data-rate-star="' + i + '" aria-label="' + i + (i === 1 ? " estrela" : " estrelas") + '">★</button>';
+    return '<div class="rate-box" data-rate-id="' + id + '" data-rate="' + mine + '">' +
+      '<h4>⭐ Avaliar este jogo</h4>' +
+      '<p class="rate-summary">' + rateSummary(id) + '</p>' +
+      '<div class="rate-stars">' + stars + '</div>' +
+      '<div class="rate-row"><span class="rate-val">' + (mine ? mine + "/10" : "–/10") + '</span>' +
+      '<input type="text" class="rate-name" placeholder="Seu nome" autocomplete="off">' +
+      '<button type="button" class="btn small" data-rate-send>' + (mine ? "Atualizar nota" : "Enviar nota") + '</button></div>' +
+      '<div class="rate-msg">' + (mine ? "Sua nota: " + mine + "/10. Pode mudar quando quiser." : "") + '</div></div>';
+  }
+  function paintRateBox(box, n){
+    box.dataset.rate = n;
+    box.querySelectorAll(".rate-star").forEach(s => s.classList.toggle("on", +s.dataset.rateStar <= n));
+    box.querySelector(".rate-val").textContent = (n || "–") + "/10";
+  }
+  // o nome vem do mesmo campo da votação (fica salvo no aparelho)
+  document.addEventListener("focusin", e => {
+    const inp = e.target.closest && e.target.closest(".rate-name");
+    if(inp && !inp.value) inp.value = document.getElementById("voteName").value.trim();
+  });
+  document.addEventListener("click", async e => {
+    const star = e.target.closest && e.target.closest("[data-rate-star]");
+    const send = e.target.closest && e.target.closest("[data-rate-send]");
+    const box = (star || send) && (star || send).closest(".rate-box");
+    if(!box) return;
+    e.stopPropagation();
+    if(star){ paintRateBox(box, +star.dataset.rateStar); playSfx("pick"); return; }
+    const msg = box.querySelector(".rate-msg"), nameInp = box.querySelector(".rate-name");
+    const nota = +box.dataset.rate, id = box.dataset.rateId;
+    const nome = (nameInp.value || document.getElementById("voteName").value).trim().replace(/\s+/g, " ");
+    msg.className = "rate-msg";
+    if(!nota){ msg.textContent = "Toque nas estrelas para escolher sua nota."; msg.classList.add("err"); return; }
+    if(!nome){ msg.textContent = "Escreva seu nome."; msg.classList.add("err"); nameInp.focus(); return; }
+    send.disabled = true; msg.textContent = "Enviando...";
+    try{
+      const r = await voteApi({ acao: "avaliar", nome, jogo: id, nota, aparelho: deviceId() });
+      if(r.ok){
+        const m = myRatings(); m[id] = nota;
+        try{ localStorage.setItem(MY_RATINGS_KEY, JSON.stringify(m)); }catch(err){}
+        const vn = document.getElementById("voteName"); if(!vn.value.trim()){ vn.value = nome; persistVotes(); }
+        nameInp.value = nome;
+        msg.textContent = "Nota " + nota + "/10 enviada! A média aparece quando o organizador atualizar as estrelas."; msg.classList.add("ok");
+        send.textContent = "Atualizar nota";
+        // mantém o painel original do Catálogo igual ao pop-up
+        const orig = document.querySelector('#' + CSS.escape(id) + ' .rate-box');
+        if(orig && orig !== box) paintRateBox(orig, nota);
+        playSfx("sent");
+      } else { msg.textContent = "Não foi possível enviar: " + r.erro; msg.classList.add("err"); playSfx("error"); }
+    }catch(err){
+      msg.textContent = "Não foi possível enviar agora. Tente de novo em instantes."; msg.classList.add("err"); playSfx("error");
+    }
+    send.disabled = false;
+  }, true);
+  async function loadSheetRatings(){
+    const st = document.getElementById("ratingsStatus");
+    st.textContent = "Buscando...";
+    try{
+      const res = await fetch(VOTE_API_URL + (VOTE_API_URL.includes("?") ? "&" : "?") + "tipo=avaliacoes");
+      const r = JSON.parse(await res.text());
+      if(!r.ok || !Array.isArray(r.avaliacoes)) throw new Error(r.erro || "a planilha ainda não tem a versão nova do script");
+      const novo = {};
+      r.avaliacoes.forEach(a => { if(GAMES.some(g => g.id === a.id) && a.total > 0) novo[a.id] = { avg: Math.round(a.media * 100) / 100, count: a.total }; });
+      RATINGS = novo;
+      markDirty(); render();
+      const n = Object.keys(novo).length, tot = Object.values(novo).reduce((s, x) => s + x.count, 0);
+      st.textContent = "✓ " + n + (n === 1 ? " jogo avaliado" : " jogos avaliados") + ", " + tot + (tot === 1 ? " nota" : " notas") + ". Agora clique em 💾 Salvar no GitHub.";
+    }catch(err){ st.textContent = "Não deu para buscar: " + err.message; }
+  }
+
   // Pop-up de confirmação (3 s) com os jogos votados em cartinhas; tocar fecha antes.
   let voteConfirmTimer = null;
   function showVoteConfirm(nome, ids){
@@ -3775,6 +3888,7 @@ Texto do parágrafo aqui.
       VOTED = data.voted || [];
       VOTED_RESULT = data.votedResult && Array.isArray(data.votedResult.ranking) ? data.votedResult : null;
       SECRET_AUDIOS = Array.isArray(data.secretAudios) ? data.secretAudios : [];
+      RATINGS = data.ratings && typeof data.ratings === "object" ? data.ratings : {};
       const cfg = data.config || {};
       VOTE_BUDGET = Number(cfg.voteBudget) > 0 ? Number(cfg.voteBudget) : 8;
       NIGHT_POINTS = Number(cfg.nightPoints) > 0 ? Number(cfg.nightPoints) : VOTE_BUDGET;

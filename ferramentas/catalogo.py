@@ -93,6 +93,10 @@ def validar(cat):
         assert isinstance(sa.get("tema"), str) and sa.get("modo") in (None, "claro", "escuro"), f"secretAudios: tema/modo inválido {sa}"
         arq = sa.get("arquivo") or ""
         assert arq.startswith("sons/") and os.path.exists(os.path.join(RAIZ, arq)), f"secretAudios: arquivo faltando {arq}"
+    ids_jogos = {g["id"] for g in cat["games"]}
+    for k, r in (cat.get("ratings") or {}).items():
+        assert k in ids_jogos, f"ratings: jogo desconhecido {k}"
+        assert isinstance(r.get("count"), int) and r["count"] >= 1 and 1 <= float(r.get("avg", 0)) <= 10, f"ratings inválido em {k}"
     res = cat.get("votedResult")
     if res is not None:
         assert isinstance(res.get("ranking"), list), "votedResult.ranking inválido"
