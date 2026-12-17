@@ -697,7 +697,10 @@
   @keyframes reveal{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
   .rules-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; border-bottom:1px dashed var(--rule); padding-bottom:16px; margin-bottom:18px;}
   .rules-head h2{font-family:"Fraunces", serif; font-size:28px; margin:0 0 6px;}
-  .rules-head-actions{display:flex; gap:8px; flex-shrink:0;}
+  .rules-head-actions{display:flex; gap:8px; flex-shrink:0; align-items:flex-start;}
+  .rules-head-col{display:flex; flex-direction:column; gap:8px; align-items:stretch;}
+  .rate-box.flash{animation:rate-flash 1.2s ease;}
+  @keyframes rate-flash{ 0%,100%{ box-shadow:0 0 0 0 transparent; } 30%{ box-shadow:0 0 0 4px #f2b400; } }
 
   .rules-body h4{font-family:"IBM Plex Mono", monospace; text-transform:uppercase; font-size:12px; letter-spacing:.08em; color:var(--card-color, var(--crimson)); margin:24px 0 8px;}
   .rules-body h4:first-child{margin-top:0;}
@@ -1480,7 +1483,10 @@ Texto do parágrafo aqui.
           </div>
           <div class="rules-head-actions">
             ${isEditor ? `<button class="btn ghost small" onclick="openModal('${game.id}')">editar</button>` : ""}
-            <button class="btn ghost small" onclick="closeRules('${game.id}')">fechar ✕</button>
+            <div class="rules-head-col">
+              <button class="btn ghost small" onclick="closeRules('${game.id}')">fechar ✕</button>
+              <button type="button" class="btn ghost small" data-rate-jump>⭐ avaliar</button>
+            </div>
           </div>
         </div>
         <div class="rules-body">${mdToHtml(game.rules)}</div>
@@ -3213,6 +3219,16 @@ Texto do parágrafo aqui.
     const inp = e.target.closest && e.target.closest(".rate-name");
     if(inp && !inp.value) inp.value = document.getElementById("voteName").value.trim();
   });
+  // botão "⭐ avaliar" no topo das regras: desliza até a caixa de avaliação (funciona também no pop-up)
+  document.addEventListener("click", e => {
+    const jump = e.target.closest && e.target.closest("[data-rate-jump]");
+    if(!jump) return;
+    e.stopPropagation();
+    const box = jump.closest(".rules") && jump.closest(".rules").querySelector(".rate-box");
+    if(!box) return;
+    box.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+    box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
+  }, true);
   document.addEventListener("click", async e => {
     const star = e.target.closest && e.target.closest("[data-rate-star]");
     const send = e.target.closest && e.target.closest("[data-rate-send]");
