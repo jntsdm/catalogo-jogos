@@ -261,6 +261,10 @@ function avaliar_(dados) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    const nomeVoto = nomeDoAparelhoEm_(ABA_VOTOS, aparelho);
+    if (nomeVoto && nomeVoto.toLowerCase() !== nome.toLowerCase()) {
+      throw new Error('Este aparelho já votou como ' + nomeVoto + '. Use o nome ' + nomeVoto + ' para avaliar.');
+    }
     const sh = abaAvaliacoes_();
     const linhas = sh.getDataRange().getValues();
     let alvo = -1;
@@ -284,6 +288,21 @@ function avaliar_(dados) {
     lock.releaseLock();
   }
   return resposta_({ ok: true, nota: nota });
+}
+
+/**
+ * Nome que este aparelho já usa na OUTRA aba (Votos ou Avaliações), para o aparelho ter um nome só
+ * no voto e nas notas. Devolve '' se não achar.
+ */
+function nomeDoAparelhoEm_(aba, aparelho) {
+  if (!aparelho) return '';
+  const sh = SpreadsheetApp.getActive().getSheetByName(aba);
+  if (!sh) return '';
+  const linhas = sh.getDataRange().getValues();
+  for (let i = 1; i < linhas.length; i++) {
+    if (String(linhas[i][5] || '').trim() === aparelho) return String(linhas[i][1]).trim();
+  }
+  return '';
 }
 
 /** Média e quantidade de notas por jogo (para o botão "Buscar estrelas da planilha"). */
@@ -442,6 +461,10 @@ function doPost(e) {
       if (String(sh.getRange(1, 6).getValue()) !== 'Aparelho') sh.getRange(1, 6).setValue('Aparelho'); // planilhas antigas
       const linhas = sh.getDataRange().getValues();
       const aparelho = String(dados.aparelho || '').trim().slice(0, 40);
+      const nomeNota = nomeDoAparelhoEm_(ABA_AVALIACOES, aparelho);
+      if (nomeNota && nomeNota.toLowerCase() !== nome.toLowerCase()) {
+        throw new Error('Este aparelho já avaliou jogos como ' + nomeNota + '. Use o nome ' + nomeNota + ' para votar.');
+      }
       let alvo = -1; // mesma pessoa (ignora maiúsculas): o voto novo substitui o anterior
       for (let i = 1; i < linhas.length; i++) {
         const nomeLinha = String(linhas[i][1]).trim();
