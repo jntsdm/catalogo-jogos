@@ -949,6 +949,7 @@
       <span class="sort-label">Ordenar por:</span>
       <button class="filter-chip active" id="sortRecent" onclick="setSortMode('recent')">Recentes</button>
       <button class="filter-chip" id="sortAlpha" onclick="setSortMode('alpha')">Ordem alfabética</button>
+      <button class="filter-chip" id="sortRated" onclick="setSortMode('rated')">Melhores avaliados</button>
     </div>
 
     <div class="filter-wrap" id="filterWrap">
@@ -1421,8 +1422,18 @@ Texto do parágrafo aqui.
   // ---------- RENDER ----------
   function getSortedGames(){
     const arr = [...GAMES];
+    const byName = (a, b) => a.name.localeCompare(b.name, "pt-BR", {sensitivity:"base"});
     if(sortMode === "alpha"){
-      arr.sort((a, b) => a.name.localeCompare(b.name, "pt-BR", {sensitivity:"base"}));
+      arr.sort(byName);
+    } else if(sortMode === "rated"){
+      // maior média primeiro; empate → mais avaliações; sem avaliação vai para o fim (em ordem alfabética)
+      const r = g => RATINGS[g.id] && RATINGS[g.id].count ? RATINGS[g.id] : null;
+      arr.sort((a, b) => {
+        const ra = r(a), rb = r(b);
+        if(ra && rb) return (rb.avg - ra.avg) || (rb.count - ra.count) || byName(a, b);
+        if(ra || rb) return ra ? -1 : 1;
+        return byName(a, b);
+      });
     } else {
       arr.reverse(); // recentemente adicionado primeiro (novos jogos entram no fim do array)
     }
@@ -1433,6 +1444,7 @@ Texto do parágrafo aqui.
     sortMode = mode;
     document.getElementById("sortRecent").classList.toggle("active", mode === "recent");
     document.getElementById("sortAlpha").classList.toggle("active", mode === "alpha");
+    document.getElementById("sortRated").classList.toggle("active", mode === "rated");
     render();
   }
 
