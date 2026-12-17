@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head>
-<script>/* Tema de Natal: de 18 a 25 de dezembro o tema padrão (sem cor escolhida) vira natalino; dia 26 volta ao normal. ?natal=1 força, ?natal=0 desliga. */
-try{var d=new Date(),q=new URLSearchParams(location.search).get("natal");if(q==="1"||(q!=="0"&&d.getMonth()===11&&d.getDate()>=18&&d.getDate()<=25))document.documentElement.dataset.season="natal";}catch(e){}</script>
+<script>/* Tema de Natal: de 17 a 26 de dezembro o tema padrão (sem cor escolhida) vira natalino; dia 27 volta ao normal. ?natal=1 força, ?natal=0 desliga. */
+try{var d=new Date(),q=new URLSearchParams(location.search).get("natal");if(q==="1"||(q!=="0"&&d.getMonth()===11&&d.getDate()>=17&&d.getDate()<=26))document.documentElement.dataset.season="natal";}catch(e){}</script>
 <script>try{if(localStorage.getItem("catalogo-tema")==="dark")document.documentElement.dataset.theme="dark";var pl=localStorage.getItem("catalogo-paleta");if(pl)document.documentElement.dataset.palette=pl;}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,7 +32,7 @@ try{var d=new Date(),q=new URLSearchParams(location.search).get("natal");if(q===
     --field:#fff;      /* fundo de campos de formulário */
   }
 
-  /* ---------- TEMA DE NATAL (18–25/dez, só no tema padrão; html[data-season="natal"] sem data-palette) ---------- */
+  /* ---------- TEMA DE NATAL (17–26/dez, só no tema padrão; html[data-season="natal"] sem data-palette) ---------- */
   html[data-season="natal"]:not([data-palette]):not([data-theme="dark"]){--paper:#f7f0e4; --paper-2:#efe2cd; --ink:#1e2b20; --ink-soft:#5c4c3c; --rule:#d8bfa2; --xmas-red:#b3202a; --xmas-green:#1f6b3a;}
   html[data-season="natal"]:not([data-palette])[data-theme="dark"]{--paper:#0e1d15; --paper-2:#16301f; --ink:#f4ede0; --ink-soft:#c4b79c; --rule:#2e5039; --xmas-red:#e0464f; --xmas-green:#4fae6e;}
   html[data-season="natal"]:not([data-palette]) header h1{color:var(--xmas-red);}
