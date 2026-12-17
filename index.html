@@ -809,11 +809,12 @@
   html[data-cat-cols="7"] .grid, html[data-wish-cols="7"] .wish-grid,
   html[data-cat-cols="8"] .grid, html[data-wish-cols="8"] .wish-grid{gap:6px;}
   /* cartões estreitos: tudo encolhe junto com a largura do cartão (unidades cqw) */
-  html[data-cat-cols] .card, html[data-wish-cols] .wish-card{container-type:inline-size;}
+  /* 2 por linha = cartão normal (mesma foto de antes); só de 3 por linha para cima os cartões encolhem */
+  html[data-cat-cols]:not([data-cat-cols="2"]) .card, html[data-wish-cols]:not([data-wish-cols="2"]) .wish-card{container-type:inline-size;}
   @container (max-width:160px){
     .card .corner, .card .card-meta, .card .chips{display:none;}
     .card .thumb-wrap{margin:0 0 6cqw;}
-    .card img.thumb, .card .thumb-fallback{height:60cqw; margin:0; border-radius:6px;}
+    .card img.thumb, .card .thumb-fallback{height:78cqw; margin:0; border-radius:6px;}
     .card h3{font-size:clamp(8px, 9cqw, 14px); margin:0; line-height:1.2; text-align:center; overflow-wrap:anywhere;}
     .wish-card .wish-thumb{height:80cqw;}
     .wish-card .wish-name{font-size:clamp(8px, 9cqw, 15px); padding:5cqw 6cqw 7cqw; line-height:1.2; overflow-wrap:anywhere;}
