@@ -422,6 +422,7 @@
   /* ---------- AVALIAÇÕES (1 a 10 estrelas) ---------- */
   .rating-badge{display:inline-flex; align-items:center; gap:4px; font-family:"IBM Plex Mono", monospace; font-size:12px; font-weight:600; color:var(--ink); background:var(--paper); border:1px solid var(--rule); border-radius:999px; padding:2px 9px; margin:0 0 8px;}
   .rating-badge .rb-star{color:#e0a100;}
+  .rating-badge.none{font-weight:500; color:var(--ink-soft);}
   .rating-badge .rb-count{font-weight:400; color:var(--ink-soft);}
   .rate-box{margin:22px 0 4px; padding:14px 16px; border:1.5px dashed var(--ink); border-radius:14px; background:var(--paper);}
   .rate-box h4{font-family:"IBM Plex Mono", monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; margin:0 0 4px;}
@@ -3180,9 +3181,10 @@ Texto do parágrafo aqui.
   function myRatings(){ try{ return JSON.parse(localStorage.getItem(MY_RATINGS_KEY) || "{}"); }catch(e){ return {}; } }
   const fmtAvg = n => (Math.round(n * 10) / 10).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   function ratingBadge(id){
+    // sempre aparece embaixo do nome; sem avaliações = 0/10⭐️
     const r = RATINGS[id];
-    if(!r || !r.count) return "";
-    return '<div><span class="rating-badge" title="' + r.count + (r.count === 1 ? " avaliação" : " avaliações") + '"><span class="rb-star">★</span>' + fmtAvg(r.avg) + '<span class="rb-count">(' + r.count + ')</span></span></div>';
+    if(!r || !r.count) return '<div><span class="rating-badge none" title="Ainda sem avaliações">0/10⭐️</span></div>';
+    return '<div><span class="rating-badge" title="' + r.count + (r.count === 1 ? " avaliação" : " avaliações") + '">' + fmtAvg(r.avg) + '/10⭐️<span class="rb-count">(' + r.count + ')</span></span></div>';
   }
   function rateSummary(id){
     const r = RATINGS[id];
