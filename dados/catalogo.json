@@ -1412,8 +1412,8 @@
     "hitster-lado-b"
   ],
   "config": {
-    "voteBudget": 8,
-    "nightPoints": 8
+    "voteBudget": 10,
+    "nightPoints": 18
   },
   "secretAudios": [
     {
