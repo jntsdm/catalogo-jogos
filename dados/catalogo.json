@@ -1469,8 +1469,8 @@
       "count": 2
     },
     "perfil-8": {
-      "avg": 6,
-      "count": 1
+      "avg": 6.5,
+      "count": 2
     },
     "scooby-doo-hotel-mal-assombrado": {
       "avg": 8,
@@ -1534,7 +1534,7 @@
     },
     "cuca-legal-junior": {
       "avg": 7,
-      "count": 1
+      "count": 2
     },
     "cuca-legal": {
       "avg": 8,
@@ -1626,6 +1626,14 @@
     },
     "equili-tetris": {
       "avg": 5,
+      "count": 1
+    },
+    "hitster-lado-b": {
+      "avg": 8,
+      "count": 1
+    },
+    "exploding-kittens-tabuleiro": {
+      "avg": 8,
       "count": 1
     }
   }
