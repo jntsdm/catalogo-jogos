@@ -1413,7 +1413,7 @@
   ],
   "config": {
     "voteBudget": 10,
-    "nightPoints": 18
+    "nightPoints": 20
   },
   "secretAudios": [
     {
