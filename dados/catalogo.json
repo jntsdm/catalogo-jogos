@@ -1461,8 +1461,8 @@
   ],
   "ratings": {
     "banco-imobiliario-disney": {
-      "avg": 10,
-      "count": 1
+      "avg": 9,
+      "count": 2
     },
     "qual-e-o-seu-meme": {
       "avg": 7.5,
@@ -1474,7 +1474,7 @@
     },
     "scooby-doo-hotel-mal-assombrado": {
       "avg": 8,
-      "count": 1
+      "count": 2
     },
     "ticket-to-ride": {
       "avg": 8.5,
@@ -1482,55 +1482,55 @@
     },
     "four-souls": {
       "avg": 10,
-      "count": 1
+      "count": 2
     },
     "identidade-secreta": {
-      "avg": 5,
-      "count": 1
+      "avg": 4,
+      "count": 2
     },
     "liars-uno": {
-      "avg": 8,
-      "count": 1
+      "avg": 7.5,
+      "count": 2
     },
     "coco-o-jogo": {
-      "avg": 3,
-      "count": 1
+      "avg": 4.5,
+      "count": 2
     },
     "trio": {
-      "avg": 6,
-      "count": 1
+      "avg": 6.5,
+      "count": 2
     },
     "exploding-kittens": {
       "avg": 9,
-      "count": 1
+      "count": 2
     },
     "uno-flip": {
       "avg": 9,
-      "count": 1
+      "count": 2
     },
     "caiu-perdeu": {
-      "avg": 1,
-      "count": 1
+      "avg": 2.5,
+      "count": 2
     },
     "clue-suspeitos": {
-      "avg": 8,
-      "count": 1
+      "avg": 9,
+      "count": 2
     },
     "uno-disney": {
-      "avg": 8,
-      "count": 1
+      "avg": 7,
+      "count": 2
     },
     "uno": {
-      "avg": 7,
-      "count": 1
+      "avg": 6,
+      "count": 2
     },
     "dobble-spot-it": {
-      "avg": 6,
-      "count": 1
+      "avg": 8,
+      "count": 2
     },
     "uno-show-em-no-mercy": {
       "avg": 9,
-      "count": 1
+      "count": 2
     },
     "cuca-legal-junior": {
       "avg": 7,
@@ -1538,7 +1538,7 @@
     },
     "cuca-legal": {
       "avg": 8,
-      "count": 1
+      "count": 2
     },
     "secret-hitler": {
       "avg": 10,
@@ -1558,14 +1558,74 @@
     },
     "ito": {
       "avg": 5,
-      "count": 1
+      "count": 2
     },
     "hitster": {
       "avg": 7,
-      "count": 1
+      "count": 2
     },
     "hitster-verao": {
       "avg": 8,
+      "count": 1
+    },
+    "azul": {
+      "avg": 5,
+      "count": 1
+    },
+    "tapa-certo-animais": {
+      "avg": 10,
+      "count": 1
+    },
+    "thats-not-a-hat": {
+      "avg": 8,
+      "count": 1
+    },
+    "stop-10-segundos": {
+      "avg": 8,
+      "count": 1
+    },
+    "pictureka-cartas": {
+      "avg": 5,
+      "count": 1
+    },
+    "naruto-rank-ninja": {
+      "avg": 9,
+      "count": 1
+    },
+    "dobro-pixar": {
+      "avg": 8,
+      "count": 1
+    },
+    "turma-da-monica-aventuras-no-limoeiro": {
+      "avg": 8,
+      "count": 1
+    },
+    "perfil-express-filmes-series": {
+      "avg": 8,
+      "count": 1
+    },
+    "the-mind": {
+      "avg": 6,
+      "count": 1
+    },
+    "imagem-acao-2": {
+      "avg": 8,
+      "count": 1
+    },
+    "pinguim-numa-fria": {
+      "avg": 4,
+      "count": 1
+    },
+    "tacta": {
+      "avg": 7,
+      "count": 1
+    },
+    "taco-gato-cabra-queijo-pizza": {
+      "avg": 5,
+      "count": 1
+    },
+    "equili-tetris": {
+      "avg": 5,
       "count": 1
     }
   }
