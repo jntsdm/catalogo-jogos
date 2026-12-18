@@ -1477,8 +1477,8 @@
       "count": 1
     },
     "ticket-to-ride": {
-      "avg": 7,
-      "count": 1
+      "avg": 8.5,
+      "count": 2
     },
     "four-souls": {
       "avg": 10,
@@ -1542,19 +1542,19 @@
     },
     "secret-hitler": {
       "avg": 10,
-      "count": 1
+      "count": 2
     },
     "magical-athlete": {
       "avg": 9,
-      "count": 1
+      "count": 2
     },
     "trial-by-trolley": {
-      "avg": 9,
-      "count": 1
+      "avg": 9.5,
+      "count": 2
     },
     "flip-7": {
-      "avg": 8,
-      "count": 1
+      "avg": 8.5,
+      "count": 2
     },
     "ito": {
       "avg": 5,
@@ -1562,6 +1562,10 @@
     },
     "hitster": {
       "avg": 7,
+      "count": 1
+    },
+    "hitster-verao": {
+      "avg": 8,
       "count": 1
     }
   }
