@@ -1173,6 +1173,15 @@ Sávia</textarea>
     <div class="secret-list" id="secretList"></div>
   </div>
 
+  <!-- ABA SECRETA 2: abre tocando J-S-A-A-C nas letras do título, no tema padrão (conteúdo virá depois) -->
+  <div class="section" id="isaacSection">
+    <div class="secret-head">
+      <h2 class="secret-title">Isaac: Four Souls</h2>
+      <button class="btn ghost small" onclick="switchTab('catalog')">fechar ✕</button>
+    </div>
+    <p class="secret-help">Em breve.</p>
+  </div>
+
   <div class="roleta-popup" id="roletaPopup" onclick="hideRoletaPopup()"></div>
 
   <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙</button>
@@ -1851,6 +1860,7 @@ Texto do parágrafo aqui.
     document.getElementById("roletaSection").classList.toggle("active", tab === "roleta");
     document.getElementById("tabRoleta").classList.toggle("active", tab === "roleta");
     document.getElementById("secretSection").classList.toggle("active", tab === "secret");
+    document.getElementById("isaacSection").classList.toggle("active", tab === "isaac");
     if(tab !== "secret") stopSecretPreview();
     if(typeof hideRoletaPopup === "function") hideRoletaPopup();
     if(tab === "roleta"){ renderRoleta(); loadRoletaSpecial(); }
@@ -1955,6 +1965,11 @@ Texto do parágrafo aqui.
       }
     }
     return "?";
+  }
+  function openIsaacTab(){
+    switchTab("isaac");
+    try{ document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active")); }catch(e){}
+    window.scrollTo({ top: document.getElementById("isaacSection").getBoundingClientRect().top + window.scrollY - 12, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }
   function openSecretTab(){
     switchTab("secret");
@@ -2746,6 +2761,8 @@ Texto do parágrafo aqui.
   let SECRET_AUDIOS = [];
   // Sequência secreta: no tema padrão, tocar G-E-L-A-D-O nas letras do título abre a aba secreta (sem nenhum efeito visual).
   const SECRET_WORD = "gelado";
+  // outras sequências secretas (mesma regra: tema padrão, acentos ignorados, sem efeito visual)
+  const SECRET_WORDS = { gelado: () => openSecretTab(), jsaac: () => openIsaacTab() }; // J-S-A-A-C → aba Isaac: Four Souls
   let secretSeq = "", secretSeqAt = 0;
   let secretAudio = null;
   (function splitTitle(){
@@ -2761,8 +2778,9 @@ Texto do parágrafo aqui.
         const now = Date.now();
         if(now - secretSeqAt > 4000) secretSeq = "";
         secretSeqAt = now;
-        secretSeq = (secretSeq + normLetter(el.textContent)).slice(-SECRET_WORD.length);
-        if(secretSeq === SECRET_WORD){ secretSeq = ""; openSecretTab(); return; }
+        secretSeq = (secretSeq + normLetter(el.textContent)).slice(-12);
+        const word = Object.keys(SECRET_WORDS).find(w => secretSeq.endsWith(w));
+        if(word){ secretSeq = ""; SECRET_WORDS[word](); return; }
       }
       const hit = SECRET_AUDIOS.find(s => s.letra === +el.dataset.n && s.tema === tema && (!s.modo || s.modo === modo));
       if(!hit || !soundOn) return;
