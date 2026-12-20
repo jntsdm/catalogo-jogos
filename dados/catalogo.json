@@ -1401,19 +1401,265 @@
     }
   ],
   "voted": [
-    "identidade-secreta",
-    "four-souls",
-    "flip-7",
-    "ticket-to-ride",
-    "azul",
     "secret-hitler",
-    "magical-athlete",
+    "detetive",
+    "trial-by-trolley",
+    "uno-teams",
+    "perfil-8",
+    "uno-show-em-no-mercy",
+    "tapa-certo-animais",
     "qual-e-o-seu-meme",
-    "hitster-lado-b"
+    "cuca-legal",
+    "exploding-kittens-tabuleiro",
+    "perfil-express-filmes-series",
+    "thats-not-a-hat",
+    "ito"
   ],
   "config": {
     "voteBudget": 10,
     "nightPoints": 20
+  },
+  "votedResult": {
+    "date": "2026-12-20",
+    "voters": 6,
+    "nightPoints": 20,
+    "ranking": [
+      {
+        "id": "secret-hitler",
+        "votes": 4,
+        "weight": 2,
+        "fits": true,
+        "voters": [
+          "Jônatas",
+          "Kyle",
+          "Savia",
+          "Sophia"
+        ]
+      },
+      {
+        "id": "detetive",
+        "votes": 2,
+        "weight": 2,
+        "fits": true,
+        "voters": [
+          "Jônatas",
+          "Kyle"
+        ]
+      },
+      {
+        "id": "trial-by-trolley",
+        "votes": 2,
+        "weight": 2,
+        "fits": true,
+        "voters": [
+          "Jônatas",
+          "Kyle"
+        ]
+      },
+      {
+        "id": "uno-teams",
+        "votes": 2,
+        "weight": 1,
+        "fits": true,
+        "voters": [
+          "Jônatas",
+          "Kyle"
+        ]
+      },
+      {
+        "id": "perfil-8",
+        "votes": 2,
+        "weight": 3,
+        "fits": true,
+        "voters": [
+          "Vi",
+          "Raquel"
+        ]
+      },
+      {
+        "id": "uno-show-em-no-mercy",
+        "votes": 2,
+        "weight": 1,
+        "fits": true,
+        "voters": [
+          "Vi",
+          "Raquel"
+        ]
+      },
+      {
+        "id": "tapa-certo-animais",
+        "votes": 2,
+        "weight": 1,
+        "fits": true,
+        "voters": [
+          "Kyle",
+          "Savia"
+        ]
+      },
+      {
+        "id": "qual-e-o-seu-meme",
+        "votes": 2,
+        "weight": 2,
+        "fits": true,
+        "voters": [
+          "Raquel",
+          "Sophia"
+        ]
+      },
+      {
+        "id": "cuca-legal",
+        "votes": 1,
+        "weight": 2,
+        "fits": true,
+        "voters": [
+          "Jônatas"
+        ]
+      },
+      {
+        "id": "exploding-kittens-tabuleiro",
+        "votes": 1,
+        "weight": 1,
+        "fits": true,
+        "voters": [
+          "Jônatas"
+        ]
+      },
+      {
+        "id": "perfil-express-filmes-series",
+        "votes": 1,
+        "weight": 1,
+        "fits": true,
+        "voters": [
+          "Kyle"
+        ]
+      },
+      {
+        "id": "thats-not-a-hat",
+        "votes": 1,
+        "weight": 1,
+        "fits": true,
+        "voters": [
+          "Kyle"
+        ]
+      },
+      {
+        "id": "hitster",
+        "votes": 1,
+        "weight": 2,
+        "fits": false,
+        "voters": [
+          "Vi"
+        ]
+      },
+      {
+        "id": "imagem-acao-2",
+        "votes": 1,
+        "weight": 3,
+        "fits": false,
+        "voters": [
+          "Vi"
+        ]
+      },
+      {
+        "id": "ito",
+        "votes": 1,
+        "weight": 1,
+        "fits": true,
+        "voters": [
+          "Vi"
+        ]
+      },
+      {
+        "id": "dobble-spot-it",
+        "votes": 1,
+        "weight": 1,
+        "fits": false,
+        "voters": [
+          "Raquel"
+        ]
+      },
+      {
+        "id": "flip-7",
+        "votes": 1,
+        "weight": 1,
+        "fits": false,
+        "voters": [
+          "Raquel"
+        ]
+      },
+      {
+        "id": "the-mind",
+        "votes": 1,
+        "weight": 1,
+        "fits": false,
+        "voters": [
+          "Raquel"
+        ]
+      },
+      {
+        "id": "uno-flip",
+        "votes": 1,
+        "weight": 1,
+        "fits": false,
+        "voters": [
+          "Raquel"
+        ]
+      },
+      {
+        "id": "pinguim-numa-fria",
+        "votes": 1,
+        "weight": 1,
+        "fits": false,
+        "voters": [
+          "Savia"
+        ]
+      },
+      {
+        "id": "turma-da-monica-aventuras-no-limoeiro",
+        "votes": 1,
+        "weight": 2,
+        "fits": false,
+        "voters": [
+          "Savia"
+        ]
+      },
+      {
+        "id": "uno",
+        "votes": 1,
+        "weight": 1,
+        "fits": false,
+        "voters": [
+          "Savia"
+        ]
+      },
+      {
+        "id": "banco-imobiliario-disney",
+        "votes": 1,
+        "weight": 4,
+        "fits": false,
+        "voters": [
+          "Sophia"
+        ]
+      },
+      {
+        "id": "identidade-secreta",
+        "votes": 1,
+        "weight": 1,
+        "fits": false,
+        "voters": [
+          "Sophia"
+        ]
+      },
+      {
+        "id": "magical-athlete",
+        "votes": 1,
+        "weight": 1,
+        "fits": false,
+        "voters": [
+          "Sophia"
+        ]
+      }
+    ]
   },
   "secretAudios": [
     {
