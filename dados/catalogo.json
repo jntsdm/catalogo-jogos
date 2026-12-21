@@ -1434,68 +1434,35 @@
   ],
   "voted": [
     "secret-hitler",
-    "detetive",
-    "trial-by-trolley",
-    "uno-teams",
     "perfil-8",
     "uno-show-em-no-mercy",
     "tapa-certo-animais",
     "qual-e-o-seu-meme",
-    "cuca-legal",
-    "exploding-kittens-tabuleiro",
-    "perfil-express-filmes-series",
-    "thats-not-a-hat",
-    "ito"
+    "detetive",
+    "trial-by-trolley",
+    "uno-teams",
+    "banco-imobiliario-disney",
+    "magical-athlete",
+    "perfil-express-filmes-series"
   ],
   "config": {
     "voteBudget": 10,
     "nightPoints": 20
   },
   "votedResult": {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "voters": 6,
     "nightPoints": 20,
     "ranking": [
       {
         "id": "secret-hitler",
-        "votes": 4,
+        "votes": 3,
         "weight": 2,
         "fits": true,
         "voters": [
-          "Jônatas",
           "Kyle",
           "Savia",
           "Sophia"
-        ]
-      },
-      {
-        "id": "detetive",
-        "votes": 2,
-        "weight": 2,
-        "fits": true,
-        "voters": [
-          "Jônatas",
-          "Kyle"
-        ]
-      },
-      {
-        "id": "trial-by-trolley",
-        "votes": 2,
-        "weight": 2,
-        "fits": true,
-        "voters": [
-          "Jônatas",
-          "Kyle"
-        ]
-      },
-      {
-        "id": "uno-teams",
-        "votes": 2,
-        "weight": 1,
-        "fits": true,
-        "voters": [
-          "Jônatas",
-          "Kyle"
         ]
       },
       {
@@ -1539,21 +1506,53 @@
         ]
       },
       {
-        "id": "cuca-legal",
-        "votes": 1,
+        "id": "detetive",
+        "votes": 2,
         "weight": 2,
         "fits": true,
         "voters": [
-          "Jônatas"
+          "Jônatas",
+          "Kyle"
         ]
       },
       {
-        "id": "exploding-kittens-tabuleiro",
-        "votes": 1,
+        "id": "trial-by-trolley",
+        "votes": 2,
+        "weight": 2,
+        "fits": true,
+        "voters": [
+          "Jônatas",
+          "Kyle"
+        ]
+      },
+      {
+        "id": "uno-teams",
+        "votes": 2,
         "weight": 1,
         "fits": true,
         "voters": [
-          "Jônatas"
+          "Jônatas",
+          "Kyle"
+        ]
+      },
+      {
+        "id": "banco-imobiliario-disney",
+        "votes": 2,
+        "weight": 4,
+        "fits": true,
+        "voters": [
+          "Jônatas",
+          "Sophia"
+        ]
+      },
+      {
+        "id": "magical-athlete",
+        "votes": 2,
+        "weight": 1,
+        "fits": true,
+        "voters": [
+          "Jônatas",
+          "Sophia"
         ]
       },
       {
@@ -1569,7 +1568,7 @@
         "id": "thats-not-a-hat",
         "votes": 1,
         "weight": 1,
-        "fits": true,
+        "fits": false,
         "voters": [
           "Kyle"
         ]
@@ -1596,7 +1595,7 @@
         "id": "ito",
         "votes": 1,
         "weight": 1,
-        "fits": true,
+        "fits": false,
         "voters": [
           "Vi"
         ]
@@ -1665,25 +1664,7 @@
         ]
       },
       {
-        "id": "banco-imobiliario-disney",
-        "votes": 1,
-        "weight": 4,
-        "fits": false,
-        "voters": [
-          "Sophia"
-        ]
-      },
-      {
         "id": "identidade-secreta",
-        "votes": 1,
-        "weight": 1,
-        "fits": false,
-        "voters": [
-          "Sophia"
-        ]
-      },
-      {
-        "id": "magical-athlete",
         "votes": 1,
         "weight": 1,
         "fits": false,
