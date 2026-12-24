@@ -377,10 +377,21 @@ try{var d=new Date(),q=new URLSearchParams(location.search).get("natal");if(q===
   .isaac-label{font-family:"IBM Plex Mono", monospace; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 10px;}
   .isaac-results{display:grid; gap:8px; margin:20px auto 0; max-width:380px;}
   .isaac-res{display:flex; align-items:center; gap:12px; padding:10px 14px; border:2px solid var(--ink); border-radius:12px;
-    background:var(--field); text-align:left; box-shadow:3px 3px 0 rgba(var(--shade),0.15); animation:roletaPop .35s cubic-bezier(.2,1.4,.4,1);}
+    background:var(--field); text-align:left; box-shadow:3px 3px 0 rgba(var(--shade),0.15);}
+  .isaac-res.pop{animation:roletaPop .35s cubic-bezier(.2,1.4,.4,1);}
   .isaac-res .who{font-family:"IBM Plex Mono", monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); min-width:84px;}
   .isaac-res .char{font-family:"Fraunces", serif; font-size:20px; font-weight:600;}
   .isaac-res.pending .char{color:var(--ink-soft); font-weight:400; font-size:16px;}
+  .isaac-res.draft{flex-wrap:wrap;}
+  .isaac-res.draft .who{flex-basis:100%;}
+  .isaac-opts{display:grid; grid-template-columns:1fr 1fr; gap:8px; flex:1;}
+  .isaac-opt{font:inherit; font-family:"Fraunces", serif; font-size:17px; font-weight:600; color:var(--ink); background:var(--paper);
+    border:2px solid var(--ink); border-radius:10px; padding:10px 8px; cursor:pointer; transition:opacity .2s, transform .15s, background .2s;}
+  .isaac-opt:disabled{cursor:default; color:var(--ink-soft); font-weight:400; font-size:15px;}
+  .isaac-opt.chosen{background:var(--ink); color:var(--paper);}
+  .isaac-opt.chosen::before{content:"✓ ";}
+  .isaac-opt.dropped{opacity:.35; text-decoration:line-through;}
+  .isaac-hint{font-size:12.5px; color:var(--ink-soft); margin:2px 0 0;}
   body.is-editor .secret-form[data-editor-only]{display:block;}
   .secret-form{background:var(--paper-2); border:1.5px solid var(--ink); border-radius:14px; padding:14px 16px; margin-bottom:18px;}
   .secret-form h3{font-family:"IBM Plex Mono", monospace; font-size:12px; text-transform:uppercase; letter-spacing:.08em; margin:0 0 10px;}
@@ -1188,7 +1199,8 @@ Sávia</textarea>
       <button class="btn ghost small" onclick="switchTab('catalog')">fechar ✕</button>
     </div>
     <div class="roleta-wrap isaac-wrap">
-      <p class="isaac-label">Roleta de personagens · quantos jogadores?</p>
+      <div class="roleta-sources" id="isaacModes"></div>
+      <p class="isaac-label">Quantos jogadores?</p>
       <div class="roleta-sources" id="isaacPlayers"></div>
       <div class="roleta-stage" id="isaacStage">
         <div class="roleta-halo" aria-hidden="true"><i></i></div>
@@ -3823,8 +3835,25 @@ Texto do parágrafo aqui.
   // personagem diferente (quem já saiu nesta rodada sai da roleta); se o personagem tiver várias
   // versões, sorteia uma delas depois.
   let ISAAC_CHARACTERS = [];
-  const isaacState = { players: 1, rotation: 0, spinning: false, taken: [], results: [] };
+  // mode "sorteio": 1 personagem por jogador. mode "draft": 2 por jogador (todos diferentes) e cada um escolhe 1.
+  const isaacState = { mode: "sorteio", players: 1, rotation: 0, spinning: false, taken: [], results: [] };
   try{ const v = Number(localStorage.getItem("catalogo-isaac-jogadores")); if(v >= 1 && v <= 4) isaacState.players = v; }catch(e){}
+  try{ if(localStorage.getItem("catalogo-isaac-modo") === "draft") isaacState.mode = "draft"; }catch(e){}
+  const isaacPerPlayer = () => isaacState.mode === "draft" ? 2 : 1;
+  function setIsaacMode(m){
+    if(isaacState.spinning || isaacState.mode === m) return;
+    isaacState.mode = m; isaacState.results = [];
+    try{ localStorage.setItem("catalogo-isaac-modo", m); }catch(e){}
+    playSfx("pick");
+    renderIsaac();
+  }
+  function pickIsaacDraft(p, k){
+    const r = isaacState.results[p];
+    if(!r || isaacState.spinning || r.opcoes.some(o => !o)) return;
+    r.escolha = r.escolha === k ? null : k; // tocar de novo desfaz
+    playSfx(r.escolha === null ? "unpick" : "pick");
+    renderIsaacResults();
+  }
   function isaacPool(){
     // cada entrada é uma carta: nomes repetidos (ex.: 3 cartas de Éden) contam separado
     return ISAAC_CHARACTERS.map((c, i) => ({ id: i, name: c.nome, ref: c })).filter(it => !isaacState.taken.includes(it.id));
@@ -3841,6 +3870,16 @@ Texto do parágrafo aqui.
     renderIsaac();
   }
   function renderIsaac(){
+    const mb = document.getElementById("isaacModes");
+    mb.innerHTML = "";
+    [["sorteio", "🎡 Sorteio"], ["draft", "🃏 Draft (escolhe 1 de 2)"]].forEach(([m, label]) => {
+      const b = document.createElement("button");
+      b.className = "roleta-chip" + (isaacState.mode === m ? " active" : "");
+      b.disabled = isaacState.spinning;
+      b.textContent = label;
+      b.onclick = () => setIsaacMode(m);
+      mb.appendChild(b);
+    });
     const box = document.getElementById("isaacPlayers");
     box.innerHTML = "";
     for(let n = 1; n <= 4; n++){
@@ -3853,19 +3892,49 @@ Texto do parágrafo aqui.
     }
     const total = ISAAC_CHARACTERS.length;
     const btn = document.getElementById("isaacSpinBtn");
-    btn.disabled = isaacState.spinning || total < isaacState.players || total < 2;
+    const need = isaacState.players * isaacPerPlayer();
+    btn.disabled = isaacState.spinning || total < need || total < 2;
+    btn.textContent = isaacState.mode === "draft" ? "🃏 Fazer draft" : "🎡 Sortear personagens";
     document.getElementById("isaacNote").textContent = !CATALOG_LOADED ? "Carregando..." :
-      total < isaacState.players ? "Faltam personagens para tantos jogadores." :
-      total + " personagens na roleta." + (isaacState.players > 1 ? " Cada jogador recebe um diferente." : "");
+      total < need ? "Faltam personagens para tantos jogadores." :
+      total + " personagens na roleta." + (isaacState.mode === "draft"
+        ? " Cada jogador puxa 2 (ninguém repete) e escolhe 1."
+        : isaacState.players > 1 ? " Cada jogador recebe um diferente." : "");
     renderIsaacResults();
     drawIsaac();
   }
-  function renderIsaacResults(){
+  // pop = índice do jogador cuja linha acabou de mudar (só ela anima); "all" anima todas
+  function renderIsaacResults(pop){
+    const popCls = i => (pop === "all" || pop === i) ? " pop" : "";
     const box = document.getElementById("isaacResults");
     box.innerHTML = "";
+    if(isaacState.mode === "draft"){
+      isaacState.results.forEach((r, i) => {
+        const d = document.createElement("div");
+        d.className = "isaac-res draft" + popCls(i);
+        const w = document.createElement("span"); w.className = "who";
+        w.textContent = "Jogador " + (i + 1) + (r.escolha !== null ? " · escolheu" : r.opcoes.every(Boolean) ? " · escolha 1" : "");
+        const opts = document.createElement("div"); opts.className = "isaac-opts";
+        r.opcoes.forEach((o, k) => {
+          const b = document.createElement("button");
+          b.className = "isaac-opt" + (r.escolha === k ? " chosen" : r.escolha !== null ? " dropped" : "");
+          b.textContent = o || "girando…";
+          b.disabled = !o || isaacState.spinning;
+          b.onclick = () => pickIsaacDraft(i, k);
+          opts.appendChild(b);
+        });
+        d.append(w, opts); box.appendChild(d);
+      });
+      if(isaacState.results.length && !isaacState.spinning){
+        const h = document.createElement("p"); h.className = "isaac-hint";
+        h.textContent = "Toque no personagem que cada jogador quer (tocar de novo desfaz).";
+        box.appendChild(h);
+      }
+      return;
+    }
     isaacState.results.forEach((r, i) => {
       const d = document.createElement("div");
-      d.className = "isaac-res" + (r ? "" : " pending");
+      d.className = "isaac-res" + (r ? "" : " pending") + popCls(i);
       const w = document.createElement("span"); w.className = "who"; w.textContent = "Jogador " + (i + 1);
       const c = document.createElement("span"); c.className = "char"; c.textContent = r || "girando…";
       d.append(w, c); box.appendChild(d);
@@ -3894,19 +3963,27 @@ Texto do parágrafo aqui.
     });
   }
   async function spinIsaac(){
-    if(isaacState.spinning || ISAAC_CHARACTERS.length < isaacState.players) return;
-    isaacState.spinning = true; isaacState.taken = []; isaacState.results = Array(isaacState.players).fill(null);
+    const per = isaacPerPlayer(), draft = per === 2, total = isaacState.players * per;
+    if(isaacState.spinning || ISAAC_CHARACTERS.length < total) return;
+    isaacState.spinning = true; isaacState.taken = [];
+    isaacState.results = draft
+      ? Array.from({ length: isaacState.players }, () => ({ opcoes: [null, null], escolha: null }))
+      : Array(isaacState.players).fill(null);
     const stage = document.getElementById("isaacStage");
     stage.classList.add("spinning");
     renderIsaac();
-    for(let p = 0; p < isaacState.players; p++){
-      const it = await isaacSpinOnce(p === 0 ? 5000 : 3500), ch = it.ref;
+    renderIsaacResults("all");
+    for(let n = 0; n < total; n++){
+      // no draft os giros são mais curtos (são o dobro de giros)
+      const it = await isaacSpinOnce(n === 0 ? (draft ? 4000 : 5000) : (draft ? 2400 : 3500)), ch = it.ref;
       const vs = Array.isArray(ch.versoes) && ch.versoes.length ? ch.versoes : null;
-      isaacState.results[p] = vs ? vs[Math.floor(roletaRandom(vs.length))] : ch.nome;
+      const nome = vs ? vs[Math.floor(roletaRandom(vs.length))] : ch.nome;
+      if(draft) isaacState.results[Math.floor(n / 2)].opcoes[n % 2] = nome;
+      else isaacState.results[n] = nome;
       isaacState.taken.push(it.id);
-      playSfx(p === isaacState.players - 1 ? "win" : "pick");
-      renderIsaacResults();
-      if(p < isaacState.players - 1){ await new Promise(r => setTimeout(r, 900)); drawIsaac(); }
+      playSfx(n === total - 1 ? "win" : "pick");
+      renderIsaacResults(draft ? Math.floor(n / 2) : n);
+      if(n < total - 1){ await new Promise(r => setTimeout(r, draft ? 500 : 900)); drawIsaac(); }
     }
     stage.classList.remove("spinning");
     isaacState.spinning = false;
