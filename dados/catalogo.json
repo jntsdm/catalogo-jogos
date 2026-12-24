@@ -1895,5 +1895,46 @@
       "avg": 8,
       "count": 1
     }
-  }
+  },
+  "isaacCharacters": [
+    {
+      "nome": "Isaac"
+    },
+    {
+      "nome": "Maggy"
+    },
+    {
+      "nome": "Cain"
+    },
+    {
+      "nome": "Judas"
+    },
+    {
+      "nome": "Blue Baby"
+    },
+    {
+      "nome": "Eve"
+    },
+    {
+      "nome": "Samson"
+    },
+    {
+      "nome": "Lazarus"
+    },
+    {
+      "nome": "Lilith"
+    },
+    {
+      "nome": "The Forgotten"
+    },
+    {
+      "nome": "Eden"
+    },
+    {
+      "nome": "Bethany"
+    },
+    {
+      "nome": "Jacob & Esau"
+    }
+  ]
 }

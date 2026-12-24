@@ -373,6 +373,14 @@ try{var d=new Date(),q=new URLSearchParams(location.search).get("natal");if(q===
   .secret-head{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:28px;}
   .secret-title{font-family:"Fraunces", serif; font-size:28px; margin:0;}
   .secret-help{color:var(--ink-soft); font-size:14px; margin:8px 0 18px;}
+  .isaac-wrap{margin-top:18px;}
+  .isaac-label{font-family:"IBM Plex Mono", monospace; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 10px;}
+  .isaac-results{display:grid; gap:8px; margin:20px auto 0; max-width:380px;}
+  .isaac-res{display:flex; align-items:center; gap:12px; padding:10px 14px; border:2px solid var(--ink); border-radius:12px;
+    background:var(--field); text-align:left; box-shadow:3px 3px 0 rgba(var(--shade),0.15); animation:roletaPop .35s cubic-bezier(.2,1.4,.4,1);}
+  .isaac-res .who{font-family:"IBM Plex Mono", monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); min-width:84px;}
+  .isaac-res .char{font-family:"Fraunces", serif; font-size:20px; font-weight:600;}
+  .isaac-res.pending .char{color:var(--ink-soft); font-weight:400; font-size:16px;}
   body.is-editor .secret-form[data-editor-only]{display:block;}
   .secret-form{background:var(--paper-2); border:1.5px solid var(--ink); border-radius:14px; padding:14px 16px; margin-bottom:18px;}
   .secret-form h3{font-family:"IBM Plex Mono", monospace; font-size:12px; text-transform:uppercase; letter-spacing:.08em; margin:0 0 10px;}
@@ -1179,7 +1187,18 @@ Sávia</textarea>
       <h2 class="secret-title">Isaac: Four Souls</h2>
       <button class="btn ghost small" onclick="switchTab('catalog')">fechar ✕</button>
     </div>
-    <p class="secret-help">Em breve.</p>
+    <div class="roleta-wrap isaac-wrap">
+      <p class="isaac-label">Roleta de personagens · quantos jogadores?</p>
+      <div class="roleta-sources" id="isaacPlayers"></div>
+      <div class="roleta-stage" id="isaacStage">
+        <div class="roleta-halo" aria-hidden="true"><i></i></div>
+        <div class="roleta-pointer"></div>
+        <canvas id="isaacCanvas" width="800" height="800"></canvas>
+      </div>
+      <p class="roleta-note" id="isaacNote"></p>
+      <button class="btn" id="isaacSpinBtn" onclick="spinIsaac()">🎡 Sortear personagens</button>
+      <div class="isaac-results" id="isaacResults"></div>
+    </div>
   </div>
 
   <div class="roleta-popup" id="roletaPopup" onclick="hideRoletaPopup()"></div>
@@ -1968,6 +1987,7 @@ Texto do parágrafo aqui.
   }
   function openIsaacTab(){
     switchTab("isaac");
+    renderIsaac();
     try{ document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active")); }catch(e){}
     window.scrollTo({ top: document.getElementById("isaacSection").getBoundingClientRect().top + window.scrollY - 12, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }
@@ -2595,6 +2615,7 @@ Texto do parágrafo aqui.
     if(VOTED_RESULT) data.votedResult = VOTED_RESULT;
     data.secretAudios = secretList || SECRET_AUDIOS;
     if(Object.keys(RATINGS).length) data.ratings = RATINGS;
+    if(ISAAC_CHARACTERS.length) data.isaacCharacters = ISAAC_CHARACTERS;
     return JSON.stringify(data, null, 2) + "\n";
   }
 
@@ -2717,7 +2738,7 @@ Texto do parágrafo aqui.
     else delete document.documentElement.dataset.theme;
     try{ localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); }catch(e){}
     updateThemeToggle();
-    try{ drawRoleta(roletaState.rotation); }catch(e){} // a roleta é desenhada em canvas: redesenha com as cores novas
+    try{ drawRoleta(roletaState.rotation); drawIsaac(); }catch(e){} // a roleta é desenhada em canvas: redesenha com as cores novas
   }
   updateThemeToggle();
 
@@ -2736,7 +2757,7 @@ Texto do parágrafo aqui.
     afterPalette();
   }
   function afterPalette(){
-    try{ drawRoleta(roletaState.rotation); }catch(e){}
+    try{ drawRoleta(roletaState.rotation); drawIsaac(); }catch(e){}
   }
   // Toque em UM pontinho = tema da cor. Toque em DOIS ao mesmo tempo (ou um logo depois do outro,
   // em menos de meio segundo) = combinação das duas cores ("crimson-forest" etc.).
@@ -3669,14 +3690,15 @@ Texto do parágrafo aqui.
     return String(name).split(" — ")[0];
   }
 
-  function drawRoleta(rot){
-    const cv = document.getElementById("roletaCanvas");
+  function drawRoleta(rot, cv, pool){
+    cv = cv || document.getElementById("roletaCanvas");
+    pool = pool || roletaState.pool;
     const ctx = cv.getContext("2d");
     const W = cv.width, cx = W/2, cy = W/2, R = W/2 - 6;
     const css = getComputedStyle(document.documentElement);
     const col = v => css.getPropertyValue(v).trim() || "#888";
     ctx.clearRect(0, 0, W, W);
-    const pool = roletaState.pool, n = pool.length;
+    const n = pool.length;
     if(n === 0){
       ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2);
       ctx.fillStyle = col("--paper-2"); ctx.fill();
@@ -3794,6 +3816,101 @@ Texto do parágrafo aqui.
       renderRoleta();
     }
     requestAnimationFrame(frame);
+  }
+
+  // ===== Aba secreta Isaac: roleta de personagens =====
+  // Lista em dados/catalogo.json ("isaacCharacters"): [{nome, versoes?:[...]}]. Cada jogador recebe um
+  // personagem diferente (quem já saiu nesta rodada sai da roleta); se o personagem tiver várias
+  // versões, sorteia uma delas depois.
+  let ISAAC_CHARACTERS = [];
+  const isaacState = { players: 1, rotation: 0, spinning: false, taken: [], results: [] };
+  try{ const v = Number(localStorage.getItem("catalogo-isaac-jogadores")); if(v >= 1 && v <= 4) isaacState.players = v; }catch(e){}
+  function isaacPool(){
+    return ISAAC_CHARACTERS.filter(c => !isaacState.taken.includes(c.nome)).map(c => ({ id: c.nome, name: c.nome, ref: c }));
+  }
+  function drawIsaac(){
+    const cv = document.getElementById("isaacCanvas");
+    if(cv) drawRoleta(isaacState.rotation, cv, isaacPool());
+  }
+  function setIsaacPlayers(n){
+    if(isaacState.spinning) return;
+    isaacState.players = n;
+    try{ localStorage.setItem("catalogo-isaac-jogadores", String(n)); }catch(e){}
+    playSfx("pick");
+    renderIsaac();
+  }
+  function renderIsaac(){
+    const box = document.getElementById("isaacPlayers");
+    box.innerHTML = "";
+    for(let n = 1; n <= 4; n++){
+      const b = document.createElement("button");
+      b.className = "roleta-chip" + (isaacState.players === n ? " active" : "");
+      b.disabled = isaacState.spinning;
+      b.textContent = n + (n === 1 ? " jogador" : " jogadores");
+      b.onclick = () => setIsaacPlayers(n);
+      box.appendChild(b);
+    }
+    const total = ISAAC_CHARACTERS.length;
+    const btn = document.getElementById("isaacSpinBtn");
+    btn.disabled = isaacState.spinning || total < isaacState.players || total < 2;
+    document.getElementById("isaacNote").textContent = !CATALOG_LOADED ? "Carregando..." :
+      total < isaacState.players ? "Faltam personagens para tantos jogadores." :
+      total + " personagens na roleta." + (isaacState.players > 1 ? " Cada jogador recebe um diferente." : "");
+    renderIsaacResults();
+    drawIsaac();
+  }
+  function renderIsaacResults(){
+    const box = document.getElementById("isaacResults");
+    box.innerHTML = "";
+    isaacState.results.forEach((r, i) => {
+      const d = document.createElement("div");
+      d.className = "isaac-res" + (r ? "" : " pending");
+      const w = document.createElement("span"); w.className = "who"; w.textContent = "Jogador " + (i + 1);
+      const c = document.createElement("span"); c.className = "char"; c.textContent = r || "girando…";
+      d.append(w, c); box.appendChild(d);
+    });
+  }
+  function isaacSpinOnce(duration){
+    return new Promise(resolve => {
+      const pool = isaacPool(), n = pool.length, TAU = Math.PI*2, a = TAU / n;
+      const winner = Math.floor(roletaRandom(n));
+      const u = 0.12 + roletaRandom(0.76);
+      const targetMod = (((-(winner + u) * a) % TAU) + TAU) % TAU;
+      const from = isaacState.rotation, curMod = ((from % TAU) + TAU) % TAU;
+      const to = from + (4 + Math.floor(roletaRandom(3))) * TAU + ((((targetMod - curMod) % TAU) + TAU) % TAU);
+      const t0 = performance.now(), ease = x => 1 - Math.pow(1 - x, 4);
+      const slice = rot => Math.floor((((-rot) % TAU) + TAU) % TAU / a);
+      let last = slice(from), lastTick = 0;
+      (function frame(now){
+        const x = Math.min(1, (now - t0) / duration);
+        isaacState.rotation = from + (to - from) * ease(x);
+        drawRoleta(isaacState.rotation, document.getElementById("isaacCanvas"), pool);
+        const s = slice(isaacState.rotation);
+        if(s !== last && now - lastTick > 45){ playSfx("tick"); lastTick = now; }
+        last = s;
+        if(x < 1) requestAnimationFrame(frame); else resolve(pool[winner].ref);
+      })(t0);
+    });
+  }
+  async function spinIsaac(){
+    if(isaacState.spinning || ISAAC_CHARACTERS.length < isaacState.players) return;
+    isaacState.spinning = true; isaacState.taken = []; isaacState.results = Array(isaacState.players).fill(null);
+    const stage = document.getElementById("isaacStage");
+    stage.classList.add("spinning");
+    renderIsaac();
+    for(let p = 0; p < isaacState.players; p++){
+      const ch = await isaacSpinOnce(p === 0 ? 5000 : 3500);
+      const vs = Array.isArray(ch.versoes) && ch.versoes.length ? ch.versoes : null;
+      isaacState.results[p] = vs ? vs[Math.floor(roletaRandom(vs.length))] : ch.nome;
+      isaacState.taken.push(ch.nome);
+      playSfx(p === isaacState.players - 1 ? "win" : "pick");
+      renderIsaacResults();
+      if(p < isaacState.players - 1){ await new Promise(r => setTimeout(r, 900)); drawIsaac(); }
+    }
+    stage.classList.remove("spinning");
+    isaacState.spinning = false;
+    isaacState.taken = []; // a próxima rodada começa com todos de novo
+    renderIsaac();
   }
 
   let roletaPopupTimer = null;
@@ -3996,6 +4113,7 @@ Texto do parágrafo aqui.
       VOTED = data.voted || [];
       VOTED_RESULT = data.votedResult && Array.isArray(data.votedResult.ranking) ? data.votedResult : null;
       SECRET_AUDIOS = Array.isArray(data.secretAudios) ? data.secretAudios : [];
+      ISAAC_CHARACTERS = Array.isArray(data.isaacCharacters) ? data.isaacCharacters : [];
       RATINGS = data.ratings && typeof data.ratings === "object" ? data.ratings : {};
       const cfg = data.config || {};
       VOTE_BUDGET = Number(cfg.voteBudget) > 0 ? Number(cfg.voteBudget) : 8;
@@ -4019,6 +4137,7 @@ Texto do parágrafo aqui.
     if(on("voteSection")) renderVote();
     if(on("bonusSection")) renderBonus();
     if(on("roletaSection")) renderRoleta();
+    if(on("isaacSection")) renderIsaac();
   }
 
   // Abre direto numa aba por link: ?aba=votacao (ou #votacao). Sem isso, abre o Catálogo.
