@@ -97,7 +97,6 @@ def validar(cat):
     nomes_isaac = set()
     for c in cat.get("isaacCharacters") or []:
         assert isinstance(c.get("nome"), str) and c["nome"].strip(), f"isaacCharacters: nome vazio em {c}"
-        assert c["nome"] not in nomes_isaac, f"isaacCharacters: repetido {c['nome']}"
         nomes_isaac.add(c["nome"])
         if "versoes" in c:
             assert isinstance(c["versoes"], list) and c["versoes"] and all(isinstance(v, str) and v.strip() for v in c["versoes"]), f"isaacCharacters: versoes inválidas em {c['nome']}"

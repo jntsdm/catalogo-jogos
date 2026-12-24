@@ -3826,7 +3826,8 @@ Texto do parágrafo aqui.
   const isaacState = { players: 1, rotation: 0, spinning: false, taken: [], results: [] };
   try{ const v = Number(localStorage.getItem("catalogo-isaac-jogadores")); if(v >= 1 && v <= 4) isaacState.players = v; }catch(e){}
   function isaacPool(){
-    return ISAAC_CHARACTERS.filter(c => !isaacState.taken.includes(c.nome)).map(c => ({ id: c.nome, name: c.nome, ref: c }));
+    // cada entrada é uma carta: nomes repetidos (ex.: 3 cartas de Éden) contam separado
+    return ISAAC_CHARACTERS.map((c, i) => ({ id: i, name: c.nome, ref: c })).filter(it => !isaacState.taken.includes(it.id));
   }
   function drawIsaac(){
     const cv = document.getElementById("isaacCanvas");
@@ -3888,7 +3889,7 @@ Texto do parágrafo aqui.
         const s = slice(isaacState.rotation);
         if(s !== last && now - lastTick > 45){ playSfx("tick"); lastTick = now; }
         last = s;
-        if(x < 1) requestAnimationFrame(frame); else resolve(pool[winner].ref);
+        if(x < 1) requestAnimationFrame(frame); else resolve(pool[winner]);
       })(t0);
     });
   }
@@ -3899,10 +3900,10 @@ Texto do parágrafo aqui.
     stage.classList.add("spinning");
     renderIsaac();
     for(let p = 0; p < isaacState.players; p++){
-      const ch = await isaacSpinOnce(p === 0 ? 5000 : 3500);
+      const it = await isaacSpinOnce(p === 0 ? 5000 : 3500), ch = it.ref;
       const vs = Array.isArray(ch.versoes) && ch.versoes.length ? ch.versoes : null;
       isaacState.results[p] = vs ? vs[Math.floor(roletaRandom(vs.length))] : ch.nome;
-      isaacState.taken.push(ch.nome);
+      isaacState.taken.push(it.id);
       playSfx(p === isaacState.players - 1 ? "win" : "pick");
       renderIsaacResults();
       if(p < isaacState.players - 1){ await new Promise(r => setTimeout(r, 900)); drawIsaac(); }

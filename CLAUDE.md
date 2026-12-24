@@ -80,7 +80,7 @@ Lista de `{"tema": "padrao"|cor|mistura|"rainbow", "modo"?: "claro"|"escuro", "l
 `{"<id do jogo>": {"avg": 8.33, "count": 3}}` — média (1–10) e número de notas, copiados da aba Avaliações pelo botão "Buscar estrelas da planilha". Validado por `catalogo.py` (id precisa existir).
 
 ### Personagens do Isaac (`isaacCharacters`)
-Lista de `{"nome": "Isaac", "versoes"?: ["Isaac", "Isaac Tainted", ...]}` usada pela roleta da aba secreta do Isaac. Sem `versoes` = uma versão só (o próprio nome); com `versoes`, depois de sair o personagem, sorteia uma delas (o personagem continua contando como um só para não repetir). Atual: 11 do jogo base (2ª edição) + Bethany e Jacob & Esau (Requiem). Validado por `catalogo.py` (nomes únicos).
+Lista de `{"nome": "Isaac", "versoes"?: ["Isaac", "Isaac Tainted", ...]}` usada pela roleta da aba secreta do Isaac. Sem `versoes` = uma versão só (o próprio nome); com `versoes`, depois de sair o personagem, sorteia uma delas (o personagem continua contando como um só para não repetir). Cada entrada é uma carta: nomes podem repetir (há 3 cartas "Éden"), e o "sem repetir na rodada" vale por carta (índice), então dois jogadores podem tirar Éden. Nomes em português, lista passada pelo dono (34 cartas). Validado por `catalogo.py`.
 
 ### Votados da vez (`voted`)
 Lista de ids de `games`, qualquer quantidade (inclusive 0), sem repetir, na ordem pedida.
