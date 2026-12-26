@@ -124,7 +124,7 @@ Decidir com o dono: **jogo separado** (caixa independente, jogável sozinha; pad
 Alterar `weight` e lembrar de **"Enviar pesos para a planilha"**.
 
 ### 3.9 Regra do Bombônus
-Preencher `bombonus` com texto curto e claro; sem regra = `"—"`.
+Preencher `bombonus` com texto curto e claro; sem regra = `"—"`. Regras criadas pelo Claude (sugeridas no chat e aprovadas pelo dono) terminam com `*` depois do 🍬 (ex.: `-> +1🍬*`), para o dono saber quais vieram daqui; sempre mostrar a proposta no chat e esperar o ok antes de publicar.
 
 ### 3.10 Orçamento de votação
 Fica em `config.voteBudget` (JSON) e é aplicado na planilha pelo botão "Enviar pesos para a planilha" (o Apps Script guarda em ScriptProperties `MAX_PONTOS`; a constante `MAX_PONTOS` do script é só o padrão). Não precisa mais reimplantar o script para mudar. Os textos do site usam `.vote-budget-text`.
